@@ -1,0 +1,1201 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="description" content="沐晨AI（Muchen AI）· 六阶段工程闭环 3D 全链路预览 · Long-Horizon AI Data Operations" />
+  <link rel="icon" type="image/svg+xml" href="./assets/muchen-icon.svg" />
+  <title>沐晨AI · 六阶段工程闭环 3D 全链路预览</title>
+  <style>
+    :root {
+      --bg-dark:#08090a; --bg-dark-2:#101112;
+      --ink-dark:#f3f2ed; --ink-dark-muted:rgba(243,242,237,.66);
+      --ink-light:#101112;
+      --ice:#C1F1FF; --peri:#88A8FF; --violet:#6A4BFF; --violet-ink:#4a35d6;
+      --mono:"SFMono-Regular","Roboto Mono","Cascadia Mono",Menlo,Consolas,monospace;
+      --sans:"Helvetica Neue",Helvetica,Arial,"PingFang SC","Microsoft YaHei","Noto Sans CJK SC","Noto Sans SC",sans-serif;
+      --ease:cubic-bezier(.16,1,.3,1);
+      --ticker-h:0px; --nav-h:52px;
+      --gutter:clamp(16px,2.3vw,34px);
+      --col:min(1180px,100% - 2 * clamp(16px,4vw,64px));
+    }
+    *,*::before,*::after { box-sizing:border-box; }
+    html { background:var(--bg-dark); color:var(--ink-dark); font-family:var(--sans); -webkit-font-smoothing:antialiased; }
+    body { margin:0; overflow-x:clip; background:var(--bg-dark); color:var(--ink-dark); }
+    a { color:inherit; text-decoration:none; }
+    button { font:inherit; cursor:pointer; }
+    :focus-visible { outline:1px solid var(--peri); outline-offset:3px; }
+    .mono-xs { font-family:var(--mono); font-size:11px; line-height:1.4; letter-spacing:.1em; text-transform:uppercase; font-variant-numeric:tabular-nums; }
+    /* Bilingual label: sans for Chinese, tracked mono caps for English identifiers */
+    .i-label { font-family:var(--sans); font-size:12.5px; line-height:1.4; letter-spacing:.02em; }
+    html[lang="en"] .i-label { font-family:var(--mono); font-size:11px; letter-spacing:.1em; text-transform:uppercase; }
+
+    /* Preview bar */
+    .pv-bar { position:fixed; z-index:20; top:0; left:0; right:0; height:var(--nav-h); display:flex; align-items:center; gap:18px; padding:0 var(--gutter); color:#121315; background:rgba(212,212,205,.72); border-bottom:1px solid rgba(18,19,21,.12); -webkit-backdrop-filter:blur(12px); backdrop-filter:blur(12px); transition:color .6s ease,background .6s ease,border-color .6s ease; }
+    body.pv-dark .pv-bar { color:#f3f2ed; background:rgba(8,9,12,.7); border-bottom-color:rgba(243,242,237,.12); }
+    .pv-back { flex:none; display:inline-flex; align-items:center; min-height:32px; font-size:13px; white-space:nowrap; opacity:.86; transition:opacity .25s ease; }
+    .pv-back:hover { opacity:1; }
+    .pv-title { flex:1 1 auto; min-width:0; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; text-align:center; opacity:.7; }
+    .pv-pills { flex:none; display:flex; gap:4px; margin:0; padding:0; list-style:none; }
+    .pv-pill { min-width:36px; height:30px; padding:0 8px; border:1px solid color-mix(in srgb,currentColor 22%,transparent); border-radius:15px; background:transparent; color:inherit; opacity:.74; transition:opacity .25s ease,background .3s ease,color .3s ease,border-color .3s ease; }
+    .pv-pill:hover { opacity:1; }
+    .pv-pill.done { border-color:color-mix(in srgb,currentColor 52%,transparent); }
+    .pv-pill.active { opacity:1; border-color:transparent; background:#121315; color:#f3f2ed; }
+    body.pv-dark .pv-pill.active { background:linear-gradient(120deg,var(--ice),var(--peri) 55%,var(--violet)); color:#08090c; }
+    .pv-lang { flex:none; display:flex; border:1px solid color-mix(in srgb,currentColor 26%,transparent); border-radius:15px; overflow:hidden; }
+    .pv-lang button { min-width:38px; height:28px; padding:0 9px; border:0; background:transparent; color:inherit; font-size:12.5px; opacity:.66; }
+    .pv-lang button[aria-pressed="true"] { opacity:1; background:color-mix(in srgb,currentColor 14%,transparent); }
+    .pv-lang button + button { border-left:1px solid color-mix(in srgb,currentColor 22%,transparent); }
+
+    /* 02 · METHOD — six-stage continuous 3D pipeline */
+    .pipeline { position:relative; z-index:2; height:520vh; background:var(--bg-dark); }
+    .pipeline-sticky { position:sticky; top:0; height:100svh; min-height:600px; overflow:hidden; background:#d4d4cd; color:#121315; transition:color .6s ease; --acc:var(--violet-ink); }
+    .pipeline-sticky.dark { color:#f3f2ed; --acc:var(--peri); }
+    .pipeline-canvas { position:absolute; inset:0; width:100%; height:100%; display:block; touch-action:pan-y; }
+    .p-hud { position:absolute; z-index:3; top:calc(var(--ticker-h) + var(--nav-h) + 26px); left:var(--gutter); width:312px; pointer-events:none; }
+    /* Adaptive frosted scrims: light on the paper-gray acts, dark in the obsidian studio */
+    .p-hud::before,.p-set::before { content:""; position:absolute; z-index:-1; inset:-14px -16px -16px; background:rgba(212,212,205,.66); border:1px solid rgba(18,19,21,.1); -webkit-backdrop-filter:blur(9px); backdrop-filter:blur(9px); transition:background .6s ease,border-color .6s ease; }
+    .p-set::before { inset:-12px -14px -13px; }
+    .pipeline-sticky.dark .p-hud::before,.pipeline-sticky.dark .p-set::before { background:rgba(8,9,12,.66); border-color:rgba(243,242,237,.1); }
+    .p-hud-tag { display:flex; align-items:baseline; gap:6px; margin-bottom:10px; opacity:.9; }
+    .p-hud-tag .num { color:var(--acc); transition:color .6s ease; }
+    .p-hud-head { display:flex; justify-content:space-between; align-items:baseline; gap:12px; padding-bottom:11px; border-bottom:1px solid color-mix(in srgb,currentColor 24%,transparent); }
+    .p-hud-head > span { opacity:.76; }
+    .p-hud-head b { font-weight:400; }
+    .p-steps { margin:0; padding:0; list-style:none; }
+    .p-step { display:grid; grid-template-columns:18px 26px 1fr; align-items:baseline; width:100%; padding:10px 0 9px; border:0; border-bottom:1px solid color-mix(in srgb,currentColor 16%,transparent); background:transparent; color:inherit; text-align:left; pointer-events:auto; cursor:pointer; }
+    .p-step .mark { align-self:center; width:7px; height:7px; border:1px solid currentColor; }
+    .p-step .idx,.p-step .code { font-family:var(--mono); font-size:11px; letter-spacing:.1em; text-transform:uppercase; font-variant-numeric:tabular-nums; }
+    .p-step .name { display:flex; flex-wrap:wrap; align-items:baseline; gap:2px 9px; min-width:0; }
+    .p-step .sub { font-family:var(--sans); font-size:12.5px; line-height:1.35; letter-spacing:.02em; }
+    .p-step .idx,.p-step .name { opacity:.72; transition:opacity .3s ease; }
+    .p-step.done .mark { background:currentColor; }
+    .p-step.active .mark { border-color:transparent; background:linear-gradient(135deg,var(--peri),var(--violet)); box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 20%,transparent); }
+    .p-step.active .idx,.p-step.active .name,.p-step:hover .idx,.p-step:hover .name { opacity:1; }
+    .p-step.active .sub { font-weight:600; }
+    .p-step .desc { grid-column:3; max-height:0; overflow:hidden; opacity:0; font-family:var(--sans); font-size:12.5px; line-height:1.6; letter-spacing:.01em; transition:max-height .55s var(--ease),opacity .45s ease,margin .45s ease; }
+    .p-step.active .desc { max-height:8.5em; margin-top:7px; opacity:.86; }
+    .p-detail { display:none; }
+    .p-tele { display:grid; gap:7px; margin-top:16px; }
+    .p-tele div { display:flex; justify-content:space-between; align-items:baseline; gap:12px; }
+    .p-tele span { opacity:.72; white-space:nowrap; }
+    .p-tele b { font-weight:400; text-align:right; }
+    .p-set { position:absolute; z-index:3; top:calc(var(--ticker-h) + var(--nav-h) + 26px); right:var(--gutter); width:min(300px,30vw); text-align:right; pointer-events:none; }
+    .p-set-idx { display:flex; justify-content:flex-end; align-items:baseline; gap:8px; }
+    .p-set-idx span { opacity:.72; }
+    .p-set-idx b { font-weight:400; color:var(--acc); transition:color .6s ease; }
+    .p-set-name { margin:7px 0 0; font-size:16px; line-height:1.35; font-weight:600; letter-spacing:.01em; }
+    .p-set-cap { margin:7px 0 0; font-size:12.5px; line-height:1.6; opacity:.84; }
+    .p-card { position:absolute; z-index:3; right:var(--gutter); bottom:30px; width:262px; padding:14px 15px 12px; border:1px solid rgba(243,242,237,.14); background:#08090a; color:#f3f2ed; pointer-events:none; transition:opacity .25s ease; }
+    .p-card-row { display:flex; justify-content:space-between; align-items:baseline; gap:10px; }
+    .p-card-row > :first-child { opacity:.86; }
+    .p-bar { display:grid; grid-template-columns:repeat(24,1fr); gap:3px; margin:12px 0 11px; }
+    .p-bar span { height:9px; background:rgba(243,242,237,.16); }
+    .p-bar span.on { background:#f3f2ed; }
+    .p-bar span.head { background:linear-gradient(135deg,var(--ice),var(--violet)); box-shadow:0 0 8px rgba(136,168,255,.6); }
+    .p-corner { position:absolute; z-index:3; left:var(--gutter); bottom:30px; opacity:.74; pointer-events:none; }
+
+    .pv-foot { position:relative; z-index:2; display:flex; flex-wrap:wrap; justify-content:space-between; gap:10px 24px; padding:26px var(--gutter) 30px; background:var(--bg-dark); color:var(--ink-dark-muted); border-top:1px solid rgba(243,242,237,.1); font-size:12.5px; line-height:1.5; }
+    .pv-foot a { color:var(--ink-dark); }
+
+    @media (max-width: 1080px) { .pv-title { display:none; } .pv-bar { justify-content:space-between; } .p-set { width:min(264px,32vw); } }
+    @media (max-width: 768px) {
+      .pipeline { height:480vh; }
+      .pv-bar { gap:10px; } .pv-pills { display:none; }
+      .p-hud { top:calc(var(--ticker-h) + var(--nav-h) + 12px); left:var(--gutter); right:var(--gutter); width:auto; }
+      .pipeline-sticky .p-hud::before { inset:-9px -10px -11px; background:rgba(212,212,205,.86); }
+      .pipeline-sticky.dark .p-hud::before { background:rgba(8,9,12,.82); }
+      .p-hud-tag { margin-bottom:6px; } .p-hud-head { padding-bottom:8px; }
+      .p-steps { display:grid; grid-template-columns:repeat(6,1fr); gap:6px; margin-top:8px; }
+      .p-step { display:flex; align-items:center; justify-content:center; gap:6px; min-height:36px; padding:0; border:1px solid color-mix(in srgb,currentColor 20%,transparent); }
+      .p-step .name,.p-step .desc { display:none; }
+      .p-step .mark { width:6px; height:6px; }
+      .p-step.active { border-color:color-mix(in srgb,currentColor 60%,transparent); }
+      .p-detail { display:block; margin-top:10px; }
+      .p-detail-name { display:flex; flex-wrap:wrap; align-items:baseline; gap:2px 9px; }
+      .p-detail-name .code { font-family:var(--mono); font-size:11px; letter-spacing:.1em; }
+      .p-detail-name .sub { font-size:13px; font-weight:600; letter-spacing:.02em; }
+      .p-detail-desc { margin:5px 0 0; font-size:12.5px; line-height:1.55; opacity:.86; }
+      .p-tele,.p-card,.p-corner { display:none; }
+      .p-set { top:auto; bottom:16px; left:var(--gutter); right:var(--gutter); width:auto; text-align:left; }
+      .pipeline-sticky .p-set::before { inset:-11px -10px -11px; background:rgba(212,212,205,.86); }
+      .pipeline-sticky.dark .p-set::before { background:rgba(8,9,12,.82); }
+      .p-set::after { content:""; position:absolute; left:-10px; top:-11px; height:2px; width:calc((100% + 20px) * var(--p-prog,0)); background:linear-gradient(90deg,var(--peri),var(--violet)); }
+      .p-set-idx { justify-content:space-between; }
+      .p-set-name { margin-top:5px; font-size:15px; } .p-set-cap { margin-top:4px; line-height:1.5; }
+    }
+
+    /* Static fallback when WebGL2 / Three.js is unavailable: a compact six-stage list, never an empty scroll stage */
+    .no-3d .pipeline { height:auto; }
+    .no-3d .pipeline-sticky { position:relative; height:auto; min-height:0; padding:calc(var(--nav-h) + clamp(48px,7vw,96px)) 0 clamp(64px,7vw,104px); background:var(--bg-dark) !important; color:var(--ink-dark); --acc:var(--peri); }
+    .no-3d .pipeline-canvas,.no-3d .p-set,.no-3d .p-card,.no-3d .p-corner,.no-3d .p-tele,.no-3d .p-detail,.no-3d .p-hud::before,.no-3d .pv-pills { display:none; }
+    .no-3d .p-hud { position:relative; top:auto; left:auto; right:auto; width:var(--col); margin:0 auto; }
+    .no-3d .p-steps { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:0; column-gap:clamp(22px,3vw,46px); margin-top:0; }
+    .no-3d .p-step { display:grid; grid-template-columns:18px 28px 1fr; align-items:baseline; justify-content:stretch; min-height:0; padding:20px 0 19px; border:0; border-bottom:1px solid color-mix(in srgb,currentColor 16%,transparent); pointer-events:none; cursor:default; }
+    .no-3d .p-step .mark { align-self:start; width:7px; height:7px; margin-top:5px; border-color:transparent; background:linear-gradient(135deg,var(--peri),var(--violet)); }
+    .no-3d .p-step .idx,.no-3d .p-step .name { opacity:1; }
+    .no-3d .p-step .name { display:flex; }
+    .no-3d .p-step .desc { display:block; max-height:none; margin-top:9px; opacity:.76; font-size:13px; }
+    .no-3d .pv-bar { color:#f3f2ed; background:rgba(8,9,12,.7); border-bottom-color:rgba(243,242,237,.12); }
+    @media (max-width: 960px) { .no-3d .p-steps { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+    @media (max-width: 560px) { .no-3d .p-steps { grid-template-columns:1fr; } .no-3d .p-step { padding:15px 0 14px; } }
+    @media (prefers-reduced-motion: reduce) { *,*::before,*::after { transition-duration:.01ms !important; } }
+  </style>
+</head>
+<body>
+  <header class="pv-bar" id="pvBar">
+    <a class="pv-back" href="./index.html" data-i18n="bar.back">← 返回官网完整版</a>
+    <span class="pv-title i-label" data-i18n="bar.title">六阶段工程闭环 · 3D 全链路预览</span>
+    <ol class="pv-pills" id="pvPills" data-i18n-aria="bar.pillsAria" aria-label="阶段快速跳转">
+      <li><button class="pv-pill mono-xs active" type="button" data-leg="0">01</button></li>
+      <li><button class="pv-pill mono-xs" type="button" data-leg="1">02</button></li>
+      <li><button class="pv-pill mono-xs" type="button" data-leg="2">03</button></li>
+      <li><button class="pv-pill mono-xs" type="button" data-leg="3">04</button></li>
+      <li><button class="pv-pill mono-xs" type="button" data-leg="4">05</button></li>
+      <li><button class="pv-pill mono-xs" type="button" data-leg="5">06</button></li>
+    </ol>
+    <div class="pv-lang" role="group" data-i18n-aria="bar.langAria" aria-label="语言切换">
+      <button type="button" data-lang="zh" aria-pressed="true" lang="zh-CN" aria-label="中文">中</button>
+      <button type="button" class="mono-xs" data-lang="en" aria-pressed="false" lang="en" aria-label="English">EN</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="pipeline" id="telemetry" data-i18n-aria="pipe.aria" aria-label="六阶段工程闭环 · 数据核心 MC-061 3D 全链路">
+      <div class="pipeline-sticky" id="pipelineSticky">
+        <canvas class="pipeline-canvas" id="pipelineCanvas" role="img" data-i18n-aria="pipe.canvasAria" aria-label="数据核心 MC-061 依次经过多模态接入基座、四层 Rubric 光学标定架、任务沙盒旋转台、隔离空间与质量闸门、独立保留集评测阵列、企业语义核心与反馈回路的 3D 连续流程。"></canvas>
+        <div class="p-hud" id="pHud">
+          <div class="p-hud-tag"><span class="num mono-xs">02 /</span><span class="i-label" data-i18n="pipe.tag">方法论 · 六阶段工程闭环</span></div>
+          <div class="p-hud-head"><span class="i-label" data-i18n="pipe.head">数据核心 MC-061</span><b class="mono-xs" id="pipelineStage">01/06</b></div>
+          <ol class="p-steps" id="legTabs">
+            <li><button class="p-step active" type="button" data-leg="0" aria-current="step"><span class="mark"></span><span class="idx">01</span><span class="name"><span class="code">DEFINE</span><span class="sub" data-i18n="pipe.s0Sub">问题与目标定义</span></span><span class="desc" data-i18n="pipe.s0Desc">明确客户问题、目标结果、范围与风险。</span></button></li>
+            <li><button class="p-step" type="button" data-leg="1"><span class="mark"></span><span class="idx">02</span><span class="name"><span class="code">BASELINE</span><span class="sub" data-i18n="pipe.s1Sub">基线与验收设计</span></span><span class="desc" data-i18n="pipe.s1Desc">建立失败分类、Rubric 和停止条件。</span></button></li>
+            <li><button class="p-step" type="button" data-leg="2"><span class="mark"></span><span class="idx">03</span><span class="name"><span class="code">ENGINEER</span><span class="sub" data-i18n="pipe.s2Sub">专家与工程方案</span></span><span class="desc" data-i18n="pipe.s2Desc">组织场景专家、任务环境与数据工程试验方案。</span></button></li>
+            <li><button class="p-step" type="button" data-leg="3"><span class="mark"></span><span class="idx">04</span><span class="name"><span class="code">GOVERN</span><span class="sub" data-i18n="pipe.s3Sub">生产与质量治理</span></span><span class="desc" data-i18n="pipe.s3Desc">管理产能、隔离空间权限、版本追溯与质量 Gate。</span></button></li>
+            <li><button class="p-step" type="button" data-leg="4"><span class="mark"></span><span class="idx">05</span><span class="name"><span class="code">VERIFY</span><span class="sub" data-i18n="pipe.s4Sub">效果验证</span></span><span class="desc" data-i18n="pipe.s4Desc">通过独立保留集评测、轨迹诊断或业务指标验证改善。</span></button></li>
+            <li><button class="p-step" type="button" data-leg="5"><span class="mark"></span><span class="idx">06</span><span class="name"><span class="code">OPERATE</span><span class="sub" data-i18n="pipe.s5Sub">反馈与持续运营</span></span><span class="desc" data-i18n="pipe.s5Desc">把失败回流到下一轮迭代并沉淀可复用资产。</span></button></li>
+          </ol>
+          <div class="p-detail" id="pDetail" aria-hidden="true">
+            <div class="p-detail-name"><span class="code" id="detailCode">01 DEFINE</span><span class="sub" id="detailSub">问题与目标定义</span></div>
+            <p class="p-detail-desc" id="detailDesc">明确客户问题、目标结果、范围与风险。</p>
+          </div>
+          <div class="p-tele">
+            <div><span class="i-label" data-i18n="pipe.tStage">当前阶段</span><b class="mono-xs" id="teleStage">DEFINE</b></div>
+            <div><span class="i-label" data-i18n="pipe.tGate">阶段关口</span><b class="i-label" id="teleGate">范围 · 风险边界</b></div>
+            <div><span class="i-label" data-i18n="pipe.tProg">整体进度</span><b class="mono-xs" id="teleProgress">000%</b></div>
+          </div>
+        </div>
+        <div class="p-set" id="pSet">
+          <div class="p-set-idx"><span class="i-label" data-i18n="pipe.scene">当前场景</span><b class="mono-xs" id="setIndex">01 / 06</b></div>
+          <p class="p-set-name" id="setName">多模态接入基座</p>
+          <p class="p-set-cap" id="setCap">代码、音频、视频、空间四类模态样片，沿精密导轨落入数据核心。</p>
+        </div>
+        <div class="p-corner mono-xs" aria-hidden="true">+</div>
+        <div class="p-card" id="pCard" aria-hidden="true">
+          <div class="p-card-row"><span class="i-label" data-i18n="pipe.cardTitle">六阶段工程闭环</span><span class="mono-xs">MC-061</span></div>
+          <div class="p-bar" id="pBar"></div>
+          <div class="p-card-row"><span class="mono-xs" id="cardStage">01 DEFINE</span><span class="mono-xs" id="cardPct">000%</span></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="pv-foot">
+    <span data-i18n="foot.left">沐晨AI · 面向复杂 AI 系统的长期数据工程与评测运营</span>
+    <a href="./index.html" data-i18n="bar.back">← 返回官网完整版</a>
+  </footer>
+
+  <script type="module">
+    let THREE = null;
+    const threeReady = (async () => {
+      const urls = [
+        './vendor/three.module.min.js',
+        'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js',
+        'https://unpkg.com/three@0.170.0/build/three.module.min.js'
+      ];
+      for (const u of urls) {
+        try {
+          const m = await import(u);
+          if (m && m.WebGLRenderer) { THREE = m; return m; }
+        } catch (e) {}
+      }
+      return null;
+    })();
+    const $ = (s, p=document) => p.querySelector(s);
+    const $$ = (s, p=document) => [...p.querySelectorAll(s)];
+    const clamp = (v,a,b) => Math.max(a, Math.min(b,v));
+    const lerp = (a,b,t) => a+(b-a)*t;
+    const ss = (a,b,x) => { const t=clamp((x-a)/(b-a),0,1); return t*t*(3-2*t); };
+    const ss5 = (a,b,x) => { const t=clamp((x-a)/(b-a),0,1); return t*t*t*(t*(6*t-15)+10); };
+    const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const state = { activeLeg:-1, lang:'zh', no3d:false };
+    const langListeners = [];
+
+    // ---------- bilingual copy (pure DOM text updates) ----------
+    const I18N = {
+      zh: {
+        'doc.title':'沐晨AI · 六阶段工程闭环 3D 全链路预览',
+        'bar.back':'← 返回官网完整版', 'bar.title':'六阶段工程闭环 · 3D 全链路预览', 'bar.pillsAria':'阶段快速跳转', 'bar.langAria':'语言切换',
+        'pipe.aria':'六阶段工程闭环 · 数据核心 MC-061 3D 全链路',
+        'pipe.canvasAria':'数据核心 MC-061 依次经过多模态接入基座、四层 Rubric 光学标定架、任务沙盒旋转台、隔离空间与质量闸门、独立保留集评测阵列、企业语义核心与反馈回路的 3D 连续流程。',
+        'pipe.tag':'方法论 · 六阶段工程闭环', 'pipe.head':'数据核心 MC-061',
+        'pipe.s0Sub':'问题与目标定义', 'pipe.s0Desc':'明确客户问题、目标结果、范围与风险。',
+        'pipe.s1Sub':'基线与验收设计', 'pipe.s1Desc':'建立失败分类、Rubric 和停止条件。',
+        'pipe.s2Sub':'专家与工程方案', 'pipe.s2Desc':'组织场景专家、任务环境与数据工程试验方案。',
+        'pipe.s3Sub':'生产与质量治理', 'pipe.s3Desc':'管理产能、隔离空间权限、版本追溯与质量 Gate。',
+        'pipe.s4Sub':'效果验证', 'pipe.s4Desc':'通过独立保留集评测、轨迹诊断或业务指标验证改善。',
+        'pipe.s5Sub':'反馈与持续运营', 'pipe.s5Desc':'把失败回流到下一轮迭代并沉淀可复用资产。',
+        'pipe.tStage':'当前阶段', 'pipe.tGate':'阶段关口', 'pipe.tProg':'整体进度', 'pipe.scene':'当前场景', 'pipe.cardTitle':'六阶段工程闭环',
+        'pipe.allStages':'共 06 阶段',
+        'foot.left':'沐晨AI · 面向复杂 AI 系统的长期数据工程与评测运营'
+      },
+      en: {
+        'doc.title':'Muchen AI · Six-Stage Loop 3D Lifecycle Preview',
+        'bar.back':'← Back to full site', 'bar.title':'Six-Stage Loop · 3D Lifecycle Preview', 'bar.pillsAria':'Jump to stage', 'bar.langAria':'Language',
+        'pipe.aria':'Six-stage engineering loop · Data Core MC-061 3D lifecycle',
+        'pipe.canvasAria':'A continuous 3D sequence: Data Core MC-061 travels through the multimodal intake plinth, the four-layer Rubric calibration rig, the task sandbox rotary table, the isolated vault and quality gates, the independent holdout evaluation array, and the enterprise semantic core with its feedback loop.',
+        'pipe.tag':'Method · Six-Stage Loop', 'pipe.head':'Data Core · MC-061',
+        'pipe.s0Sub':'Problem & Scope', 'pipe.s0Desc':'Define client problems, target outcomes, project scope, and risk boundaries.',
+        'pipe.s1Sub':'Baseline & Criteria', 'pipe.s1Desc':'Establish failure taxonomy, baseline samples, Rubric design, and stop criteria.',
+        'pipe.s2Sub':'Expert & Engineering', 'pipe.s2Desc':'Align domain experts, task environments, engineering specs, and ownership boundaries.',
+        'pipe.s3Sub':'Production & QA', 'pipe.s3Desc':'Manage capacity, isolated workspace permissions, version lineage, and quality Gates.',
+        'pipe.s4Sub':'Outcome Verification', 'pipe.s4Desc':'Validate capability gains via independent holdout evals, trajectory diagnostics, or business metrics.',
+        'pipe.s5Sub':'Feedback & Live Ops', 'pipe.s5Desc':'Route failures back into next-round iterations and compound reusable operational assets.',
+        'pipe.tStage':'Stage', 'pipe.tGate':'Checkpoint', 'pipe.tProg':'Progress', 'pipe.scene':'Scene', 'pipe.cardTitle':'Six-Stage Loop',
+        'pipe.allStages':'06 STAGES',
+        'foot.left':'Muchen AI · Long-Horizon AI Data Operations for complex AI systems'
+      }
+    };
+    const STAGES=['DEFINE','BASELINE','ENGINEER','GOVERN','VERIFY','OPERATE'];
+    const GATES={
+      zh:['范围 · 风险边界','Rubric · 停止条件','任务环境 · 试验方案','质量 Gate · 版本追溯','保留集评测 · 轨迹诊断','失败回流 · 资产沉淀'],
+      en:['Scope · Risk boundary','Rubric · Stop criteria','Task env · Eng spec','QA Gate · Lineage','Holdout eval · Trajectory','Failure loop · Assets']
+    };
+    const FACILITY={
+      zh:['多模态接入基座','四层 Rubric 光学标定架','任务沙盒旋转台','隔离空间与质量闸门','独立保留集评测阵列','企业语义核心与反馈回路'],
+      en:['Multimodal Intake Plinth','Four-Layer Rubric Calibration Rig','Task Sandbox Rotary Table','Isolated Vault & Quality Gates','Independent Holdout Evaluation Array','Enterprise Semantic Core & Feedback Loop']
+    };
+    const CAPTION={
+      zh:['代码、音频、视频、空间四类模态样片，沿精密导轨落入数据核心。',
+          '能力、任务、判据、运营四层 Rubric 刻度环逐层锁定，光幕扫描标定基线与停止条件。',
+          '标定机械臂绕数据核心旋转，装入任务环境模块与领域专家规则板。',
+          '数据核心逐层穿过隔离空间闸门：最小权限、版本追溯与质量 Gate。',
+          '独立保留集评测阵列以双人复核光束、基准环与回归检查共同验证改善。',
+          '验证后的数据核心驶入企业语义核心，失败与信号沿回流管路返回入口。'],
+      en:['Code, audio, video and spatial wafers lower along precision guide rails into the data core.',
+          'Four Rubric reticle layers — capability, task, criterion, operational — lock in place while a light sheet maps the baseline and stop criteria.',
+          'Calibration arms rotate around the core, locking in task-environment modules and expert rule plates.',
+          'The core descends through isolated vault gates: least-privilege access, version lineage and quality Gates.',
+          'An independent holdout array verifies the gain with dual-review beams, benchmark rings and regression checks.',
+          'The verified core docks into the enterprise semantic core; failures and signals loop back to intake.']
+    };
+    const tr = key => (I18N[state.lang] && I18N[state.lang][key]) ?? I18N.zh[key] ?? '';
+    function applyLang(next){
+      state.lang = next === 'en' ? 'en' : 'zh';
+      document.documentElement.lang = state.lang === 'en' ? 'en' : 'zh-CN';
+      document.title = tr('doc.title');
+      $$('[data-i18n]').forEach(el => { el.textContent = tr(el.dataset.i18n); });
+      $$('[data-i18n-aria]').forEach(el => { el.setAttribute('aria-label', tr(el.dataset.i18nAria)); });
+      $$('.pv-lang button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lang === state.lang)));
+      $$('.pv-pill').forEach((b,i) => b.setAttribute('aria-label', `${b.textContent} ${STAGES[i]} · ${tr('pipe.s'+i+'Sub')}`));
+      try { localStorage.setItem('muchen_lang', state.lang); } catch(e) {}
+      langListeners.forEach(fn => fn(state.lang));
+    }
+    $$('.pv-lang button').forEach(b => b.addEventListener('click', () => applyLang(b.dataset.lang)));
+    function onScroll(){}
+
+    // ---------- shared WebGL helpers & mobile performance profile ----------
+    const IS_MOBILE = window.matchMedia('(max-width: 768px), (pointer: coarse)').matches;
+    const HAS_WEBGL=(()=>{ try{ const c=document.createElement('canvas'); const gl=c.getContext('webgl2'); if(!gl) return false; try{ gl.getExtension('WEBGL_lose_context')?.loseContext(); }catch(e){} return true; }catch(e){ return false; } })();
+    function enableStaticFallback(){
+      if(state.no3d) return;
+      state.no3d=true;
+      document.documentElement.classList.add('no-3d');
+      document.body.classList.add('pv-dark');
+      const sticky=$('#pipelineSticky');
+      sticky.classList.add('dark'); sticky.style.background='';
+      $('#pipelineStage').className='i-label'; $('#pipelineStage').textContent=tr('pipe.allStages');
+      $$('.p-step',sticky).forEach(b=>{ b.disabled=true; b.classList.remove('active','done'); b.removeAttribute('aria-current'); });
+      onScroll();
+    }
+    langListeners.push(()=>{ if(state.no3d) $('#pipelineStage').textContent=tr('pipe.allStages'); });
+    if(!HAS_WEBGL) enableStaticFallback();
+    threeReady.then(()=>{ if(!THREE) enableStaticFallback(); });
+    function makeRenderer(canvas, opts={}) {
+      const r = new THREE.WebGLRenderer({canvas, alpha:true, antialias:!IS_MOBILE, powerPreference:IS_MOBILE?'default':'high-performance', ...opts});
+      r.setPixelRatio(Math.min(devicePixelRatio||1, IS_MOBILE?1.35:2));
+      r.outputColorSpace = THREE.SRGBColorSpace;
+      canvas.addEventListener('webglcontextlost', e => e.preventDefault(), false);
+      return r;
+    }
+    function resizeRenderer(renderer, camera, canvas) {
+      const w=Math.max(1,canvas.clientWidth), h=Math.max(1,canvas.clientHeight);
+      renderer.setSize(w,h,false);
+      camera.aspect=w/h;
+      camera.updateProjectionMatrix();
+      return {w,h,aspect:w/h};
+    }
+    function hash2(x,y){ const n=Math.sin(x*127.1+y*311.7)*43758.5453; return n-Math.floor(n); }
+
+    // ---------- METHOD · MC-061 six-stage closed loop: one continuous world (scroll-driven camera, lights & mechanics) ----------
+    threeReady.then(function setupPipeline(){
+      if(!THREE || !HAS_WEBGL) return;
+      const pSection=$('#telemetry');
+      let booted=false;
+      const boot=()=>{ if(booted) return; booted=true; try{ initPipeline(); }catch(e){ enableStaticFallback(); } };
+      if(!IS_MOBILE){ boot(); return; }
+      const r=pSection.getBoundingClientRect();
+      if(r.top < innerHeight + 800 && r.bottom > -800){ boot(); return; }
+      const io=new IntersectionObserver(es=>{ if(es[0].isIntersecting){ io.disconnect(); boot(); } },{rootMargin:'800px 0px'});
+      io.observe(pSection);
+    });
+    function initPipeline(){
+      const pSection=$('#telemetry'), pSticky=$('#pipelineSticky'), pCanvas=$('#pipelineCanvas');
+      const pRenderer=makeRenderer(pCanvas,{alpha:false});
+      const mobileGPU=IS_MOBILE || Math.min(innerWidth,innerHeight)<600;
+      pRenderer.shadowMap.enabled=!mobileGPU;
+      if(!mobileGPU) pRenderer.shadowMap.type=THREE.PCFSoftShadowMap;
+      const pScene=new THREE.Scene(), pCam=new THREE.PerspectiveCamera(34,1,.3,1200);
+      const COL_LIGHT=new THREE.Color(0xd4d4cd), COL_DARK=new THREE.Color(0x08090c);
+      pScene.background=COL_LIGHT.clone(); pScene.fog=new THREE.Fog(0xd4d4cd,26,95);
+      const V=(x,y,z)=>new THREE.Vector3(x,y,z);
+      const TAU=Math.PI*2;
+
+      // Procedural studio environment so titanium / clear-coat read as real metal without any external HDR
+      (function buildEnv(){
+        try {
+          const pm=new THREE.PMREMGenerator(pRenderer), s=new THREE.Scene();
+          s.add(new THREE.Mesh(new THREE.SphereGeometry(50,32,16),new THREE.ShaderMaterial({side:THREE.BackSide,
+            vertexShader:'varying vec3 p;void main(){p=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',
+            fragmentShader:'varying vec3 p;void main(){float h=normalize(p).y;vec3 c=mix(vec3(.12),vec3(1.0),smoothstep(-.3,.8,h));gl_FragColor=vec4(c,1.0);}'})));
+          const panel=(x,y,z,w,h,v)=>{ const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({color:new THREE.Color(v,v,v),side:THREE.DoubleSide})); m.position.set(x,y,z); m.lookAt(0,0,0); s.add(m); };
+          panel(-22,16,16,24,12,5.5); panel(26,9,-8,10,20,3.2); panel(0,32,0,28,28,2.2); panel(8,4,26,16,6,1.6);
+          pScene.environment=pm.fromScene(s,.04).texture; pm.dispose();
+        } catch(e) {}
+      })();
+
+      const hemi=new THREE.HemisphereLight(0xffffff,0x9a9a94,.5), key=new THREE.DirectionalLight(0xffffff,1.7);
+      key.castShadow=!mobileGPU; if(!mobileGPU) key.shadow.mapSize.set(2048,2048);
+      Object.assign(key.shadow.camera,{left:-24,right:24,top:24,bottom:-24,near:1,far:140}); key.shadow.camera.updateProjectionMatrix();
+      key.shadow.bias=-.0006; key.shadow.normalBias=.05;
+      const rim=new THREE.DirectionalLight(0x9db6ff,0);     // cool kicker for the obsidian studio acts
+      pScene.add(hemi,key,key.target,rim,rim.target);
+
+      // ---- materials: matte ceramic · brushed titanium · obsidian anodized · smoked optical glass · ice → violet optical cues ----
+      const std=o=>new THREE.MeshStandardMaterial(o);
+      const ACC_LIGHT=new THREE.Color(0x5a3cf2), ACC_DARK=new THREE.Color(0xa9d4ff);
+      const M={
+        shell:mobileGPU ? std({color:0xefeee8,roughness:.52,metalness:.06})
+          : new THREE.MeshPhysicalMaterial({color:0xefeee8,roughness:.56,metalness:0,clearcoat:.4,clearcoatRoughness:.5}),
+        shell2:std({color:0xd9d8d1,roughness:.72,metalness:.04}),
+        titan:std({color:0x8c9095,roughness:.33,metalness:.9}),
+        dark:std({color:0x17191d,roughness:.46,metalness:.72}),
+        mono:std({color:0x2a2d34,roughness:.5,metalness:.38}),
+        glass:mobileGPU ? std({color:0x0e1014,roughness:.12,metalness:.65})
+          : new THREE.MeshPhysicalMaterial({color:0x0e1014,roughness:.08,metalness:.5,clearcoat:1,clearcoatRoughness:.04}),
+        smoke:std({color:0x1b2029,roughness:.1,metalness:.4,transparent:true,opacity:.4,depthWrite:false,side:THREE.DoubleSide}),
+        vault:std({color:0x0d1016,roughness:.16,metalness:.12,transparent:true,opacity:.34,depthWrite:false,side:THREE.DoubleSide}),
+        clear:std({color:0x9fb2cf,roughness:.12,metalness:.3,transparent:true,opacity:.16,depthWrite:false,side:THREE.DoubleSide}),
+        accent:std({color:0x5a3cf2,emissive:0x5a3cf2,emissiveIntensity:1,roughness:.3,metalness:.1}),
+        violet:std({color:0x6a4bff,emissive:0x6a4bff,emissiveIntensity:1.1,roughness:.3,metalness:.1})
+      };
+      const unitBox=new THREE.BoxGeometry(1,1,1), unitCyl=new THREE.CylinderGeometry(1,1,1,22), unitDrum=new THREE.CylinderGeometry(1,1,1,64), unitSphere=new THREE.SphereGeometry(1,20,14);
+      function mesh(geo,mat,parent,x=0,y=0,z=0){ const m=new THREE.Mesh(geo,mat); m.position.set(x,y,z); m.castShadow=!mat.transparent; m.receiveShadow=!mat.transparent; if(parent) parent.add(m); return m; }
+      function box(parent,w,h,d,mat,x=0,y=0,z=0){ const m=mesh(unitBox,mat,parent,x,y,z); m.scale.set(w,h,d); return m; }
+      function cyl(parent,r,len,mat,x=0,y=0,z=0,axis='y'){ const m=mesh(unitCyl,mat,parent,x,y,z); m.scale.set(r,len,r); if(axis==='x') m.rotation.z=Math.PI/2; if(axis==='z') m.rotation.x=Math.PI/2; return m; }
+      function drum(parent,r,len,mat,x=0,y=0,z=0){ const m=mesh(unitDrum,mat,parent,x,y,z); m.scale.set(r,len,r); return m; }
+      function ball(parent,r,mat,x=0,y=0,z=0){ const m=mesh(unitSphere,mat,parent,x,y,z); m.scale.setScalar(r); return m; }
+      const _up=new THREE.Vector3(0,1,0), _d=new THREE.Vector3(), _a=new THREE.Vector3(), _b=new THREE.Vector3();
+      function setStrut(m,a,b,r){ _d.subVectors(b,a); const len=Math.max(_d.length(),1e-4); m.position.copy(a).addScaledVector(_d,.5); m.quaternion.setFromUnitVectors(_up,_d.divideScalar(len)); m.scale.set(r,len,r); return m; }
+      function strut(parent,a,b,r,mat){ return setStrut(mesh(unitCyl,mat,parent),a,b,r); }
+      function setBeam(m,a,b,w,dp){ _d.subVectors(b,a); const len=Math.max(_d.length(),1e-4); m.position.copy(a).addScaledVector(_d,.5); m.quaternion.setFromUnitVectors(_up,_d.divideScalar(len)); m.scale.set(w,len,dp); return m; }
+      // Lathe with hard edges: profile runs counter-clockwise in (r, y) — bottom outward, wall up, top inward, bore down
+      function lathe(parent,pts,mat,seg=72,y=0,phiStart=0,phiLen=TAU){
+        const v=[]; pts.forEach((p,i)=>{ v.push(new THREE.Vector2(p[0],p[1])); if(i>0 && i<pts.length-1) v.push(new THREE.Vector2(p[0],p[1])); });
+        return mesh(new THREE.LatheGeometry(v,seg,phiStart,phiLen),mat,parent,0,y,0);
+      }
+      function annulus(parent,rIn,rOut,h,mat,y=0,seg=72){ return lathe(parent,[[rIn,0],[rOut,0],[rOut,h],[rIn,h],[rIn,0]],mat,seg,y); }
+      function polar(o,r,a,y=0){ o.position.set(Math.cos(a)*r,y,Math.sin(a)*r); o.rotation.y=-a; return o; }   // local +x points outward
+      function rboxGeo(w,h,d,r,bev=.02){
+        const s=new THREE.Shape(), x=-w/2, y=-h/2;
+        s.moveTo(x+r,y); s.lineTo(x+w-r,y); s.quadraticCurveTo(x+w,y,x+w,y+r); s.lineTo(x+w,y+h-r); s.quadraticCurveTo(x+w,y+h,x+w-r,y+h);
+        s.lineTo(x+r,y+h); s.quadraticCurveTo(x,y+h,x,y+h-r); s.lineTo(x,y+r); s.quadraticCurveTo(x,y,x+r,y);
+        const g=new THREE.ExtrudeGeometry(s,{depth:d-2*bev,bevelEnabled:true,bevelThickness:bev,bevelSize:bev,bevelSegments:2,curveSegments:6});
+        g.translate(0,0,-(d-2*bev)/2); return g;
+      }
+      const MONO_STACK='"SFMono-Regular","Roboto Mono","Cascadia Mono",Menlo,Consolas,monospace';
+      const INK='#16181b', PAPER='#ecebe5';
+      function canvasTex(w,h,draw){
+        const c=document.createElement('canvas'); c.width=w; c.height=h; draw(c.getContext('2d'),w,h);
+        const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; t.anisotropy=8; return t;
+      }
+      function labelTex(main,sub,ink=INK,bar='#6a4bff',w=512,h=160){
+        return canvasTex(w,h,x=>{
+          x.fillStyle=ink; x.textBaseline='alphabetic';
+          x.font=`700 ${Math.round(h*.5)}px ${MONO_STACK}`; x.fillText(main,6,h*.56);
+          x.fillStyle=bar; x.fillRect(8,h*.67,w*.5,h*.045);
+          if(sub){ x.fillStyle=ink; x.font=`500 ${Math.round(h*.135)}px ${MONO_STACK}`; x.fillText(sub,8,h*.93); }
+        });
+      }
+      const inkMat=tex=>new THREE.MeshBasicMaterial({map:tex,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
+      function decal(parent,tex,w,h,x,y,z){ const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),inkMat(tex)); m.position.set(x,y,z); parent.add(m); return m; }
+      function curvedDecal(parent,tex,r,h,y,center,arc){
+        const m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,24,1,true,center-arc/2,arc),inkMat(tex)); m.position.y=y; parent.add(m); return m;
+      }
+      // Engraved ring artwork drawn top-down (canvas +x → world +x, canvas up → world −z)
+      function ringArt(parent,rIn,rOut,y,size,draw,lit=false){
+        const tex=canvasTex(size,size,(x,w)=>{ x.translate(w/2,w/2); draw(x,w/2/rOut); });
+        const mat=lit ? std({map:tex,roughness:.84,metalness:0}) : inkMat(tex);
+        const m=new THREE.Mesh(new THREE.RingGeometry(rIn,rOut,128,1),mat); m.rotation.x=-Math.PI/2; m.position.y=y; m.receiveShadow=lit; parent.add(m); return m;
+      }
+      const TEX=mobileGPU?1024:2048;
+      function ticks(x,s,r0,r1,n,every,r2,alpha=.5){
+        for(let i=0;i<n;i++){ const a=i/n*TAU, big=i%every===0; x.globalAlpha=big?alpha:alpha*.6; x.lineWidth=big?Math.max(1.5,s*.018):Math.max(1,s*.01);
+          x.beginPath(); x.moveTo(Math.cos(a)*(big?r2:r0)*s,Math.sin(a)*(big?r2:r0)*s); x.lineTo(Math.cos(a)*r1*s,Math.sin(a)*r1*s); x.stroke(); }
+        x.globalAlpha=1;
+      }
+      function circ(x,s,r,lw,alpha=1,dash){ x.globalAlpha=alpha; x.lineWidth=lw; if(dash) x.setLineDash(dash); x.beginPath(); x.arc(0,0,r*s,0,TAU); x.stroke(); x.setLineDash([]); x.globalAlpha=1; }
+
+      // ---- world layout ----
+      const PT=.7, CH=2.6, CR=1.05;                       // plinth top · core height / radius
+      const CORE_Y0=PT+CH/2, LIFT=1.2, DEPTH=50;
+      const HF=PT-DEPTH-.92;                              // obsidian hall floor (rail .3 + sled .42 + carriage .2)
+      const MX=15, GX=41, GR=7.5, GCY=HF+5.2;             // evaluation monolith · geodesic semantic core
+      const POST_R=3.7, CROWN_Y=9.9, AR=5.4, RAIL_R=2.08, AP=2.35;
+      const GATE_Y=[-8,-15.5,-23,-30.5,-38];
+
+      // ---- hero prop: MC-061 optical-titanium data matrix core ----
+      const glowTex=canvasTex(8,128,(x,w,h)=>{ const g=x.createLinearGradient(0,0,0,h); g.addColorStop(0,'#C1F1FF'); g.addColorStop(.5,'#88A8FF'); g.addColorStop(1,'#6A4BFF'); x.fillStyle=g; x.fillRect(0,0,w,h); });
+      const glowMat=new THREE.MeshBasicMaterial({map:glowTex});
+      const texMC=labelTex('MC-061','MUCHEN AI · DATA MATRIX CORE');
+      function waferTex(kind,label,no){
+        return canvasTex(256,480,(x,w,h)=>{
+          const ink='#e9e8e2'; x.strokeStyle=ink; x.fillStyle=ink; x.lineWidth=2; x.globalAlpha=.4; x.strokeRect(14,14,w-28,h-28); x.globalAlpha=1;
+          if(kind===0){
+            x.font=`700 44px ${MONO_STACK}`; x.fillText('</>',28,92);
+            const ind=[0,1,2,2,3,2,1,1,2,0], wd=[130,96,120,70,58,104,128,80,50,100];
+            ind.forEach((n,i)=>{ x.globalAlpha=i%3===1?.55:.9; x.fillRect(30+n*22,128+i*23,Math.min(wd[i],196-n*22),8); }); x.globalAlpha=1;
+          } else if(kind===1){
+            for(let i=0;i<20;i++){ const v=28+(Math.abs(Math.sin(i*1.31))*.62+Math.abs(Math.sin(i*.37+1))*.38)*190; x.fillRect(30+i*10,206-v/2,5,v); }
+            x.globalAlpha=.5; x.fillRect(28,205,202,2); x.globalAlpha=1;
+          } else if(kind===2){
+            x.lineWidth=3;
+            for(let r=0;r<3;r++) for(let c=0;c<2;c++){ const fx=34+c*100, fy=56+r*96; x.strokeRect(fx,fy,88,74); if((r+c)%2===0){ x.globalAlpha=.22; x.fillRect(fx,fy,88,74); x.globalAlpha=1; } }
+            x.beginPath(); x.moveTo(66,78); x.lineTo(66,108); x.lineTo(92,93); x.closePath(); x.fill();
+          } else {
+            const cx=128, cy=176, s=74, dx=s*.866, dy=s*.5; x.lineWidth=3;
+            x.beginPath(); x.moveTo(cx,cy-s); x.lineTo(cx+dx,cy-dy); x.lineTo(cx+dx,cy+dy); x.lineTo(cx,cy+s); x.lineTo(cx-dx,cy+dy); x.lineTo(cx-dx,cy-dy); x.closePath(); x.stroke();
+            x.beginPath(); x.moveTo(cx,cy); x.lineTo(cx,cy+s); x.moveTo(cx,cy); x.lineTo(cx+dx,cy-dy); x.moveTo(cx,cy); x.lineTo(cx-dx,cy-dy); x.stroke();
+            for(let i=0;i<5;i++) for(let j=0;j<5;j++){ x.globalAlpha=.3+.14*((i+j)%3); x.beginPath(); x.arc(46+i*41,290+j*13-(i%2)*4,2.6,0,TAU); x.fill(); } x.globalAlpha=1;
+          }
+          x.font=`700 33px ${MONO_STACK}`; x.fillText(label,24,404);
+          x.fillStyle='#88a8ff'; x.fillRect(24,419,92,6);
+          x.fillStyle=ink; x.font=`500 19px ${MONO_STACK}`; x.fillText(`WAFER 0${no} / 04`,24,454);
+        });
+      }
+      const texModule=labelTex('ENV','TASK ENVIRONMENT',PAPER,'#88a8ff',256,160);
+      const texRule=canvasTex(160,220,(x,w,h)=>{ x.fillStyle=PAPER; for(let i=0;i<7;i++){ x.globalAlpha=i%3===0?.95:.5; x.fillRect(18,28+i*21,i%3===0?92:124-(i%2)*30,5); } x.globalAlpha=1; x.fillStyle='#88a8ff'; x.fillRect(18,186,60,6); });
+      function buildModule(){   // structured task-environment module (local +x = outward from the core)
+        const g=new THREE.Group();
+        const b=mesh(rboxGeo(.5,.46,.3,.05,.015),M.shell,g); b.rotation.y=Math.PI/2;
+        box(g,.012,.3,.36,M.dark,.152,0,0);
+        const d=decal(g,texModule,.3,.19,.16,.03,0); d.rotation.y=Math.PI/2;
+        box(g,.014,.025,.2,M.accent,.16,-.17,0);
+        return g;
+      }
+      function buildRule(){     // domain-expert rule plate
+        const g=new THREE.Group();
+        box(g,.06,.62,.48,M.glass); box(g,.075,.05,.52,M.titan,0,.32,0); box(g,.075,.05,.52,M.titan,0,-.32,0);
+        const d=decal(g,texRule,.36,.5,.032,0,0); d.rotation.y=Math.PI/2;
+        const d2=decal(g,texRule,.36,.5,-.032,0,0); d2.rotation.y=-Math.PI/2;
+        return g;
+      }
+      const core=new THREE.Group(); pScene.add(core);
+      const wafers=[], shutters=[], coreModules=[], coreRules=[];
+      let lockRing, coreLamp;
+      {
+        const g=core;
+        drum(g,CR+.03,.12,M.dark,0,-CH/2+.06,0);
+        drum(g,CR,.78,M.shell,0,-.79,0);
+        drum(g,CR+.02,.05,M.titan,0,-.385,0); drum(g,CR+.02,.05,M.titan,0,.385,0);
+        const col=mesh(unitCyl,glowMat,g); col.scale.set(.3,.72,.3); col.castShadow=false;
+        cyl(g,.44,.04,M.dark,0,-.345,0); cyl(g,.44,.04,M.dark,0,.345,0);
+        mesh(new THREE.CylinderGeometry(.97,.97,.72,48,1,true),M.smoke,g);
+        for(let i=0;i<8;i++){ const a=(i+.5)/8*TAU, r=box(g,.05,.74,.07,M.titan,Math.cos(a)*1.0,0,Math.sin(a)*1.0); r.rotation.y=-a; }
+        drum(g,CR,.78,M.shell,0,.8,0);
+        drum(g,CR-.06,.03,M.shell2,0,1.2,0);
+        coreLamp=mesh(new THREE.TorusGeometry(CR+.012,.02,8,64),M.accent,g,0,-.45,0); coreLamp.rotation.x=Math.PI/2;
+        lockRing=new THREE.Group(); g.add(lockRing);
+        drum(lockRing,CR+.028,.07,M.titan,0,1.13,0);
+        for(let i=0;i<12;i++){ const a=i/12*TAU, k=box(lockRing,.05,.1,.09,M.dark,Math.cos(a)*(CR+.04),1.13,Math.sin(a)*(CR+.04)); k.rotation.y=-a; }
+        cyl(g,.2,.1,M.titan,0,1.26,0); cyl(g,.11,.14,M.dark,0,1.29,0);
+        const names=['CODE','AUDIO','VIDEO','SPATIAL'];
+        for(let i=0;i<4;i++){
+          const a=i*Math.PI/2;
+          const slot=polar(new THREE.Group(),.52,a,1.218); g.add(slot);
+          box(slot,.1,.012,.9,M.dark);
+          const sh=new THREE.Group(); slot.add(sh);
+          box(sh,.2,.03,.98,M.shell,0,.022,0); box(sh,.035,.045,.5,M.titan,.07,.03,0);
+          shutters.push(sh);
+          const w=polar(new THREE.Group(),.52,a,.42); g.add(w);
+          box(w,.04,1.42,.74,M.glass);
+          box(w,.07,.07,.86,M.shell,0,.745,0); box(w,.07,.05,.86,M.shell,0,-.735,0);
+          for(const sz of [1,-1]) box(w,.07,1.5,.06,M.shell,0,0,sz*.4);
+          box(w,.11,.1,.76,M.titan,0,.83,0);
+          const t=waferTex(i,names[i],i+1);
+          const d1=decal(w,t,.7,1.31,.022,0,0); d1.rotation.y=Math.PI/2;
+          const d2=decal(w,t,.7,1.31,-.022,0,0); d2.rotation.y=-Math.PI/2;
+          wafers.push(w);
+        }
+        for(let i=0;i<6;i++){
+          const a=i/6*TAU;
+          const bay=polar(new THREE.Group(),CR,a,-.79); g.add(bay);
+          box(bay,.016,.4,.44,M.dark,.002,0,0);
+          for(const sz of [1,-1]) box(bay,.03,.44,.03,M.titan,.012,0,sz*.235);
+          const it=i%2===0?buildModule():buildRule(); it.position.x=i%2===0?.15:.06; it.visible=false; bay.add(it);
+          (i%2===0?coreModules:coreRules).push(it);
+        }
+        curvedDecal(g,texMC,CR+.006,.3,.72,0,.92);
+        curvedDecal(g,texMC,CR+.006,.3,.72,Math.PI,.92);
+      }
+      // lift carriage (rides the magnetic guide rails, then travels on the rail sled)
+      const carriage=new THREE.Group(); pScene.add(carriage);
+      {
+        drum(carriage,1.92,.2,M.dark,0,-.1,0);
+        drum(carriage,1.3,.02,M.titan,0,.002,0); drum(carriage,1.12,.022,M.dark,0,.004,0);
+        const rim=mesh(new THREE.TorusGeometry(1.92,.025,8,64),M.titan,carriage,0,-.02,0); rim.rotation.x=Math.PI/2;
+        for(const a of [Math.PI/2,Math.PI,-Math.PI/2]){ const pad=polar(new THREE.Group(),1.93,a,-.1); carriage.add(pad); box(pad,.12,.3,.44,M.titan); }
+      }
+      const pedestal=drum(pScene,.62,1,M.titan,0,0,0);
+
+      // ---- Zone A · floating cleanroom deck: metrology plinth, four-post rig, sensor booms, reticle stack, rotary table ----
+      const zoneTop=new THREE.Group(); pScene.add(zoneTop);
+      lathe(zoneTop,[[2.2,-1.4],[11.2,-1.4],[11.5,-1.0],[11.5,-.1],[11.4,0],[2.2,0],[2.2,-1.4]],M.shell2,128);
+      ringArt(zoneTop,2.2,11.4,.004,TEX,(x,s)=>{
+        x.fillStyle='#e5e4dd'; x.fillRect(-12*s,-12*s,24*s,24*s);
+        x.strokeStyle=INK; circ(x,s,7.25,1.5,.2); circ(x,s,8.9,1.5,.16); circ(x,s,10.62,2,.3); circ(x,s,4.72,2,.28); circ(x,s,6.72,2,.28);
+        ticks(x,s,10.42,10.62,180,5,10.2,.42);
+        x.strokeStyle='#6a4bff'; x.globalAlpha=.8; x.lineWidth=s*.04; x.beginPath(); x.arc(0,0,8.9*s,Math.PI*.36,Math.PI*.64); x.stroke(); x.globalAlpha=1;
+        x.fillStyle=INK; x.textAlign='center'; x.textBaseline='middle';
+        x.font=`600 ${Math.round(s*.3)}px ${MONO_STACK}`; x.globalAlpha=.66;
+        x.fillText('MUCHEN AI  ·  MULTIMODAL INTAKE DECK',0,9.75*s);
+        x.font=`700 ${Math.round(s*.34)}px ${MONO_STACK}`; x.globalAlpha=.6;
+        [['CODE',8.05,0],['AUDIO',0,8.05],['VIDEO',-8.05,0],['SPATIAL',0,-8.05]].forEach(l=>x.fillText(l[0],l[1]*s,l[2]*s));
+        x.globalAlpha=1;
+      },true);
+      { const band=mesh(new THREE.CylinderGeometry(11.52,11.52,.1,128,1,true),M.titan,zoneTop,0,-.5,0); band.castShadow=false;
+        for(let i=0;i<12;i++){ const rib=polar(new THREE.Group(),7.6,(i+.5)/12*TAU,-1.5); zoneTop.add(rib); box(rib,6.4,.22,.16,M.dark); } }
+      // metrology plinth (bored for the carriage) + engraved scale
+      lathe(zoneTop,[[2.2,0],[4.5,0],[4.5,PT-.07],[4.43,PT],[2.2,PT],[2.2,0]],M.shell,128);
+      lathe(zoneTop,[[2.2,PT-.02],[2.3,PT-.02],[2.3,PT+.012],[2.2,PT+.012],[2.2,PT-.02]],M.titan,96);
+      ringArt(zoneTop,2.32,4.42,PT+.004,1024,(x,s)=>{
+        x.strokeStyle=INK; circ(x,s,4.3,2,.5); circ(x,s,2.5,1.5,.4); circ(x,s,3.25,1.2,.22,[6,7]);
+        ticks(x,s,4.14,4.3,144,6,4.0,.6);
+        x.fillStyle=INK; x.textAlign='center'; x.textBaseline='middle'; x.globalAlpha=.72; x.font=`700 ${Math.round(s*.19)}px ${MONO_STACK}`;
+        x.fillText('01 · METROLOGY PLINTH',0,3.0*s); x.globalAlpha=1;
+      });
+      // four-post frame + crown
+      const posts=[];
+      for(let k=0;k<4;k++){
+        const a=Math.PI/4+k*Math.PI/2, g=polar(new THREE.Group(),POST_R,a,PT); zoneTop.add(g);
+        box(g,.24,CROWN_Y-PT,.24,M.shell,0,(CROWN_Y-PT)/2,0);
+        box(g,.035,CROWN_Y-PT-.7,.1,M.titan,-.135,(CROWN_Y-PT)/2+.1,0);
+        box(g,.5,.1,.5,M.dark,0,.05,0); box(g,.34,.06,.34,M.titan,0,.13,0);
+        posts.push(a);
+      }
+      { const crown=mesh(new THREE.TorusGeometry(POST_R,.13,4,96),M.shell,zoneTop,0,CROWN_Y,0); crown.rotation.x=Math.PI/2;
+        for(const a of posts) strut(zoneTop,V(Math.cos(a)*(POST_R-.12),CROWN_Y,Math.sin(a)*(POST_R-.12)),V(Math.cos(a)*.78,CROWN_Y,Math.sin(a)*.78),.035,M.titan);
+        drum(zoneTop,.8,.16,M.dark,0,CROWN_Y,0); drum(zoneTop,.86,.05,M.titan,0,CROWN_Y,0); }
+      // intake head: eight plumb guide rods (retracts once the wafers are seated)
+      const intake=new THREE.Group(); intake.position.y=CROWN_Y; zoneTop.add(intake);
+      { const L=CROWN_Y-(PT+CH+.14);
+        drum(intake,.7,.07,M.titan,0,.12,0);
+        for(let i=0;i<4;i++){ const a=i*Math.PI/2; for(const s of [1,-1]){
+          const x=Math.cos(a)*.52-Math.sin(a)*.3*s, z=Math.sin(a)*.52+Math.cos(a)*.3*s;
+          cyl(intake,.016,L,M.titan,x,-L/2,z); cyl(intake,.028,.05,M.dark,x,-L,z);
+        } } }
+      // converging sensor booms (optical · acoustic · stereo video · spatial), one per post
+      const rayMat=new THREE.MeshBasicMaterial({color:0x5a3cf2,transparent:true,opacity:.6,depthWrite:false});
+      const booms=[];
+      posts.forEach((a,k)=>{
+        const pv=new THREE.Group(); pv.position.set(Math.cos(a)*POST_R,6.9,Math.sin(a)*POST_R); zoneTop.add(pv);
+        const base=Math.PI-a; pv.rotation.y=base;                                       // local +x → toward the axis
+        box(pv,.36,.34,.36,M.titan); box(pv,.4,.08,.4,M.dark,0,.2,0);
+        const curve=new THREE.QuadraticBezierCurve3(V(.12,0,0),V(1.55,.55,0),V(1.85,-1.5,0));
+        mesh(new THREE.TubeGeometry(curve,24,.055,10),M.shell,pv);
+        const head=new THREE.Group(); head.position.set(1.85,-1.5,0); head.rotation.z=-Math.atan2(2.1,1.85); pv.add(head);
+        ball(head,.1,M.titan);
+        if(k===0){ cyl(head,.17,.42,M.dark,.26,0,0,'x'); cyl(head,.19,.05,M.titan,.47,0,0,'x'); cyl(head,.13,.03,M.glass,.5,0,0,'x'); }
+        else if(k===1){ cyl(head,.3,.07,M.shell,.16,0,0,'x'); cyl(head,.26,.02,M.dark,.2,0,0,'x'); for(let i=0;i<6;i++){ const b=i/6*TAU; cyl(head,.035,.02,M.titan,.215,Math.cos(b)*.16,Math.sin(b)*.16,'x'); } }
+        else if(k===2){ box(head,.26,.24,.52,M.dark,.22,0,0); for(const s of [1,-1]){ cyl(head,.085,.05,M.titan,.36,0,s*.14,'x'); cyl(head,.06,.03,M.glass,.38,0,s*.14,'x'); } }
+        else { cyl(head,.2,.24,M.shell,.2,0,0,'x'); cyl(head,.205,.09,M.glass,.2,0,0,'x'); cyl(head,.1,.04,M.titan,.34,0,0,'x'); }
+        const ray=mesh(unitCyl,rayMat,head,1.5,0,0); ray.rotation.z=Math.PI/2; ray.scale.set(.008,1.9,.008); ray.castShadow=false; ray.receiveShadow=false;
+        booms.push({pv,base,dir:k%2?1:-1});
+      });
+      // four-layer Rubric reticle stack (Capability / Task / Criterion / Operational)
+      const RETICLE_NAMES=['L1 · CAPABILITY','L2 · TASK','L3 · CRITERION','L4 · OPERATIONAL'];
+      const reticles=[];
+      for(let j=0;j<4;j++){
+        const g=new THREE.Group(); zoneTop.add(g);
+        const glass=new THREE.Mesh(new THREE.RingGeometry(1.5,3.25,96,1),M.clear); glass.rotation.x=-Math.PI/2; g.add(glass);
+        ringArt(g,1.5,3.25,.004,1024,(x,s)=>{
+          x.strokeStyle=INK; circ(x,s,3.2,2.5,.85); circ(x,s,1.56,2,.8);
+          ticks(x,s,3.06,3.2,180,5,2.96,.8);
+          if(j===0){ for(const r of [1.9,2.25,2.6]) circ(x,s,r,1.4,.5); }
+          else if(j===1){ x.lineWidth=1.4; x.globalAlpha=.5; for(let i=0;i<12;i++){ const a=i/12*TAU; x.beginPath(); x.moveTo(Math.cos(a)*1.7*s,Math.sin(a)*1.7*s); x.lineTo(Math.cos(a)*2.85*s,Math.sin(a)*2.85*s); x.stroke(); } x.globalAlpha=1; circ(x,s,2.3,1.4,.4); }
+          else if(j===2){ x.lineWidth=1.4; x.globalAlpha=.55; for(const a of [0,Math.PI/2,Math.PI,-Math.PI/2]){ x.beginPath(); x.moveTo(Math.cos(a)*1.62*s,Math.sin(a)*1.62*s); x.lineTo(Math.cos(a)*2.9*s,Math.sin(a)*2.9*s); x.stroke(); }
+            for(let i=0;i<24;i++){ const a=(i+.5)/24*TAU, r=2.28; x.strokeRect(Math.cos(a)*r*s-4,Math.sin(a)*r*s-4,8,8); } x.globalAlpha=1; }
+          else { circ(x,s,2.05,1.4,.5,[10,8]); circ(x,s,2.5,1.4,.5,[3,7]); }
+          x.strokeStyle='#6a4bff'; x.lineWidth=s*.035; x.globalAlpha=.9; x.beginPath(); x.arc(0,0,2.78*s,Math.PI*(.2+j*.11),Math.PI*(.42+j*.11)); x.stroke(); x.globalAlpha=1;
+          x.fillStyle=INK; x.textAlign='center'; x.textBaseline='middle'; x.font=`700 ${Math.round(s*.15)}px ${MONO_STACK}`; x.globalAlpha=.86;
+          x.fillText(RETICLE_NAMES[j],0,2.74*s); x.save(); x.rotate(Math.PI); x.fillText(RETICLE_NAMES[j],0,2.74*s); x.restore(); x.globalAlpha=1;
+        });
+        const rimO=mesh(new THREE.TorusGeometry(3.25,.032,8,96),M.titan,g); rimO.rotation.x=Math.PI/2;
+        const rimI=mesh(new THREE.TorusGeometry(1.5,.022,8,72),M.titan,g); rimI.rotation.x=Math.PI/2;
+        const glowM=new THREE.MeshBasicMaterial({color:0x5a3cf2,transparent:true,opacity:0,depthWrite:false,side:THREE.DoubleSide});
+        const glow=new THREE.Mesh(new THREE.RingGeometry(3.1,3.24,96,1),glowM); glow.rotation.x=-Math.PI/2; glow.position.y=.008; g.add(glow);
+        const lugs=new THREE.Group(); zoneTop.add(lugs);
+        for(const a of posts){ const l=polar(new THREE.Group(),3.41,a,0); lugs.add(l); box(l,.34,.05,.14,M.titan); box(l,.08,.16,.2,M.dark,.14,0,0); }
+        const bead=new THREE.Group(); g.add(bead); box(bead,.16,.07,.09,M.accent,3.25,.03,0);
+        reticles.push({g,lugs,glowM,bead,park:CROWN_Y-.7-j*.38,lock:CORE_Y0+1.05-j*.7,stop:.7+j*.55});
+      }
+      // laser light-sheet (rides the posts)
+      const sheet=new THREE.Group(); zoneTop.add(sheet);
+      const sheetMat=new THREE.MeshBasicMaterial({color:0x6a4bff,transparent:true,opacity:0,depthWrite:false,side:THREE.DoubleSide});
+      const sheetEdge=new THREE.MeshBasicMaterial({color:0x4a2fe6,transparent:true,opacity:0,depthWrite:false,side:THREE.DoubleSide});
+      { const pl=new THREE.Mesh(new THREE.CircleGeometry(3.58,4),sheetMat); pl.rotation.x=-Math.PI/2; pl.rotation.z=Math.PI/4; sheet.add(pl);
+        const cut=new THREE.Mesh(new THREE.RingGeometry(CR+.03,CR+.09,64,1),sheetEdge); cut.rotation.x=-Math.PI/2; cut.position.y=.004; sheet.add(cut);
+        for(const a of posts){ const e=polar(new THREE.Group(),POST_R-.22,a,0); sheet.add(e); box(e,.16,.14,.3,M.dark); box(e,.02,.03,.24,M.accent,-.085,0,0); } }
+      // rotary table: three calibration arms + three sandbox assembly pillars
+      const table=new THREE.Group(); zoneTop.add(table);
+      lathe(table,[[4.85,.02],[6.6,.02],[6.6,.24],[6.52,.3],[4.85,.3],[4.85,.02]],M.shell,128);
+      ringArt(table,4.9,6.5,.304,1024,(x,s)=>{
+        x.strokeStyle=INK; circ(x,s,6.4,2,.5); circ(x,s,5.0,1.5,.4);
+        ticks(x,s,6.24,6.4,120,5,6.1,.62);
+        x.fillStyle=INK; x.textAlign='center'; x.textBaseline='middle'; x.font=`700 ${Math.round(s*.17)}px ${MONO_STACK}`; x.globalAlpha=.7;
+        for(let i=0;i<3;i++){ x.save(); x.rotate(i*TAU/3+1.2); x.fillText('TASK SANDBOX · ROTARY TABLE',0,5.55*s); x.restore(); }
+        x.globalAlpha=1;
+      });
+      lathe(table,[[6.6,.1],[6.63,.1],[6.63,.2],[6.6,.2],[6.6,.1]],M.titan,128);
+      const ARM_L=2.15, ARM_SY=1.1, DELTA=32*Math.PI/180, CHORD=2*AR*Math.sin(DELTA/2);
+      const texSandbox=labelTex('SANDBOX','ASSEMBLY PILLAR',INK,'#6a4bff',512,160);
+      const arms=[];
+      for(let k=0;k<3;k++){
+        const a=k*TAU/3;
+        const g=new THREE.Group(); g.position.set(Math.cos(a)*AR,.3,Math.sin(a)*AR); table.add(g);
+        const pa=a+DELTA, vx=Math.cos(pa)*AR-Math.cos(a)*AR, vz=Math.sin(pa)*AR-Math.sin(a)*AR;
+        const yawIn=Math.PI-a; let yawMag=Math.atan2(-vz,vx); while(yawMag-yawIn>Math.PI) yawMag-=TAU; while(yawMag-yawIn<-Math.PI) yawMag+=TAU;
+        cyl(g,.42,.42,M.shell,0,.21,0); cyl(g,.45,.05,M.titan,0,.42,0); cyl(g,.27,.46,M.dark,0,.67,0);
+        for(const sz of [1,-1]) box(g,.3,.52,.05,M.dark,0,ARM_SY-.1,sz*.2);
+        const l1=mesh(unitBox,M.shell,g), l2=mesh(unitBox,M.shell,g);
+        cyl(g,.21,.46,M.titan,0,ARM_SY,0,'z'); cyl(g,.1,.5,M.dark,0,ARM_SY,0,'z');
+        const el=new THREE.Group(); g.add(el); cyl(el,.17,.3,M.titan,0,0,0,'z'); cyl(el,.08,.34,M.dark,0,0,0,'z');
+        const wrist=new THREE.Group(); g.add(wrist);
+        cyl(wrist,.12,.24,M.titan,0,0,0,'z'); box(wrist,.16,.22,.3,M.dark,.07,0,0);
+        for(const s of [1,-1]) box(wrist,.16,.06,.05,M.titan,.2,0,s*.29);
+        const heldModule=buildModule(); heldModule.rotation.y=Math.PI; heldModule.position.x=.3; wrist.add(heldModule);
+        const heldRule=buildRule(); heldRule.position.x=.2; wrist.add(heldRule);
+        // sandbox pillar presenting the rule plate
+        const pil=polar(new THREE.Group(),AR,pa,.3); table.add(pil);
+        mesh(rboxGeo(.8,2.1,.8,.07,.02),M.shell,pil,0,1.05,0);
+        box(pil,.84,.05,.84,M.titan,0,2.12,0); box(pil,.5,.06,.6,M.dark,0,2.17,0);
+        box(pil,.5,1.1,.02,M.dark,0,1.05,.405); for(let i=0;i<3;i++) box(pil,.36,.22,.03,M.shell2,0,.7+i*.34,.41);
+        const pd=decal(pil,texSandbox,.56,.175,.405,1.84,0); pd.rotation.y=Math.PI/2;
+        const magRule=buildRule(); magRule.position.set(Math.cos(pa)*AR,.3+2.52,Math.sin(pa)*AR); magRule.rotation.y=yawMag; table.add(magRule);
+        arms.push({g,l1,l2,el,wrist,heldModule,heldRule,magRule,yawIn,yawMag});
+      }
+      const _s=new THREE.Vector3(), _e=new THREE.Vector3(), _w=new THREE.Vector3();
+      function poseArm(A,wx,wy){
+        const dx=wx, dy=wy-ARM_SY, d=Math.min(Math.hypot(dx,dy),ARM_L*2-.002), h=Math.sqrt(ARM_L*ARM_L-d*d/4);
+        let px=-dy/d, py=dx/d; if(py<0){ px=-px; py=-py; }
+        _s.set(0,ARM_SY,0); _e.set(dx/2+px*h,ARM_SY+dy/2+py*h,0); _w.set(wx,wy,0);
+        setBeam(A.l1,_s,_e,.2,.17); setBeam(A.l2,_e,_w,.15,.13);
+        A.el.position.copy(_e); A.wrist.position.copy(_w);
+      }
+
+      // ---- Zone B · isolated client vault shaft under the deck: iris quality gates, concentric smoked isolation shells ----
+      const zoneShaft=new THREE.Group(); pScene.add(zoneShaft);
+      const bladeGeo=(()=>{ const s=new THREE.Shape(); s.moveTo(0,-.7); s.lineTo(1.2,-1.05); s.lineTo(2.6,-.95); s.quadraticCurveTo(3.05,-.2,2.6,.75); s.lineTo(1.2,1.05); s.lineTo(0,.7); s.closePath();
+        const g=new THREE.ExtrudeGeometry(s,{depth:.03,bevelEnabled:false,curveSegments:8}); g.rotateX(-Math.PI/2); return g; })();
+      function buildIris(parent,y,ap,mat){
+        const g=new THREE.Group(); g.position.y=y; parent.add(g);
+        const blades=[], N=8, PR=ap+1.15;
+        for(let i=0;i<N;i++){
+          const a=i/N*TAU, pv=new THREE.Group(); pv.position.set(Math.cos(a)*PR,-i*.022,Math.sin(a)*PR); pv.rotation.y=Math.PI-a; g.add(pv);
+          const b=new THREE.Group(); pv.add(b); mesh(bladeGeo,mat,b); cyl(b,.09,.07,M.titan,0,.02,0);
+          blades.push(b);
+        }
+        return {g,blades,y};
+      }
+      const setIris=(ir,o)=>{ const r=lerp(.3,1.4,o); ir.blades.forEach(b=>{ b.rotation.y=r; }); };
+      const iris0=buildIris(zoneTop,.33,2.2,M.dark);
+      const texGate=GATE_Y.map((_,i)=>labelTex(`GATE 0${i+1}`,'ISOLATED SPACE · LINEAGE SEAL',INK,'#6a4bff'));
+      const gates=[];
+      GATE_Y.forEach((y,i)=>{
+        const ir=buildIris(zoneShaft,y-.4,AP,M.titan);
+        const g=new THREE.Group(); g.position.y=y; zoneShaft.add(g);
+        lathe(g,[[AP,-.3],[4.52,-.3],[4.62,-.2],[4.62,.2],[4.52,.3],[AP,.3],[AP,-.3]],M.shell,96);
+        lathe(g,[[AP-.02,.24],[AP+.12,.24],[AP+.12,.32],[AP-.02,.32],[AP-.02,.24]],M.titan,96);
+        const lampMat=std({color:0x5a3cf2,emissive:0x5a3cf2,emissiveIntensity:0,roughness:.3});
+        for(const a of [Math.PI/2,Math.PI/2+TAU/3,Math.PI/2-TAU/3]){
+          const s=polar(new THREE.Group(),4.63,a,0); g.add(s);
+          box(s,.03,.26,1.5,M.dark); box(s,.04,.04,1.1,lampMat,.008,-.06,0);
+        }
+        curvedDecal(g,texGate[i],4.632,.34,0,.62,.235);
+        // concentric isolation shells (smoked optical glass in titanium rails)
+        const shells=[];
+        [[5.35,1.9,1],[6.25,1.5,-1]].forEach(([r,arc,dir],n)=>{
+          const sg=new THREE.Group(); sg.position.y=-2.6; g.add(sg);
+          const sm=new THREE.Mesh(new THREE.CylinderGeometry(r,r,4.2,48,1,true,0,arc),M.vault); sg.add(sm);
+          for(const th of [arc*.25,arc*.75]) strut(sg,V(Math.sin(th)*4.62,2.5,Math.cos(th)*4.62),V(Math.sin(th)*r,2.1,Math.cos(th)*r),.025,M.titan);
+          for(const yy of [2.1,-2.1]){ const t=mesh(new THREE.TorusGeometry(r,.035,6,40,arc),M.titan,sg,0,yy,0); t.rotation.set(Math.PI/2,0,Math.PI/2-arc); }
+          for(const th of [0,arc]) box(sg,.07,4.2,.07,M.titan,Math.sin(th)*r,0,Math.cos(th)*r);
+          shells.push({sg,dir,base:i*1.3+n*2.4});
+        });
+        for(let f=0;f<18;f++){ const fa=f/18*TAU, fin=polar(new THREE.Group(),4.3,fa,-1.15); g.add(fin); box(fin,.26,1.7,.022,f%3===0?M.titan:M.dark); }
+        gates.push({y,ir,lampMat,shells});
+      });
+      // guide-rail segments (clear of every iris plane) and structural columns
+      { const bottoms=[.1,...GATE_Y.map(y=>y-.66)], tops=[...GATE_Y.map(y=>y+.5),HF+.3];
+        for(let i=0;i<bottoms.length;i++) for(const a of [Math.PI/2,Math.PI,-Math.PI/2]){
+          const len=bottoms[i]-tops[i]; cyl(zoneShaft,.06,len,M.titan,Math.cos(a)*RAIL_R,(bottoms[i]+tops[i])/2,Math.sin(a)*RAIL_R);
+        }
+        for(const a of [Math.PI/6,Math.PI*5/6,-Math.PI/2]){
+          const x=Math.cos(a)*4.78, z=Math.sin(a)*4.78;
+          cyl(zoneShaft,.1,-1.4-HF,M.titan,x,(HF-1.4)/2,z);
+          cyl(zoneShaft,.3,.12,M.dark,x,HF+.06,z);
+        } }
+
+      // ---- Zone C · obsidian studio hall: precision rail, sled, evaluation monolith, geodesic semantic core, return conduits ----
+      const zoneHall=new THREE.Group(); pScene.add(zoneHall);
+      { const ft=canvasTex(256,256,(x,w)=>{ x.fillStyle='#101114'; x.fillRect(0,0,w,w); x.strokeStyle='rgba(255,255,255,.075)'; x.lineWidth=1.5; x.strokeRect(.75,.75,w-1.5,w-1.5); x.strokeStyle='rgba(255,255,255,.03)'; x.beginPath(); x.moveTo(w/2,0); x.lineTo(w/2,w); x.moveTo(0,w/2); x.lineTo(w,w/2); x.stroke(); });
+        ft.wrapS=ft.wrapT=THREE.RepeatWrapping; ft.repeat.set(100,100);
+        const fl=mesh(new THREE.PlaneGeometry(500,500),std({color:0xb4b4b8,map:ft,roughness:.62,metalness:.25}),zoneHall,GX/2,HF,0); fl.rotation.x=-Math.PI/2; fl.castShadow=false; }
+      { const pt=canvasTex(256,256,(x,w)=>{ const g=x.createRadialGradient(w/2,w/2,0,w/2,w/2,w/2); g.addColorStop(0,'rgba(170,188,228,.15)'); g.addColorStop(.5,'rgba(140,160,210,.05)'); g.addColorStop(1,'rgba(120,140,200,0)'); x.fillStyle=g; x.fillRect(0,0,w,w); });
+        const pm=new THREE.MeshBasicMaterial({map:pt,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending});
+        [[0,0,13],[MX,1,19],[GX,0,25]].forEach(([x,z,r])=>{ const m=new THREE.Mesh(new THREE.PlaneGeometry(r*2,r*2),pm); m.rotation.x=-Math.PI/2; m.position.set(x,HF+.012,z); zoneHall.add(m); }); }
+      const RAIL_X0=-3.6, RAIL_X1=GX+1.2, RAIL_LEN=RAIL_X1-RAIL_X0, RAIL_CX=(RAIL_X0+RAIL_X1)/2;
+      box(zoneHall,RAIL_LEN,.24,2.3,M.dark,RAIL_CX,HF+.12,0);
+      box(zoneHall,RAIL_LEN+.3,.05,2.7,M.mono,RAIL_CX,HF+.025,0);
+      for(const s of [1,-1]){ box(zoneHall,RAIL_LEN,.07,.1,M.titan,RAIL_CX,HF+.27,s*.66); box(zoneHall,RAIL_LEN,.012,.05,M.shell2,RAIL_CX,HF+.246,s*1.02); }
+      for(let x=RAIL_X0+1.5;x<RAIL_X1;x+=3) box(zoneHall,.1,.02,1.5,M.titan,x,HF+.245,0);
+      const sled=new THREE.Group(); sled.position.y=HF+.3; pScene.add(sled);
+      { const b=mesh(rboxGeo(4.1,.3,2.9,.1,.03),M.dark,sled,0,.2,0); b.rotation.x=Math.PI/2;
+        box(sled,3.7,.06,2.5,M.shell,0,.39,0); drum(sled,2.02,.035,M.titan,0,.415,0); drum(sled,1.95,.04,M.dark,0,.416,0);
+        for(const sx of [1,-1]) for(const sz of [1,-1]) box(sled,.5,.2,.26,M.titan,sx*1.5,.04,sz*.66);
+        for(const sx of [1,-1]){ box(sled,.05,.07,1.6,M.accent,sx*2.06,.2,0); } }
+
+      // evaluation monolith: tunnel-bored obsidian block with a docking alcove
+      const mono=new THREE.Group(); mono.position.set(MX,HF,0); zoneHall.add(mono);
+      const MW=10.4, MH=12, TUN_H=4.8, ALC_H=8, MZ0=-4.4, MZ1=3.2;
+      const texInk=(a,b)=>labelTex(a,b,PAPER,'#88a8ff');
+      const beams=[], slats=[], slatLeds=[];
+      let cage, cageSpindle, cageRings=[], eyeLights, alcoveLight;
+      {
+        box(mono,MW,MH,-1.9-MZ0,M.mono,0,MH/2,(MZ0-1.9)/2);
+        for(const s of [1,-1]){
+          box(mono,2.6,MH,MZ1-1.9,M.mono,s*(MW/2-1.3),MH/2,(MZ1+1.9)/2);
+          box(mono,2.6,MH-TUN_H,3.8,M.mono,s*(MW/2-1.3),TUN_H+(MH-TUN_H)/2,0);
+          box(mono,2.64,.05,MZ1-MZ0+.04,M.titan,s*(MW/2-1.3),TUN_H+.2,(MZ0+MZ1)/2);
+        }
+        box(mono,MW-5.2,MH-ALC_H,MZ1+1.9,M.mono,0,ALC_H+(MH-ALC_H)/2,(MZ1-1.9)/2);
+        box(mono,MW+.04,.05,MZ1-MZ0+.04,M.titan,0,ALC_H+.3,(MZ0+MZ1)/2);
+        box(mono,MW+.5,.12,MZ1-MZ0+.5,M.dark,0,.06,(MZ0+MZ1)/2);
+        // alcove back wall: ribbed optical panel
+        for(let i=0;i<13;i++) box(mono,.05,ALC_H-.5,.07,M.titan,-2.4+i*.4,ALC_H/2,-1.86);
+        box(mono,5.1,.07,.09,M.dark,0,5.6,-1.85);
+        // benchmark ring cage (lowers over the docked core)
+        cage=new THREE.Group(); mono.add(cage);
+        cyl(cage,.36,.2,M.dark,0,0,0); cyl(cage,.4,.05,M.titan,0,-.1,0);
+        for(let i=0;i<4;i++){ const a=Math.PI/4+i*Math.PI/2, cx=Math.cos(a), cz=Math.sin(a);
+          strut(cage,V(cx*.36,-.05,cz*.36),V(cx*2.26,-.34,cz*2.26),.03,M.titan); strut(cage,V(cx*2.26,-.34,cz*2.26),V(cx*2.26,-2.95,cz*2.26),.03,M.titan); }
+        [-.62,-1.72,-2.82].forEach((yy,i)=>{
+          const rg=new THREE.Group(); rg.position.y=yy; cage.add(rg);
+          annulus(rg,2.02,2.22,.05,M.titan,-.025,96);
+          ringArt(rg,2.02,2.22,.03,512,(x,s)=>{ x.strokeStyle='#0c0d10'; ticks(x,s,2.08,2.2,[72,120,96][i],[6,10,8][i],2.04,.95); });
+          box(rg,.14,.09,.1,M.accent,2.12,.02,0); box(rg,.14,.09,.1,M.violet,-2.12,.02,0);
+          cageRings.push(rg);
+        });
+        cageSpindle=cyl(mono,.07,1,M.titan,0,0,0);
+        // dual-review + adjudication optical heads
+        const mkBeam=(ox,oy,oz,color)=>{
+          const h=new THREE.Group(); h.position.set(ox,oy,oz); mono.add(h);
+          box(h,.34,.3,.34,M.dark); ball(h,.11,M.glass,0,-.12,0).scale.set(.11,.11,.11);
+          const mat=new THREE.MeshBasicMaterial({color,transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending,fog:false});
+          const halo=new THREE.MeshBasicMaterial({color,transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending,fog:false});
+          const b1=mesh(unitCyl,mat,mono), b2=mesh(unitCyl,halo,mono), spot=mesh(unitSphere,mat,mono);
+          for(const m of [b1,b2,spot]){ m.castShadow=false; m.receiveShadow=false; }
+          beams.push({o:V(ox,oy-.12,oz),mat,halo,b1,b2,spot});
+        };
+        mkBeam(-2.42,6.3,.7,0xc1f1ff);
+        mkBeam(2.42,6.3,.7,0x8a6bff);
+        mkBeam(0,ALC_H-.16,2.6,0x88a8ff);
+        decal(mono,texInk('REVIEW A','OPTICAL REVIEW HEAD'),.96,.3,-2.588,7.0,.5).rotation.y=Math.PI/2;
+        decal(mono,texInk('REVIEW B','OPTICAL REVIEW HEAD'),.96,.3,2.588,7.0,.5).rotation.y=-Math.PI/2;
+        // regression-check telemetry slats on the front piers
+        for(const s of [-1,1]) for(let i=0;i<9;i++){
+          const x=s*(MW/2-1.3)+(i-4)*.25, pv=new THREE.Group(); pv.position.set(x,6.4,MZ1+.09); mono.add(pv);
+          box(pv,.2,4.2,.025,M.titan);
+          slats.push(pv);
+          const led=box(mono,.13,.035,.03,M.accent,x,4.12,MZ1+.02); led.castShadow=false; slatLeds.push(led);
+          box(mono,.04,.04,.1,M.dark,x,8.56,MZ1+.05); box(mono,.04,.04,.1,M.dark,x,4.24,MZ1+.05);
+        }
+        // verifier array on the canopy fascia
+        const eyeGeo=new THREE.CylinderGeometry(.13,.13,.04,20); eyeGeo.rotateX(Math.PI/2);
+        const dotGeo=new THREE.CircleGeometry(.05,16);
+        const eyes=new THREE.InstancedMesh(eyeGeo,M.glass,33), rims=new THREE.InstancedMesh(new THREE.TorusGeometry(.14,.018,6,24),M.titan,33);
+        eyeLights=new THREE.InstancedMesh(dotGeo,new THREE.MeshBasicMaterial({color:0xffffff}),33);
+        const o=new THREE.Object3D(); let n=0;
+        for(let r=0;r<3;r++) for(let c=0;c<11;c++){ o.position.set(-2.2+c*.44,9.45+r*.62,MZ1+.02); o.updateMatrix(); eyes.setMatrixAt(n,o.matrix); rims.setMatrixAt(n,o.matrix); o.position.z=MZ1+.045; o.updateMatrix(); eyeLights.setMatrixAt(n,o.matrix); eyeLights.setColorAt(n,new THREE.Color(0x15171c)); n++; }
+        mono.add(eyes,rims,eyeLights);
+        // sealed holdout cassette vitrine + engraved labels
+        { const v=new THREE.Group(); v.position.set(MW/2-1.3,2.5,MZ1+.2); mono.add(v);
+          box(v,.9,1.25,.36,M.smoke); box(v,.96,.05,.42,M.titan,0,.65,0); box(v,.96,.05,.42,M.titan,0,-.65,0);
+          box(v,.5,.74,.14,M.shell,0,0,-.04); box(v,.52,.035,.16,M.violet,0,.08,-.04);
+          decal(mono,texInk('HOLDOUT','SEALED · INDEPENDENT SET'),1.5,.47,MW/2-1.3,3.62,MZ1+.012); }
+        decal(mono,texInk('VERIFY','INDEPENDENT HOLDOUT EVALUATION'),1.9,.6,-(MW/2-1.3)-.1,2.6,MZ1+.012);
+        decal(mono,texInk('REGRESSION','CHECK · TELEMETRY FINS'),1.7,.53,-(MW/2-1.3)-.2,9.2,MZ1+.012);
+        decal(mono,texInk('VERIFIER ARRAY','DUAL REVIEW · ADJUDICATION'),2.4,.75,-1.1,11.3,MZ1+.012);
+        alcoveLight=new THREE.PointLight(0xa8c8ff,0,18,1.6); alcoveLight.position.set(MX,HF+5.2,1.4); pScene.add(alcoveLight);
+      }
+
+      // geodesic enterprise intelligence core
+      const geo=new THREE.Group(); geo.position.set(GX,GCY,0); zoneHall.add(geo);
+      let kernel, kernelSeed, geoLight, dockBeamMat; const fbRings=[];
+      {
+        const ico=new THREE.IcosahedronGeometry(GR,2), ip=ico.attributes.position, FL=HF-GCY;
+        const inPortal=v=>v.x<-5.6 && Math.hypot(v.z,v.y-(FL+2.55))<2.75;
+        const keep=[], verts=new Map(), edges=new Map(), kf=v=>`${Math.round(v.x*100)},${Math.round(v.y*100)},${Math.round(v.z*100)}`;
+        const A=V(0,0,0), B=V(0,0,0), C=V(0,0,0);
+        for(let i=0;i<ip.count;i+=3){
+          A.fromBufferAttribute(ip,i); B.fromBufferAttribute(ip,i+1); C.fromBufferAttribute(ip,i+2);
+                    if(Math.max(A.y,B.y,C.y)<FL+.05 || inPortal(A) || inPortal(B) || inPortal(C)) continue;
+          keep.push(A.x,A.y,A.z,B.x,B.y,B.z,C.x,C.y,C.z);
+          const tri=[A.clone(),B.clone(),C.clone()];
+          tri.forEach(v=>verts.set(kf(v),v));
+          for(let e=0;e<3;e++){ const p=tri[e], q=tri[(e+1)%3], k1=kf(p), k2=kf(q); edges.set(k1<k2?k1+'|'+k2:k2+'|'+k1,[p,q]); }
+        }
+        const kA=[], kB=[];
+        for(let i=0;i<keep.length;i+=9){ const t=hash2(i*.37,7.3)<.2?kB:kA; for(let j=0;j<9;j++) t.push(keep[i+j]); }
+        [[kA,0xaec4ea,.2,.3],[kB,0xe6ebf5,.46,.62]].forEach(([arr,color,opacity,roughness])=>{
+          const fg=new THREE.BufferGeometry(); fg.setAttribute('position',new THREE.Float32BufferAttribute(arr,3)); fg.computeVertexNormals();
+          geo.add(new THREE.Mesh(fg,std({color,roughness,metalness:.15,transparent:true,opacity,depthWrite:false,side:THREE.DoubleSide})));
+        });
+        const sGeo=new THREE.CylinderGeometry(1,1,1,7), es=[...edges.values()].filter(([p,q])=>Math.max(p.y,q.y)>FL+.05);
+        const struts=new THREE.InstancedMesh(sGeo,M.titan,es.length); struts.castShadow=true;
+        const o=new THREE.Object3D();
+        es.forEach(([p,q],i)=>{ const pp=p.clone(), qq=q.clone(); if(pp.y<FL) pp.lerp(qq,(FL-pp.y)/(qq.y-pp.y)); if(qq.y<FL) qq.lerp(pp,(FL-qq.y)/(pp.y-qq.y)); setStrut(o,pp,qq,.055); o.updateMatrix(); struts.setMatrixAt(i,o.matrix); });
+        geo.add(struts);
+        const vs=[...verts.values()].filter(v=>v.y>FL+.1), nodes=new THREE.InstancedMesh(new THREE.SphereGeometry(1,10,8),M.dark,vs.length);
+        vs.forEach((v,i)=>{ o.position.copy(v); o.quaternion.identity(); o.scale.setScalar(.15); o.updateMatrix(); nodes.setMatrixAt(i,o.matrix); });
+        geo.add(nodes);
+        // base ring (gapped for the rail), entry portal, centre dock
+        const baseR=Math.sqrt(GR*GR-FL*FL);
+        lathe(geo,[[baseR-.35,0],[baseR+.55,0],[baseR+.55,.36],[baseR+.4,.5],[baseR-.35,.5],[baseR-.35,0]],M.dark,96,FL,Math.PI*1.5+.36,TAU-.72);
+        lathe(geo,[[baseR+.4,.5],[baseR+.46,.5],[baseR+.46,.54],[baseR+.4,.54],[baseR+.4,.5]],M.titan,96,FL,Math.PI*1.5+.36,TAU-.72);
+        const px=-Math.sqrt(GR*GR-2.9*2.9)+.1;
+        const portal=mesh(new THREE.TorusGeometry(2.85,.17,10,64),M.shell,geo,px,FL+2.55,0); portal.rotation.y=Math.PI/2;
+        const portal2=mesh(new THREE.TorusGeometry(2.62,.05,8,64),M.titan,geo,px-.06,FL+2.55,0); portal2.rotation.y=Math.PI/2;
+        drum(geo,2.5,.06,M.titan,0,FL+.33,0); drum(geo,2.36,.07,M.dark,0,FL+.335,0);
+        // suspended semantic kernel: ceramic nodes on a titanium lattice around a graded optical seed
+        kernel=new THREE.Group(); kernel.position.y=1.9; geo.add(kernel);
+        const kg=new THREE.IcosahedronGeometry(2.05,0), kp=kg.attributes.position, kv=new Map(), ke=new Map();
+        for(let i=0;i<kp.count;i+=3){ const t=[0,1,2].map(j=>V(0,0,0).fromBufferAttribute(kp,i+j)); t.forEach(v=>kv.set(kf(v),v)); for(let e=0;e<3;e++){ const p=t[e], q=t[(e+1)%3], k1=kf(p), k2=kf(q); ke.set(k1<k2?k1+'|'+k2:k2+'|'+k1,[p,q]); } }
+        [...ke.values()].forEach(([p,q])=>strut(kernel,p,q,.028,M.titan));
+        [...kv.values()].forEach((v,i)=>{ ball(kernel,i%4===0?.13:.17,i%4===0?M.accent:M.shell,v.x,v.y,v.z); strut(kernel,v.clone().multiplyScalar(.36),v,.014,M.titan); });
+        kernelSeed=mesh(unitSphere,glowMat,kernel); kernelSeed.scale.setScalar(.5); kernelSeed.castShadow=false;
+        const shellS=mesh(new THREE.SphereGeometry(.74,24,16),M.smoke,kernel); shellS.castShadow=false;
+        strut(geo,V(0,GR-.1,0),V(0,1.9+2.05,0),.03,M.titan);
+        cyl(geo,.5,.3,M.dark,0,GR+.05,0); cyl(geo,.56,.06,M.titan,0,GR-.08,0);
+        dockBeamMat=new THREE.MeshBasicMaterial({color:0xa9d4ff,transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending,fog:false});
+        const db=mesh(unitCyl,dockBeamMat,geo,0,(FL+3.6+1.9-.74)/2,0); db.scale.set(.03,(1.9-.74)-(FL+3.6),.03); db.castShadow=false; db.receiveShadow=false;
+        geoLight=new THREE.PointLight(0x9db8ff,0,30,1.5); geoLight.position.set(GX,GCY+1.9,0); pScene.add(geoLight);
+        // orbiting data-feedback rings with signal beads
+        [[9.3,.46,.3],[10.3,-.34,2.2],[11.3,.2,4.1]].forEach(([r,tilt,az],i)=>{
+          const prec=new THREE.Group(); prec.rotation.y=az; geo.add(prec);
+          const tg=new THREE.Group(); tg.rotation.z=tilt; prec.add(tg);
+          const t=mesh(new THREE.TorusGeometry(r,.05,8,160),M.titan,tg); t.rotation.x=Math.PI/2;
+          const spin=new THREE.Group(); tg.add(spin);
+          for(let b=0;b<4;b++){ const a=b/4*TAU+i; const bd=ball(spin,.12,b%2?M.violet:M.accent,Math.cos(a)*r,0,Math.sin(a)*r); bd.castShadow=false; }
+          fbRings.push({prec,spin,az,dir:i%2?-1:1});
+        });
+      }
+      // return conduits: geodesic apex → over the monolith → up the vault shaft toward the intake axis
+      const conduits=[], packets=[];
+      for(const s of [1,-1]){
+        const curve=new THREE.CatmullRomCurve3([
+          V(GX-.3,GCY+GR+.2,s*.3), V(GX-1.6,GCY+GR+3.4,s*1.2), V(GX-10,HF+22.5,s*3.2), V(MX+3,HF+24.5,s*4.6), V(9,HF+24.5,s*5.6),
+          V(6.4,HF+28,s*6.0), V(5.2,HF+35,s*5.2), V(5.2,-8,s*5.2), V(5.2,-1.5,s*5.2)
+        ],false,'catmullrom',.4);
+        mesh(new THREE.TubeGeometry(curve,360,.1,8),M.titan,pScene);
+        for(const t of [.13,.21]){ const pnt=curve.getPointAt(t); strut(zoneHall,V(pnt.x,HF,pnt.z),V(pnt.x,pnt.y-.1,pnt.z),.05,M.titan); cyl(zoneHall,.3,.1,M.dark,pnt.x,HF+.05,pnt.z); }
+        for(let i=0;i<14;i++){ const m=mesh(unitSphere,i%3?M.accent:M.violet,pScene); m.castShadow=false; m.receiveShadow=false; m.scale.set(.22,.22,.22); packets.push({m,curve,off:i/14+(s>0?0:.035)}); }
+        conduits.push(curve);
+      }
+
+      // --- choreography: everything below is a pure function of scroll progress p (0 → 1) ---
+      const sim={cx:0,cy:CORE_Y0};
+      const KEYS=[
+        [0.00,()=>[-11.5,7.4,23, .4,4.7,0]],
+        [0.085,()=>[-3.6,6.6,17, .2,4.3,0]],
+        [0.155,()=>[-.6,6.8,11.6, 0,3.2,0]],
+        [0.215,()=>[2.6,5.8,16.2, 0,3.7,0]],
+        [0.285,()=>[3.4,4.1,14.6, 0,2.3,0]],
+        [0.345,()=>[-3.2,7.4,19, 0,2.7,0]],
+        [0.40,()=>[-7,6.4,17.6, 0,2.7,0]],
+        [0.455,()=>[-12.5,5.4,17, 0,1.9,0]],
+        [0.51,s=>[-10,s.cy+6,25.5, 0,s.cy-2.2,0]],
+        [0.565,s=>[10,s.cy+4.6,24, 0,s.cy-2.6,0]],
+        [0.62,s=>[8,s.cy+6,28, 1.5,s.cy-2,0]],
+        [0.665,()=>[2,HF+8,31, 6.5,HF+4,0]],
+        [0.705,()=>[MX-8,HF+5.6,23, MX-1,HF+4.6,0]],
+        [0.76,()=>[MX-1.6,HF+5.3,23.5, MX,HF+5.5,0]],
+        [0.8,()=>[MX+2.4,HF+3.9,14.5, MX,HF+3.7,0]],
+        [0.87,()=>[GX-26,HF+9,30, GX-9,HF+4.6,0]],
+        [0.94,()=>[GX-10,HF+5.4,22, GX,HF+4.8,0]],
+        [1.00,()=>[GX+27,HF+17,45, GX-17,HF+9.2,0]]
+      ];
+      const KX=KEYS.map(k=>k[0]), KV=KEYS.map(()=>new Array(6).fill(0)), camOut=new Array(6).fill(0);
+      function pchip(ch,x){
+        const n=KX.length;
+        if(x<=KX[0]) return KV[0][ch]; if(x>=KX[n-1]) return KV[n-1][ch];
+        let i=0; while(x>KX[i+1]) i++;
+        const d=k=>(KV[k+1][ch]-KV[k][ch])/(KX[k+1]-KX[k]);
+        const slope=k=>{
+          if(k===0) return d(0); if(k===n-1) return d(n-2);
+          const a=d(k-1), b=d(k); if(a*b<=0) return 0;
+          const h0=KX[k]-KX[k-1], h1=KX[k+1]-KX[k], w1=2*h1+h0, w2=h1+2*h0;
+          return (w1+w2)/(w1/a+w2/b);
+        };
+        const h=KX[i+1]-KX[i], t=(x-KX[i])/h, t2=t*t, t3=t2*t;
+        return (2*t3-3*t2+1)*KV[i][ch]+(t3-2*t2+t)*h*slope(i)+(-2*t3+3*t2)*KV[i+1][ch]+(t3-t2)*h*slope(i+1);
+      }
+      const DIR_G=V(-.42,.78,.46).normalize(), DIR_S=V(-.52,.42,.74).normalize(), DIR_H=V(-.5,.5,.71).normalize(), DIR_R=V(.76,.1,-.64).normalize();
+      const _focus=new THREE.Vector3(), _dir=new THREE.Vector3(), _cp=new THREE.Vector3(), _ct=new THREE.Vector3(), _col=new THREE.Color();
+      const EYE_OFF=new THREE.Color(0x15171c), EYE_A=new THREE.Color(0xc1f1ff), EYE_B=new THREE.Color(0x8a6bff);
+      let view={aspect:1.6,k:1,w:1,h:1};
+      function resize(){
+        const d=resizeRenderer(pRenderer,pCam,pCanvas);
+        const portrait=d.aspect<1;
+        pCam.fov=portrait?44:d.aspect<1.3?38:34;
+        if(portrait) pCam.setViewOffset(d.w,d.h,0,-Math.round(d.h*.07),d.w,d.h); else pCam.setViewOffset(d.w,d.h,-Math.round(d.w*.055),0,d.w,d.h);
+        pCam.updateProjectionMatrix();
+        view={aspect:d.aspect,k:clamp(Math.pow(1.45/d.aspect,.72),1,2),w:d.w,h:d.h};
+      }
+      window.addEventListener('resize',resize); resize();
+      const tri=x=>{ const f=x-Math.floor(x); return 1-Math.abs(1-2*f); };
+
+      function applyState(p,time){
+        const tm=reduceMotion?0:time;
+        // 01 DEFINE · four modality wafers ride the plumb rods into the open core, then the shutters seal
+        wafers.forEach((w,i)=>{ w.position.y=.42+(1-ss5(.01+i*.031,.062+i*.031,p))*(2.7+i*.95); });
+        const seal=ss(.15,.168,p);
+        shutters.forEach(s=>{ s.position.x=lerp(.3,0,seal); });
+        lockRing.rotation.y=ss(.158,.178,p)*.52;
+        const sense=1-ss(.15,.172,p), park=ss5(.16,.194,p);
+        booms.forEach(b=>{ b.pv.rotation.y=b.base+b.dir*park*1.75; });
+        rayMat.opacity=sense*(.5+.22*Math.sin(tm*.006));
+        intake.position.y=CROWN_Y+ss5(.17,.202,p)*4.7;
+        // 02 BASELINE · reticle layers descend, lock, and the light-sheet maps the boundary
+        const sweepOn=ss(.25,.258,p)*(1-ss(.298,.306,p));
+        const sheetY=lerp(CORE_Y0+1.4,PT+.12,tri(clamp((p-.252)/.048,0,1)*1.5));
+        sheet.position.y=sheetY; sheet.visible=sweepOn>.01;
+        sheetMat.opacity=sweepOn*(.2+.05*Math.sin(tm*.011)); sheetEdge.opacity=sweepOn*.95;
+        const mapped=ss(.262,.296,p);
+        reticles.forEach((r,j)=>{
+          const d=ss5(.188+(3-j)*.016,.24+(3-j)*.016,p)*(1-ss5(.298+j*.006,.33,p));
+          const y=lerp(r.park,r.lock,d);
+          r.g.position.y=y; r.lugs.position.y=y;
+          r.g.rotation.y=(1-ss(.236+(3-j)*.016,.256+(3-j)*.016,p))*.7*(j%2?1:-1);
+          r.glowM.opacity=d*Math.max(mapped*.5,sweepOn*(1-clamp(Math.abs(sheetY-y)/.3,0,1)));
+          r.bead.rotation.y=-r.stop*ss5(.266,.298,p)-.5;
+        });
+        // 03 ENGINEER · core rises on its pedestal; the rotary table indexes the arms in twice
+        const lift=LIFT*ss5(.318,.345,p)*(1-ss5(.44,.462,p));
+        table.rotation.y=-(lerp(-1.9024,0,ss5(.29,.345,p))+1.0472*ss5(.386,.414,p)+.5236*ss5(.45,.48,p));
+        const r1=ss5(.348,.372,p)*(1-ss5(.378,.392,p)), r2=ss5(.416,.433,p)*(1-ss5(.438,.452,p));
+        const yawM=ss5(.388,.398,p)*(1-ss5(.406,.416,p)), pick=ss5(.395,.402,p)*(1-ss5(.403,.41,p));
+        const lock1=p>=.375, picked=p>=.4025, lock2=p>=.4335;
+        const bayY=PT+lift+CH/2-.79-.3;
+        let wx=lerp(.85,AR-1.5,r1), wy=lerp(2.35,bayY,r1);
+        wx=lerp(wx,CHORD-.2,pick); wy=lerp(wy,2.52,pick);
+        wx=lerp(wx,AR-1.31,r2); wy=lerp(wy,bayY,r2);
+        arms.forEach(A=>{
+          A.g.rotation.y=lerp(A.yawIn,A.yawMag,yawM);
+          poseArm(A,wx,wy);
+          A.heldModule.visible=!lock1; A.heldRule.visible=picked && !lock2; A.magRule.visible=!picked;
+        });
+        coreModules.forEach(m=>{ m.visible=lock1; }); coreRules.forEach(m=>{ m.visible=lock2; });
+        // 04 GOVERN · descent through the isolated vault
+        const depth=DEPTH*ss5(.468,.638,p);
+        const sx=MX*ss5(.642,.706,p)+(GX-MX)*ss5(.828,.928,p);
+        const cy=CORE_Y0+lift-depth;
+        core.position.set(sx,cy,0); carriage.position.set(sx,PT-depth,0); sled.position.x=sx;
+        pedestal.visible=lift>.01; pedestal.position.set(0,PT+lift/2,0); pedestal.scale.y=Math.max(lift,.01);
+        setIris(iris0,ss(.452,.468,p)*(1-ss(.496,.516,p)));
+        gates.forEach((gt,i)=>{
+          const a=cy-gt.y;
+          setIris(gt.ir,(1-ss(4.6,9.5,a))*ss(-8.5,-4.4,a));
+          gt.lampMat.emissiveIntensity=(1-ss(-4.5,-1.5,a))*(1.5+.3*Math.sin(tm*.005+i));
+          gt.shells.forEach(s=>{ s.sg.rotation.y=s.base+s.dir*(a*.045+tm*.00004); });
+        });
+        // 05 VERIFY · benchmark cage lowers, dual-review beams, verifier array, regression slats settle
+        const cageDown=ss5(.708,.73,p)*(1-ss5(.812,.827,p));
+        const cageY=lerp(7.3,4.1,cageDown);
+        cage.position.y=cageY; cageSpindle.position.y=(cageY+ALC_H)/2; cageSpindle.scale.y=Math.max(.05,ALC_H-cageY);
+        const v=clamp((p-.728)/.08,0,1), spin=tm*.0005+p*40;
+        cageRings.forEach((rg,i)=>{ rg.rotation.y=spin*[1,-1.6,.8][i]*cageDown+i; });
+        const cyH=cy-HF, on=[ss(.726,.734,p)*(1-ss(.806,.813,p)), ss(.738,.746,p)*(1-ss(.806,.813,p)), ss(.766,.774,p)*(1-ss(.806,.813,p))];
+        beams.forEach((b,i)=>{
+          const scan=i<2 ? Math.sin(tm*.0016+i*2.1+p*60)*.9 : 0;
+          const ang=i===0?2.5:i===1?.64:1.5708;
+          _b.set(Math.cos(ang)*(i<2?1.0:.9),cyH+(i<2?scan*.95:1.32),Math.sin(ang)*(i<2?1.0:.9));
+          if(i===2) _b.set(0,cyH+1.34,.5);
+          setStrut(b.b1,b.o,_b,.013); setStrut(b.b2,b.o,_b,.05);
+          b.spot.position.copy(_b); b.spot.scale.setScalar(.06);
+          b.mat.opacity=on[i]*.85; b.halo.opacity=on[i]*(.09+.03*Math.sin(tm*.01+i));
+        });
+        slats.forEach((s,i)=>{ const settle=ss(i/18*.72,i/18*.72+.28,v); s.rotation.y=(1-settle)*Math.sin(tm*.0022+i*1.7+p*90)*1.15*ss(.69,.72,p); slatLeds[i].visible=settle>.98; });
+        for(let n=0;n<33;n++){
+          const lit=v*36>n+1; _col.copy(EYE_OFF); if(lit) _col.lerpColors(EYE_A,EYE_B,n/32);
+          eyeLights.setColorAt(n,_col);
+        }
+        eyeLights.instanceColor.needsUpdate=true;
+        alcoveLight.intensity=(on[0]+on[1]+on[2])*10;
+        // 06 OPERATE · dock inside the geodesic core; feedback rings orbit; packets return toward the intake axis
+        const docked=ss(.928,.95,p), feed=ss(.93,.975,p);
+        kernel.rotation.y=tm*.00012+p*3; kernel.rotation.x=.2;
+        kernelSeed.scale.setScalar(.36+.16*docked+(reduceMotion?0:.02*Math.sin(tm*.003)));
+        dockBeamMat.opacity=docked*(.75+.15*Math.sin(tm*.008));
+        geoLight.intensity=(2.5+docked*17)*ss(.6,.68,p);
+        fbRings.forEach((r,i)=>{ r.prec.rotation.y=r.az+tm*.00005*r.dir+p*2*r.dir; r.spin.rotation.y=r.dir*(tm*.00022+p*8)*(1+i*.2); });
+        packets.forEach(k=>{
+          const t=(k.off+tm*.000035+p*.6)%1; k.curve.getPointAt(t,_a); k.m.position.copy(_a);
+          const e=Math.min(1,t*30,(1-t)*30)*feed; k.m.visible=e>.02; k.m.scale.setScalar(.22*e);
+        });
+
+        // zone culling (always outside the frame or inside fog when toggled)
+        zoneTop.visible=p<.66; zoneHall.visible=p>.47; sled.visible=p>.47;
+
+        // atmosphere: paper-gray cleanroom → deep studio obsidian
+        const dark=ss(4,30,depth), fin=ss(.84,.93,p);
+        pScene.background.lerpColors(COL_LIGHT,COL_DARK,dark); pScene.fog.color.copy(pScene.background);
+        pScene.fog.near=lerp(26,lerp(60,80,fin),dark)*view.k; pScene.fog.far=lerp(95,lerp(170,250,fin),dark)*view.k;
+        hemi.intensity=lerp(.5,.1,dark); key.intensity=lerp(1.7,lerp(2.7,3.1,fin),dark);
+        rim.intensity=dark*1.15;
+        pScene.environmentIntensity=lerp(.36,.18,dark);
+        _col.lerpColors(ACC_LIGHT,ACC_DARK,dark); M.accent.color.copy(_col); M.accent.emissive.copy(_col); M.accent.emissiveIntensity=lerp(1,1.5,dark);
+        rayMat.color.copy(_col);
+        gates.forEach(gt=>{ gt.lampMat.color.copy(_col); gt.lampMat.emissive.copy(_col); });
+
+        // camera: monotone-cubic through state-relative keyframes
+        sim.cx=sx; sim.cy=cy;
+        for(let i=0;i<KEYS.length;i++){ const kv=KEYS[i][1](sim); for(let c=0;c<6;c++) KV[i][c]=kv[c]; }
+        for(let c=0;c<6;c++) camOut[c]=pchip(c,p);
+        _cp.set(camOut[0],camOut[1],camOut[2]); _ct.set(camOut[3],camOut[4],camOut[5]);
+        _cp.sub(_ct).multiplyScalar(view.k).add(_ct);
+        if(!reduceMotion){ _cp.x+=Math.sin(time*.00037)*.1; _cp.y+=Math.sin(time*.00029)*.06; }
+        pCam.position.copy(_cp); pCam.lookAt(_ct);
+
+        // key light tracks the subject so shadows stay crisp in every act
+        const toShaft=ss(.47,.56,p), toHall=ss(.62,.68,p);
+        _focus.set(sx,lerp(3,cy,ss(.44,.5,p)),0);
+        if(fin>0){ _a.set(GX-2,GCY,0); _focus.lerp(_a,fin); }
+        _dir.copy(DIR_G).lerp(DIR_S,toShaft).lerp(DIR_H,toHall).normalize();
+        key.target.position.copy(_focus); key.position.copy(_focus).addScaledVector(_dir,60);
+        rim.target.position.copy(_focus); rim.position.copy(_focus).addScaledVector(DIR_R,60);
+        return {dark:dark>.5};
+      }
+
+      // --- HUD: six-stage loop synced 1:1 with the scene timeline ---
+      const STAGE_AT=[0,.17,.32,.46,.65,.83];
+      const pCard=$('#pCard'), pSet=$('#pSet');
+      const steps=$$('.p-step',pSticky), pills=$$('.pv-pill'), pBar=$('#pBar');
+      for(let i=0;i<24;i++) pBar.appendChild(document.createElement('span'));
+      const cells=[...pBar.children];
+      let hudPct=-1, hudDark=null, hudCard=1;
+      const L=(table,idx)=>(table[state.lang]||table.zh)[idx];
+      function paintLeg(idx){
+        $('#teleGate').textContent=L(GATES,idx);
+        $('#setName').textContent=L(FACILITY,idx); $('#setCap').textContent=L(CAPTION,idx);
+        $('#detailSub').textContent=tr(`pipe.s${idx}Sub`); $('#detailDesc').textContent=tr(`pipe.s${idx}Desc`);
+      }
+      function applyLeg(idx){
+        state.activeLeg=idx;
+        steps.forEach((b,i)=>{ b.classList.toggle('active',i===idx); b.classList.toggle('done',i<idx); if(i===idx) b.setAttribute('aria-current','step'); else b.removeAttribute('aria-current'); });
+        pills.forEach((b,i)=>{ b.classList.toggle('active',i===idx); b.classList.toggle('done',i<idx); if(i===idx) b.setAttribute('aria-current','step'); else b.removeAttribute('aria-current'); });
+        $('#pipelineStage').textContent=`0${idx+1}/06`;
+        $('#setIndex').textContent=`0${idx+1} / 06`;
+        $('#teleStage').textContent=STAGES[idx];
+        $('#cardStage').textContent=`0${idx+1} ${STAGES[idx]}`; $('#detailCode').textContent=`0${idx+1} ${STAGES[idx]}`;
+        paintLeg(idx);
+      }
+      langListeners.push(()=>{ if(state.activeLeg>=0 && !state.no3d) paintLeg(state.activeLeg); });
+      function updateHud(p,dark){
+        let idx=0;
+        for(let i=1;i<STAGE_AT.length;i++) if(p>=STAGE_AT[i]-1e-6) idx=i;
+        if(idx!==state.activeLeg) applyLeg(idx);
+        // The progress card bows out before the stage scrolls away
+        const cardOp=1-ss(.955,.985,p);
+        if(Math.abs(cardOp-hudCard)>.004 || (cardOp!==hudCard && (cardOp===0 || cardOp===1))){ hudCard=cardOp; pCard.style.opacity=cardOp.toFixed(3); }
+        const pct=Math.round(p*100);
+        if(pct!==hudPct){
+          hudPct=pct;
+          const txt=String(pct).padStart(3,'0')+'%';
+          $('#teleProgress').textContent=txt; $('#cardPct').textContent=txt;
+          pSticky.style.setProperty('--p-prog',p.toFixed(3));
+          const lit=Math.min(23,Math.floor(p*24));
+          cells.forEach((c,i)=>{ c.className=i<lit?'on':i===lit?'head':''; });
+        }
+        if(dark!==hudDark){
+          hudDark=dark; pSticky.classList.toggle('dark',dark);
+          pSticky.style.background=dark?'#08090c':'#d4d4cd';
+          document.body.classList.toggle('pv-dark',dark);
+          pSection.toggleAttribute('data-nav-light',!dark);
+          onScroll();
+        }
+      }
+      const targetOf=()=>{ const r=pSection.getBoundingClientRect(); return clamp(-r.top/Math.max(1,r.height-innerHeight),0,1); };
+      const jump=btn=>btn.addEventListener('click',()=>{
+        const idx=+btn.dataset.leg, span=pSection.offsetHeight-innerHeight, top=pSection.getBoundingClientRect().top+scrollY;
+        window.scrollTo({top:top+span*(STAGE_AT[idx]+.014),behavior:reduceMotion?'auto':'smooth'});
+      });
+      steps.forEach(jump); pills.forEach(jump);
+
+      let visible=false, pSmooth=targetOf(), last=0, pipeRaf=0, pipeRenderLast=0;
+      function kickPipe(){ if(!pipeRaf && visible && !document.hidden){ last=performance.now(); pipeRaf=requestAnimationFrame(frame); } }
+      new IntersectionObserver(es=>{ visible=es[0].isIntersecting; if(visible){ resize(); kickPipe(); } },{threshold:0}).observe(pSection);
+      document.addEventListener('visibilitychange', kickPipe);
+      function frame(t){
+        pipeRaf=0;
+        if(!visible || document.hidden) return;
+        pipeRaf=requestAnimationFrame(frame);
+        const dt=Math.min(.25,(t-last)/1000||0); last=t;
+        const target=targetOf();
+        const scrolling=Math.abs(target-pSmooth)>.002;
+        if(mobileGPU && !scrolling && t-pipeRenderLast<33) return;
+        pipeRenderLast=t;
+        pSmooth=reduceMotion?target:pSmooth+(target-pSmooth)*(1-Math.exp(-dt*6.5));
+        if(Math.abs(target-pSmooth)<.0004) pSmooth=target;
+        const out=applyState(pSmooth,t);
+        updateHud(pSmooth,out.dark);
+        pRenderer.render(pScene,pCam);
+      }
+      // warm every shader program once (all zones visible) so no stage reveal hitches mid-scroll
+      try { applyState(.7,0); zoneTop.visible=zoneHall.visible=sled.visible=true; pRenderer.compile(pScene,pCam); } catch(e) {}
+      { const o=applyState(pSmooth,0); updateHud(pSmooth,o.dark); pRenderer.render(pScene,pCam); }
+      const pr0=pSection.getBoundingClientRect();
+      if(pr0.top < innerHeight && pr0.bottom > 0){ visible=true; }
+      kickPipe();
+    }
+
+    // ---------- boot: language preference ----------
+    (function initLang(){
+      let saved=null;
+      try { saved=localStorage.getItem('muchen_lang'); } catch(e) {}
+      const q=new URLSearchParams(location.search).get('lang');
+      applyLang(q==='en' || q==='zh' ? q : saved==='en' ? 'en' : 'zh');
+    })();
+  </script>
+</body>
+</html>
