@@ -1,0 +1,1816 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="description" content="沐晨AI（Muchen AI）· 面向复杂 AI 系统的长期数据工程与评测运营（Long-Horizon AI Data Operations）" />
+  <link rel="icon" type="image/svg+xml" href="./assets/muchen-icon.svg" />
+  <title>MUCHEN AI · 沐晨AI｜Long-Horizon AI Data Operations</title>
+  <style>
+    :root {
+      --bg: #03050a;
+      --bg-panel: rgba(7, 10, 18, 0.78);
+      --ink: #f4f7ff;
+      --ink-2: rgba(244, 247, 255, 0.68);
+      --ink-3: rgba(244, 247, 255, 0.42);
+      --line: rgba(193, 241, 255, 0.13);
+      --line-strong: rgba(193, 241, 255, 0.28);
+      --ice: #C1F1FF;
+      --peri: #88A8FF;
+      --violet: #6A4BFF;
+      --grad: linear-gradient(90deg, #C1F1FF 0%, #88A8FF 48%, #6A4BFF 100%);
+      --grad-v: linear-gradient(180deg, #C1F1FF 0%, #88A8FF 52%, #6A4BFF 100%);
+      --mono: "SFMono-Regular", "Roboto Mono", "Cascadia Mono", Menlo, Consolas, monospace;
+      --sans: "Inter", "Helvetica Neue", Helvetica, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      --ease: cubic-bezier(.16, 1, .3, 1);
+      --gutter: clamp(20px, 4.2vw, 64px);
+      --col: min(1240px, 100% - 2 * var(--gutter));
+      --nav-h: 68px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; background: var(--bg); color: var(--ink); font-family: var(--sans); -webkit-font-smoothing: antialiased; }
+    body { margin: 0; overflow-x: clip; background: var(--bg); color: var(--ink); }
+    html.modal-open, html.modal-open body { overflow: hidden; }
+    a { color: inherit; text-decoration: none; }
+    button, input, select, textarea { font: inherit; color: inherit; }
+    button { cursor: pointer; }
+    :focus-visible { outline: 1px solid var(--ice); outline-offset: 3px; }
+    .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; border: 0; }
+    .skip-link { position: fixed; top: -64px; left: 16px; z-index: 950; padding: 10px 16px; background: var(--ink); color: var(--bg); font-size: 13px; font-weight: 500; transition: top .2s ease; }
+    .skip-link:focus { top: 14px; }
+
+    .mono-xs { font-family: var(--mono); font-size: 10.5px; line-height: 1.45; letter-spacing: .14em; text-transform: uppercase; font-variant-numeric: tabular-nums; }
+    .grad-text { background: linear-gradient(90deg, #D5F6FF 0%, #A2BEFF 52%, #9782FF 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+
+    /* Fixed Single Continuous 3D GPU Particle Stage */
+    .stage-wrap {
+      position: fixed; inset: 0; z-index: 0; pointer-events: none; background: var(--bg);
+      overflow: hidden;
+    }
+    .stage-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+    .stage-vignette {
+      position: absolute; inset: 0; pointer-events: none;
+      background:
+        radial-gradient(ellipse 72% 72% at 50% 48%, transparent 18%, rgba(3,5,10,.45) 75%, rgba(3,5,10,.88) 100%),
+        linear-gradient(180deg, rgba(3,5,10,.52) 0%, transparent 16%, transparent 82%, rgba(3,5,10,.68) 100%);
+    }
+    .static-nebula { display: none; position: absolute; inset: 0; width: 100%; height: 100%; }
+    .no-3d .stage-canvas { display: none; }
+    .no-3d .static-nebula { display: block; }
+
+    /* Whisper-Clean Minimal Floating Navigation (USTA editorial restraint) */
+    .nav {
+      position: fixed; z-index: 600; top: 0; left: 0; right: 0; height: var(--nav-h);
+      display: flex; align-items: center; justify-content: space-between; gap: 20px;
+      padding: 0 var(--gutter); color: var(--ink);
+      border-bottom: 1px solid transparent;
+      transition: background .35s ease, border-color .35s ease;
+    }
+    .nav.scrolled { background: rgba(3,5,10,.72); border-color: var(--line); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
+    .brand { display: inline-flex; align-items: center; color: var(--ink); flex: none; }
+    .brand-lockup { height: 26px; width: auto; display: block; }
+    .nav-center { display: flex; align-items: center; gap: clamp(20px, 2.8vw, 42px); }
+    .nav-center a { position: relative; font-size: 13px; color: var(--ink-2); letter-spacing: .03em; transition: color .2s ease; }
+    html[lang="en"] .nav-center a { font-family: var(--mono); font-size: 10.5px; letter-spacing: .14em; text-transform: uppercase; }
+    .nav-center a:hover, .nav-center a.current { color: var(--ink); }
+    .nav-center a::after { content: ""; position: absolute; left: 0; right: 0; bottom: -6px; height: 1px; background: var(--grad); transform: scaleX(0); transform-origin: left; transition: transform .3s var(--ease); }
+    .nav-center a.current::after { transform: scaleX(1); }
+    .nav-right { display: flex; align-items: center; gap: 12px; }
+    .lang-pill { display: inline-flex; align-items: center; padding: 2px; border: 1px solid var(--line-strong); border-radius: 999px; background: rgba(255,255,255,.03); }
+    .lang-btn { border: 0; border-radius: 999px; padding: 4px 10px; background: transparent; color: var(--ink-2); font-size: 11.5px; transition: background .2s ease, color .2s ease; }
+    .lang-btn[data-lang="en"] { font-family: var(--mono); font-size: 10px; letter-spacing: .08em; }
+    .lang-btn.active { background: var(--ink); color: var(--bg); font-weight: 600; }
+    .nav-cta { padding: 8px 16px; border: 1px solid rgba(193,241,255,.34); border-radius: 999px; background: rgba(106,75,255,.16); color: var(--ink); font-size: 12.5px; white-space: nowrap; transition: border-color .2s ease, background .2s ease, transform .25s var(--ease); }
+    html[lang="en"] .nav-cta { font-family: var(--mono); font-size: 10.5px; letter-spacing: .1em; text-transform: uppercase; }
+    .nav-cta:hover { border-color: var(--ice); background: rgba(106,75,255,.3); transform: translateY(-1px); }
+    .menu-btn { padding: 7px 2px; border: 0; background: transparent; color: var(--ink-2); font-size: 13px; white-space: nowrap; }
+    .menu-btn:hover { color: var(--ink); }
+
+    /* Right-edge Whisper-Thin Morph Chapter Rail */
+    .rail {
+      position: fixed; z-index: 420; right: max(12px, calc(var(--gutter) * 0.42)); top: 50%; transform: translateY(-50%);
+      display: flex; flex-direction: column; align-items: flex-end; gap: 14px;
+    }
+    .rail-dot {
+      display: inline-flex; align-items: center; gap: 8px; padding: 3px 0; border: 0; background: transparent;
+      color: var(--ink-3); font-family: var(--mono); font-size: 9.5px; letter-spacing: .12em;
+      transition: color .25s ease;
+    }
+    .rail-dot span { opacity: 0; transform: translateX(6px); transition: opacity .25s ease, transform .25s var(--ease); }
+    .rail-dot i { width: 16px; height: 1px; background: rgba(244,247,255,.26); transition: width .3s var(--ease), background .3s ease; }
+    .rail-dot:hover span, .rail-dot.active span { opacity: 1; transform: translateX(0); }
+    .rail-dot.active { color: var(--ice); }
+    .rail-dot.active i { width: 30px; background: var(--grad); height: 2px; }
+
+    /* Drawer Menu */
+    .drawer {
+      position: fixed; inset: 0; z-index: 800; display: flex; flex-direction: column; justify-content: space-between;
+      padding: 28px var(--gutter) 36px; background: rgba(3,5,10,.96); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px);
+      opacity: 0; visibility: hidden; transform: translateY(-10px);
+      transition: opacity .32s var(--ease), transform .32s var(--ease), visibility 0s .32s; overflow-y: auto;
+    }
+    .drawer.open { opacity: 1; visibility: visible; transform: translateY(0); transition: opacity .32s var(--ease), transform .32s var(--ease), visibility 0s; }
+    .drawer-head { display: flex; justify-content: space-between; align-items: center; }
+    .drawer-close { padding: 8px 14px; border: 1px solid var(--line-strong); background: transparent; color: var(--ink); font-size: 13px; }
+    .drawer-close:hover { border-color: var(--ice); }
+    .drawer-nav { list-style: none; margin: 36px 0; padding: 0; max-width: 720px; }
+    .drawer-nav li { border-bottom: 1px solid var(--line); }
+    .drawer-nav a { display: flex; justify-content: space-between; align-items: center; padding: 18px 0; font-size: clamp(24px, 3.6vw, 44px); letter-spacing: -.03em; color: var(--ink-2); transition: color .2s ease, padding-left .25s var(--ease); }
+    .drawer-nav a:hover { color: var(--ink); padding-left: 12px; }
+    .drawer-foot { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; color: var(--ink-3); font-size: 12.5px; }
+
+    /* Content Layer Floating Above the Continuous 3D Particle Stage */
+    main { position: relative; z-index: 2; }
+    .act {
+      position: relative; min-height: 100svh; display: flex; align-items: center;
+      padding: clamp(110px, 12vh, 160px) 0;
+    }
+    .act-tall { min-height: 118svh; }
+    .wrap { width: var(--col); margin: 0 auto; }
+
+    /* Shared Frameless Editorial Primitives */
+    .eyebrow { display: inline-flex; align-items: center; gap: 12px; margin-bottom: 22px; color: var(--peri); }
+    .eyebrow::before { content: ""; width: 28px; height: 1px; background: var(--grad); }
+    .display-xl {
+      margin: 0; font-size: clamp(34px, 4.0vw, 56px); line-height: 1.15; font-weight: 500;
+      letter-spacing: -.03em; color: var(--ink);
+    }
+    html[lang="zh-CN"] .hero-grid .display-xl > span { white-space: nowrap; }
+    html[lang="en"] .display-xl { font-size: clamp(46px, 6.4vw, 96px); line-height: .96; letter-spacing: -.05em; font-weight: 400; }
+    .display-lg {
+      margin: 0; font-size: clamp(32px, 4.1vw, 60px); line-height: 1.12; font-weight: 500;
+      letter-spacing: -.035em; color: var(--ink);
+    }
+    html[lang="en"] .display-lg { font-size: clamp(38px, 4.8vw, 72px); line-height: 1.02; letter-spacing: -.045em; font-weight: 400; }
+    .lead { margin: 26px 0 0; max-width: 490px; font-size: 15.5px; line-height: 1.85; color: var(--ink-2); text-shadow: 0 2px 18px rgba(3,5,10,.95); }
+    .wrap h1, .wrap h2, .wrap h3, .wrap h4, .wrap p, .wrap li, .wrap button { text-shadow: 0 2px 16px rgba(3,5,10,.88); }
+    .lead strong { color: var(--ink); font-weight: 500; }
+
+    .btn-row { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; margin-top: 34px; }
+    .btn-solid {
+      display: inline-flex; align-items: center; gap: 10px; padding: 13px 24px; border: 0; border-radius: 999px;
+      background: var(--ink); color: var(--bg); font-size: 13.5px; font-weight: 600;
+      transition: transform .25s var(--ease), box-shadow .25s ease;
+    }
+    html[lang="en"] .btn-solid { font-family: var(--mono); font-size: 11px; letter-spacing: .12em; text-transform: uppercase; }
+    .btn-solid:hover { transform: translateY(-2px); box-shadow: 0 12px 34px rgba(193,241,255,.28); }
+    .btn-line {
+      display: inline-flex; align-items: center; gap: 8px; padding: 10px 0; border: 0; border-bottom: 1px solid var(--line-strong);
+      background: transparent; color: var(--ink); font-size: 13.5px; transition: border-color .2s ease, color .2s ease;
+    }
+    html[lang="en"] .btn-line { font-family: var(--mono); font-size: 11px; letter-spacing: .12em; text-transform: uppercase; }
+    .btn-line:hover { border-bottom-color: var(--ice); color: var(--ice); }
+
+    /* ACT 0 · HERO (Left monumental type + Right 3D Daybreak Particle Sphere) */
+    .hero-grid { display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, .92fr); align-items: center; gap: 40px; }
+    .hero-meta { display: flex; flex-wrap: wrap; gap: 10px 22px; margin-top: 44px; padding-top: 20px; border-top: 1px solid var(--line); color: var(--ink-3); font-size: 12px; }
+    .hero-meta b { color: var(--ink); font-weight: 500; }
+    .scroll-cue {
+      position: absolute; left: var(--gutter); bottom: 28px; display: inline-flex; align-items: center; gap: 10px;
+      color: var(--ink-3); pointer-events: none;
+    }
+    .scroll-cue i { width: 1px; height: 28px; background: var(--grad-v); animation: cuePulse 2.2s ease-in-out infinite; }
+    @keyframes cuePulse { 0%,100% { transform: scaleY(.45); opacity: .4; } 50% { transform: scaleY(1); opacity: 1; } }
+
+    /* ACT 1 · ABOUT (Alternating rhythm: Left 3D Foundation+Chains, Right frameless copy) */
+    .about-grid { display: grid; grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr); align-items: center; gap: 48px; }
+    .about-col { grid-column: 2; }
+    .motto { margin-top: 34px; padding-bottom: 14px; border-bottom: 1px solid var(--line-strong); color: var(--ice); }
+    .values-line { display: flex; flex-wrap: wrap; gap: 14px 28px; margin-top: 18px; color: var(--ink-2); font-size: 12.5px; letter-spacing: .04em; }
+    .values-line span { display: inline-flex; align-items: center; gap: 8px; }
+    .values-line span::before { content: ""; width: 4px; height: 4px; border-radius: 50%; background: var(--grad); }
+
+    /* ACT 2 · SIX-STAGE CLOSED LOOP (Left interactive frameless list + Right 3D Gyroscopic Tunnel) */
+    .method-grid { display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, .92fr); align-items: center; gap: 48px; }
+    .stage-list { list-style: none; margin: 34px 0 0; padding: 0; border-top: 1px solid var(--line); max-width: 560px; }
+    .stage-item { border-bottom: 1px solid var(--line); }
+    .stage-btn {
+      width: 100%; display: grid; grid-template-columns: 36px minmax(0, 1fr) auto; align-items: baseline; gap: 12px;
+      padding: 16px 4px; border: 0; background: transparent; text-align: left; color: var(--ink-2);
+      transition: color .25s ease, padding-left .25s var(--ease);
+    }
+    .stage-btn:hover, .stage-item.active .stage-btn { color: var(--ink); padding-left: 8px; }
+    .stage-btn .s-idx { font-family: var(--mono); font-size: 11px; color: var(--ink-3); }
+    .stage-item.active .stage-btn .s-idx { color: var(--ice); }
+    .stage-btn .s-name { font-size: 16px; font-weight: 500; }
+    .stage-btn .s-code { font-family: var(--mono); font-size: 10px; letter-spacing: .14em; color: var(--ink-3); }
+    .stage-item.active .stage-btn .s-code { color: var(--peri); }
+    .stage-desc {
+      max-height: 0; overflow: hidden; opacity: 0; padding: 0 8px 0 48px;
+      font-size: 13.5px; line-height: 1.72; color: var(--ink-2);
+      transition: max-height .42s var(--ease), opacity .35s ease, padding .35s ease;
+    }
+    .stage-item.active .stage-desc { max-height: 130px; opacity: 1; padding-bottom: 18px; }
+
+    /* ACT 3 · CAPABILITIES & MUCHEN DATA (USTA Sweeping Horizontal Marquee + Frameless 4 Columns + 5-Track Explorer) */
+    .act-products { display: block; padding: clamp(110px, 13vh, 170px) 0; min-height: auto; }
+    .marquee-band {
+      width: 100%; overflow: hidden; margin-bottom: clamp(54px, 6.5vw, 92px);
+      border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);
+      padding: clamp(16px, 2.2vw, 28px) 0;
+    }
+    .marquee-track {
+      display: flex; white-space: nowrap; gap: clamp(40px, 5vw, 80px);
+      animation: marqueeScroll 32s linear infinite; will-change: transform;
+    }
+    .marquee-track span {
+      font-size: clamp(36px, 5.4vw, 84px); font-weight: 500; letter-spacing: -.035em; line-height: 1.05;
+      color: var(--ink);
+    }
+    .marquee-track span.outline { color: transparent; -webkit-text-stroke: 1px rgba(193,241,255,.42); }
+    @keyframes marqueeScroll { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
+    .cap-cols {
+      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(24px, 3vw, 44px);
+      margin-bottom: clamp(64px, 7vw, 108px);
+    }
+    .cap-col { position: relative; padding-top: 22px; border-top: 1px solid var(--line); }
+    .cap-col::before { content: ""; position: absolute; left: 0; top: -1px; width: 42px; height: 2px; background: var(--grad); }
+    .cap-num { color: var(--ice); margin-bottom: 16px; display: block; }
+    .cap-col h3 { margin: 0; font-size: 20px; font-weight: 500; color: var(--ink); line-height: 1.3; }
+    .cap-col p { margin: 10px 0 0; min-height: 3.4em; font-size: 13.5px; line-height: 1.72; color: var(--ink-2); }
+    .cap-ul { list-style: none; margin: 20px 0 0; padding: 18px 0 0; border-top: 1px solid var(--line); display: grid; gap: 10px; }
+    .cap-ul li { font-size: 13.5px; color: rgba(244,247,255,.86); display: flex; align-items: center; gap: 9px; }
+    .cap-ul li::before { content: ""; width: 4px; height: 4px; background: var(--peri); flex: none; }
+
+    /* Frameless 5-Track Muchen Data Explorer */
+    #catalog { position: relative; padding: 14px 0; background: radial-gradient(ellipse 84% 76% at 50% 50%, rgba(3,5,10,.72) 0%, rgba(3,5,10,0) 100%); }
+    .catalog-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; flex-wrap: wrap; margin-bottom: 24px; }
+    .catalog-tabs { display: flex; flex-wrap: wrap; gap: 8px 26px; border-bottom: 1px solid var(--line); padding-bottom: 14px; }
+    .cat-tab {
+      position: relative; padding: 8px 0; border: 0; background: transparent;
+      color: var(--ink-3); font-size: 14.5px; transition: color .2s ease;
+    }
+    .cat-tab .n { font-family: var(--mono); font-size: 10.5px; margin-right: 7px; color: var(--ink-3); }
+    .cat-tab:hover { color: var(--ink); }
+    .cat-tab.active { color: var(--ink); font-weight: 500; }
+    .cat-tab.active .n { color: var(--ice); }
+    .cat-tab.active::after { content: ""; position: absolute; left: 0; right: 0; bottom: -15px; height: 2px; background: var(--grad); }
+
+    .cat-lead-row { display: flex; align-items: baseline; justify-content: space-between; gap: 20px; flex-wrap: wrap; margin-top: 26px; }
+    .cat-lead { margin: 0; font-size: clamp(20px, 2.2vw, 28px); font-weight: 500; color: var(--ink); }
+    .cat-ext { font-family: var(--mono); font-size: 11px; letter-spacing: .12em; color: var(--ice); border-bottom: 1px solid rgba(193,241,255,.35); padding-bottom: 3px; }
+    .cat-ext:hover { border-bottom-color: var(--ice); }
+
+    .cat-items { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 clamp(32px, 4.5vw, 72px); margin-top: 22px; }
+    .cat-item { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 5px 14px; padding: 18px 0; border-bottom: 1px solid var(--line); }
+    .cat-item h4 { margin: 0; font-size: 15px; font-weight: 500; color: var(--ink); }
+    .cat-item span { font-family: var(--mono); font-size: 10px; letter-spacing: .1em; color: var(--peri); white-space: nowrap; }
+    .cat-item p { grid-column: 1 / -1; margin: 0; font-size: 13px; line-height: 1.68; color: var(--ink-2); }
+
+    /* Sleek Frameless Project Scoping Strip */
+    .scope-strip {
+      display: grid; grid-template-columns: minmax(170px, 210px) minmax(0, 1fr) auto; align-items: center; gap: 24px 36px;
+      margin-top: 48px; padding: 26px 0; border-top: 1px solid var(--line-strong); border-bottom: 1px solid var(--line);
+    }
+    .scope-val { font-family: var(--mono); font-size: 34px; line-height: 1; color: var(--ink); font-variant-numeric: tabular-nums; }
+    .scope-val small { font-size: 11px; letter-spacing: .14em; color: var(--ink-3); margin-left: 6px; }
+    .scope-sum { margin-top: 8px; font-size: 12.5px; color: var(--ink-2); }
+    .scope-sliders { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px 26px; }
+    .s-field { display: grid; grid-template-columns: minmax(0, 1fr) auto; row-gap: 10px; align-items: baseline; font-size: 12.5px; color: var(--ink-2); }
+    .s-field b { color: var(--ice); font-weight: 500; }
+    .s-field input[type="range"] {
+      grid-column: 1 / -1; width: 100%; height: 3px; -webkit-appearance: none; appearance: none;
+      background: linear-gradient(90deg, var(--ice) 0%, var(--violet) var(--p, 50%), rgba(244,247,255,.16) var(--p, 50%));
+      outline: none; cursor: pointer;
+    }
+    .s-field input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 13px; height: 13px; border-radius: 50%; background: var(--ink); border: 2px solid var(--violet); box-shadow: 0 0 12px rgba(106,75,255,.75); }
+    .scope-btn {
+      padding: 12px 20px; border: 1px solid rgba(193,241,255,.38); border-radius: 999px;
+      background: rgba(106,75,255,.16); color: var(--ink); font-size: 13px; white-space: nowrap;
+      transition: border-color .2s ease, background .2s ease;
+    }
+    .scope-btn:hover { border-color: var(--ice); background: rgba(106,75,255,.32); }
+
+    /* ACT 4 · GOVERNANCE, SCALE & FAQ (USTA Centered Monumental Scale + Frameless Pillars & FAQ) */
+    .act-gov { display: block; padding: clamp(110px, 13vh, 170px) 0; }
+    .scale-hero { text-align: center; max-width: 920px; margin: 0 auto clamp(72px, 8vw, 116px); padding: 18px 0; background: radial-gradient(ellipse 80% 74% at 50% 50%, rgba(3,5,10,.74) 0%, rgba(3,5,10,0) 100%); }
+    .scale-nums {
+      display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px;
+      margin-top: 52px; padding-top: 38px; border-top: 1px solid var(--line);
+    }
+    .s-num-val { font-family: var(--mono); font-size: clamp(44px, 5.4vw, 76px); line-height: 1; font-weight: 500; letter-spacing: -.04em; color: var(--ink); }
+    .s-num-lbl { margin-top: 12px; color: var(--ice); }
+    .s-num-note { margin: 8px auto 0; max-width: 240px; font-size: 13px; line-height: 1.65; color: var(--ink-2); }
+
+    .gov-grid { display: grid; grid-template-columns: minmax(0, .92fr) minmax(0, 1.08fr); gap: clamp(44px, 7vw, 110px); align-items: start; }
+    .gate-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 30px; margin-top: 34px; }
+    .gate { padding-top: 18px; border-top: 1px solid var(--line-strong); }
+    .gate .g-k { color: var(--ice); display: block; margin-bottom: 10px; }
+    .gate h4 { margin: 0; font-size: 16px; font-weight: 500; color: var(--ink); }
+    .gate p { margin: 8px 0 0; font-size: 13px; line-height: 1.72; color: var(--ink-2); }
+
+    .faq { border-top: 1px solid var(--line-strong); }
+    .faq-item { border-bottom: 1px solid var(--line); }
+    .faq-q {
+      width: 100%; display: grid; grid-template-columns: 44px minmax(0, 1fr) 20px; gap: 12px; align-items: baseline;
+      padding: 20px 0; border: 0; background: transparent; text-align: left; font-size: 15.5px; color: var(--ink);
+    }
+    .faq-q .n { font-family: var(--mono); font-size: 10.5px; color: var(--peri); }
+    .faq-q .s { font-family: var(--mono); font-size: 16px; text-align: right; color: var(--ice); transition: transform .3s var(--ease); }
+    .faq-item.open .s { transform: rotate(45deg); }
+    .faq-a { max-height: 0; overflow: hidden; font-size: 13.5px; line-height: 1.78; color: var(--ink-2); transition: max-height .35s ease, padding .35s ease; }
+    .faq-item.open .faq-a { max-height: 260px; padding: 0 24px 22px 56px; }
+
+    /* ACT 5 · FINALE — Monumental hello@usta.agency-style Email + Frameless Inquiry / Careers & Offices */
+    .act-finale { display: block; padding: clamp(120px, 14vh, 180px) 0 44px; min-height: 100svh; }
+    .finale-hero { text-align: center; padding: clamp(20px, 5vh, 60px) 0 clamp(56px, 7vh, 88px); background: radial-gradient(ellipse 72% 72% at 50% 48%, rgba(3,5,10,.76) 0%, rgba(3,5,10,0) 100%); }
+    .finale-kicker { color: var(--ice); margin-bottom: 18px; }
+    .mega-mail {
+      display: inline-block; margin: 0; font-size: clamp(26px, 5.6vw, 82px); line-height: 1.1; font-weight: 400;
+      letter-spacing: -.035em; color: var(--ink); position: relative; padding-bottom: 8px;
+      transition: opacity .2s ease;
+    }
+    .mega-mail::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: var(--grad); transform: scaleX(.32); transition: transform .4s var(--ease); }
+    .mega-mail:hover::after { transform: scaleX(1); }
+    .finale-sub { margin: 22px auto 0; max-width: 560px; font-size: 14.5px; line-height: 1.78; color: var(--ink-2); }
+
+    .contact-shell {
+      max-width: 820px; margin: 0 auto; padding: clamp(26px, 3.6vw, 44px);
+      border-top: 1px solid var(--line-strong); border-bottom: 1px solid var(--line);
+      background: rgba(5, 8, 16, 0.72); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+    }
+    .c-tabs { display: flex; gap: 28px; border-bottom: 1px solid var(--line); margin-bottom: 24px; }
+    .c-tab {
+      position: relative; padding: 10px 0 14px; border: 0; background: transparent;
+      color: var(--ink-3); font-size: 15px; font-weight: 500; transition: color .2s ease;
+    }
+    .c-tab small { display: block; font-family: var(--mono); font-size: 10px; letter-spacing: .12em; color: var(--ink-3); margin-top: 3px; font-weight: 400; }
+    .c-tab.active { color: var(--ink); }
+    .c-tab.active small { color: var(--ice); }
+    .c-tab.active::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: var(--grad); }
+
+    .f-grid { display: grid; gap: 18px; }
+    .f-row { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    .f-grid label { display: grid; gap: 7px; font-size: 12.5px; color: var(--ink-2); }
+    .field {
+      width: 100%; padding: 11px 0; border: 0; border-bottom: 1px solid var(--line-strong);
+      background: transparent; color: var(--ink); font-size: 14.5px; outline: none;
+      transition: border-color .2s ease;
+    }
+    .field:focus { border-bottom-color: var(--ice); }
+    .field option { background: #070b14; color: var(--ink); }
+    textarea.field { min-height: 76px; resize: vertical; line-height: 1.6; }
+    .f-submit {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%;
+      padding: 14px 22px; border: 1px solid rgba(193,241,255,.4); border-radius: 999px;
+      background: linear-gradient(90deg, rgba(193,241,255,.14), rgba(106,75,255,.28));
+      color: var(--ink); font-size: 14px; font-weight: 500; transition: border-color .2s ease, background .2s ease;
+    }
+    .f-submit:hover { border-color: var(--ice); background: linear-gradient(90deg, rgba(193,241,255,.22), rgba(106,75,255,.42)); }
+    .f-submit .r { font-family: var(--mono); font-size: 11px; letter-spacing: .12em; color: var(--ice); }
+    .f-status { min-height: 18px; font-size: 12.5px; color: var(--ice); line-height: 1.65; }
+    .f-status.ready { padding: 14px 16px; border: 1px solid var(--line-strong); background: rgba(193,241,255,.04); color: var(--ink); }
+    .f-status .fs-note { display: block; margin-top: 4px; color: var(--ink-2); }
+    .f-status .fs-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 10px; }
+    .f-status a { color: var(--ice); text-decoration: underline; text-underline-offset: 3px; }
+    .fs-copy { padding: 5px 12px; border: 1px solid var(--line-strong); background: transparent; color: var(--ink); font-size: 12px; }
+    .fs-copy:hover, .fs-copy.done { border-color: var(--ice); color: var(--ice); }
+
+    /* Careers inside Contact Shell */
+    .job-filters { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
+    .job-filter { padding: 6px 13px; border: 1px solid var(--line); border-radius: 999px; background: transparent; color: var(--ink-2); font-size: 12px; }
+    .job-filter.active, .job-filter:hover { border-color: var(--ice); color: var(--ink); background: rgba(106,75,255,.18); }
+    .job-list { border-top: 1px solid var(--line); max-height: 230px; overflow-y: auto; margin-bottom: 18px; }
+    .job-item { border-bottom: 1px solid var(--line); }
+    .job-row { width: 100%; display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 12px; align-items: center; padding: 11px 6px; border: 0; background: transparent; text-align: left; font-size: 13.5px; color: var(--ink); }
+    .job-row:hover { background: rgba(193,241,255,.04); }
+    .job-row.selected { background: rgba(106,75,255,.18); }
+    .job-meta { font-family: var(--mono); font-size: 10px; color: var(--ink-3); }
+    .job-pick { padding: 2px 8px; border: 1px solid var(--line-strong); font-family: var(--mono); font-size: 10px; color: var(--ice); }
+    .job-brief { padding: 0 6px 12px; font-size: 12.5px; line-height: 1.62; color: var(--ink-2); }
+
+    /* Minimal USTA-style 3-Column Office & Legal Footer */
+    .office-foot {
+      display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px;
+      margin-top: clamp(56px, 7vh, 88px); padding: 36px 0; border-top: 1px solid var(--line);
+    }
+    .office-col h4 { margin: 0 0 10px; font-size: 14px; font-weight: 500; color: var(--ink); }
+    .office-col p { margin: 0; font-size: 13px; line-height: 1.72; color: var(--ink-2); }
+    .office-col .coord { display: block; margin-top: 8px; color: var(--ink-3); }
+
+    .legal-bar {
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px 24px;
+      padding-top: 22px; border-top: 1px solid var(--line); color: var(--ink-3); font-size: 11px;
+    }
+
+    @media (max-width: 1024px) {
+      .nav-center, .rail { display: none; }
+      .hero-grid, .about-grid, .method-grid, .gov-grid { grid-template-columns: 1fr; }
+      .about-col { grid-column: 1; }
+      .cap-cols { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .scope-strip { grid-template-columns: 1fr; }
+      .office-foot { grid-template-columns: 1fr; gap: 24px; }
+    }
+    @media (max-width: 680px) {
+      :root { --nav-h: 58px; }
+      .brand-lockup { height: 22px; }
+      .nav-cta { display: none; }
+      .act { min-height: auto; padding: 92px 0 64px; }
+      .act-hero { min-height: 94svh; padding-top: 88px; align-items: flex-end; }
+      .display-xl { font-size: clamp(27px, 7.7vw, 38px); }
+      .cap-cols, .cat-items, .scope-sliders, .scale-nums, .gate-list, .f-row { grid-template-columns: 1fr; }
+      .cap-col p { min-height: 0; }
+      .contact-shell { padding: 22px 16px; }
+      .job-row { grid-template-columns: minmax(0, 1fr) auto; }
+      .job-meta { display: none; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main" data-i18n="a11y.skip">跳到主要内容</a>
+
+  <!-- Fixed Single Continuous 3D GPU Particle Morphing Stage -->
+  <div class="stage-wrap" aria-hidden="true">
+    <canvas class="stage-canvas" id="particleCanvas"></canvas>
+    <svg class="static-nebula" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice">
+      <defs>
+        <radialGradient id="nebGlow" cx="68%" cy="46%" r="48%">
+          <stop offset="0%" stop-color="#6A4BFF" stop-opacity=".38" />
+          <stop offset="48%" stop-color="#88A8FF" stop-opacity=".14" />
+          <stop offset="100%" stop-color="#03050a" stop-opacity="0" />
+        </radialGradient>
+        <linearGradient id="nebBar" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="#C1F1FF" />
+          <stop offset="50%" stop-color="#88A8FF" />
+          <stop offset="100%" stop-color="#6A4BFF" />
+        </linearGradient>
+      </defs>
+      <rect width="1440" height="900" fill="url(#nebGlow)" />
+      <g transform="translate(960 440)" fill="none" stroke="url(#nebBar)" stroke-opacity=".55">
+        <ellipse rx="140" ry="26" cy="-140" stroke-width="2" />
+        <ellipse rx="205" ry="38" cy="-94" stroke-width="2" />
+        <ellipse rx="245" ry="44" cy="-46" stroke-width="2.2" />
+        <ellipse rx="260" ry="48" cy="0" stroke-width="2.4" />
+        <ellipse rx="245" ry="44" cy="46" stroke-width="2.2" />
+        <ellipse rx="205" ry="38" cy="94" stroke-width="2" />
+        <ellipse rx="140" ry="26" cy="140" stroke-width="2" />
+      </g>
+    </svg>
+    <div class="stage-vignette"></div>
+  </div>
+
+  <!-- Minimal Floating Navigation -->
+  <header class="nav" id="nav">
+    <a class="brand" href="#hero" aria-label="MUCHEN AI · 沐晨AI">
+      <svg class="brand-lockup" viewBox="0 0 348 64" fill="none" aria-hidden="true">
+        <g clip-path="url(#mcClipTop)">
+          <path d="M44.3187 51C45.002 51 45.3437 51 45.4894 51.1425C45.6103 51.2608 45.6655 51.4525 45.626 51.6168C45.5783 51.8151 45.2993 51.9903 44.7412 52.3407C41.0489 54.6588 36.6814 56 32 56C27.3186 56 22.9511 54.6588 19.2588 52.3407C18.7007 51.9903 18.4217 51.8151 18.374 51.6168C18.3345 51.4525 18.3897 51.2608 18.5106 51.1425C18.6563 51 18.998 51 19.6813 51H44.3187ZM51.4011 44C51.8507 44 52.0755 44 52.2091 44.1007C52.3223 44.1861 52.3981 44.3268 52.4071 44.4682C52.4178 44.6352 52.2982 44.8168 52.0591 45.1798C51.4702 46.074 50.8231 46.9264 50.1232 47.7318C50.0393 47.8284 49.9974 47.8766 49.9441 47.913C49.8977 47.9447 49.8435 47.9694 49.7892 47.9836C49.7268 48 49.6609 48 49.5291 48H14.4709C14.3391 48 14.2732 48 14.2108 47.9836C14.1565 47.9694 14.1023 47.9447 14.0559 47.913C14.0026 47.8766 13.9607 47.8284 13.8768 47.7318C13.1769 46.9264 12.5298 46.074 11.9409 45.1798C11.7018 44.8168 11.5822 44.6352 11.5929 44.4682C11.6019 44.3268 11.6777 44.1861 11.7909 44.1007C11.9245 44 12.1493 44 12.5989 44H51.4011ZM54.4902 37C54.8266 37 54.9948 37 55.1145 37.0728C55.217 37.1351 55.298 37.2395 55.333 37.3542C55.3739 37.4882 55.3335 37.6459 55.2528 37.9613C55.0315 38.8267 54.7631 39.6731 54.4506 40.498C54.3837 40.6745 54.3502 40.7628 54.2895 40.8315C54.2368 40.8909 54.1668 40.9393 54.0925 40.9675C54.0068 41 53.9094 41 53.7147 41H10.2853C10.0906 41 9.9932 41 9.9075 40.9675C9.83322 40.9393 9.76319 40.8909 9.71052 40.8315C9.64975 40.7628 9.61631 40.6745 9.54941 40.498C9.23694 39.6731 8.96848 38.8267 8.74716 37.9613C8.66648 37.6459 8.62614 37.4882 8.667 37.3542C8.70198 37.2395 8.78302 37.1351 8.88547 37.0728C9.00517 37 9.17337 37 9.50977 37H54.4902ZM55.1793 30C55.4388 30 55.5686 30 55.6726 30.0509C55.7624 30.0949 55.8408 30.1693 55.8895 30.2566C55.9459 30.3578 55.9526 30.4835 55.966 30.735C55.9883 31.1539 56 31.5756 56 32C56 32.4244 55.9883 32.8461 55.966 33.265C55.9526 33.5165 55.9459 33.6422 55.8895 33.7434C55.8408 33.8307 55.7624 33.9051 55.6726 33.9491C55.5686 34 55.4388 34 55.1793 34H8.8207C8.56118 34 8.43142 34 8.32738 33.9491C8.2376 33.9051 8.15917 33.8307 8.1105 33.7434C8.05411 33.6422 8.04742 33.5165 8.03403 33.265C8.01174 32.8461 8 32.4244 8 32C8 31.5756 8.01174 31.1539 8.03403 30.735C8.04742 30.4835 8.05411 30.3578 8.1105 30.2566C8.15917 30.1693 8.2376 30.0949 8.32738 30.0509C8.43142 30 8.56118 30 8.8207 30H55.1793ZM53.7147 23C53.9094 23 54.0068 23 54.0925 23.0325C54.1668 23.0607 54.2368 23.1091 54.2895 23.1685C54.3502 23.2372 54.3837 23.3255 54.4506 23.502C54.7631 24.3269 55.0315 25.1733 55.2528 26.0387C55.3335 26.3541 55.3739 26.5118 55.333 26.6458C55.298 26.7605 55.217 26.8649 55.1145 26.9272C54.9948 27 54.8266 27 54.4902 27H9.50977C9.17337 27 9.00517 27 8.88547 26.9272C8.78302 26.8649 8.70198 26.7605 8.667 26.6458C8.62614 26.5118 8.66648 26.3541 8.74716 26.0387C8.96848 25.1733 9.23694 24.3269 9.54941 23.502C9.61631 23.3255 9.64975 23.2372 9.71052 23.1685C9.76319 23.1091 9.83322 23.0607 9.9075 23.0325C9.9932 23 10.0906 23 10.2853 23H53.7147ZM49.5291 16C49.6609 16 49.7268 16 49.7892 16.0164C49.8435 16.0306 49.8977 16.0553 49.9441 16.087C49.9974 16.1234 50.0393 16.1716 50.1232 16.2682C50.8231 17.0736 51.4702 17.926 52.0591 18.8202C52.2982 19.1832 52.4178 19.3648 52.4071 19.5318C52.3981 19.6732 52.3223 19.8139 52.2091 19.8993C52.0755 20 51.8507 20 51.4011 20H12.5989C12.1493 20 11.9245 20 11.7909 19.8993C11.6777 19.8139 11.6019 19.6732 11.5929 19.5318C11.5822 19.3648 11.7018 19.1832 11.9409 18.8202C12.5298 17.926 13.1769 17.0736 13.8768 16.2682C13.9607 16.1716 14.0026 16.1234 14.0559 16.087C14.1023 16.0553 14.1565 16.0306 14.2108 16.0164C14.2732 16 14.3391 16 14.4709 16H49.5291ZM32 8C36.6814 8 41.0489 9.34124 44.7412 11.6593C45.2993 12.0097 45.5783 12.1849 45.626 12.3832C45.6655 12.5475 45.6103 12.7392 45.4894 12.8575C45.3437 13 45.002 13 44.3187 13H19.6813C18.998 13 18.6563 13 18.5106 12.8575C18.3897 12.7392 18.3345 12.5475 18.374 12.3832C18.4217 12.1849 18.7007 12.0097 19.2588 11.6593C22.9511 9.34124 27.3186 8 32 8Z" fill="url(#mcLogoGrad)"/>
+          <path d="M306.719 13C306.13 13 305.603 13.3695 305.403 13.924L292.678 49.1241C292.348 50.0367 293.024 51 293.995 51H298.579C299.177 51 299.709 50.6199 299.903 50.054L302.186 43.396C302.38 42.8301 302.912 42.45 303.51 42.45H316.446C317.045 42.45 317.578 42.8312 317.771 43.3983L320.039 50.0517C320.232 50.6188 320.765 51 321.364 51H326.005C326.976 51 327.652 50.0367 327.322 49.1241L314.597 13.924C314.397 13.3695 313.87 13 313.281 13H306.719ZM306.731 36C305.776 36 305.101 35.0642 305.403 34.1577L308.631 24.4626C309.055 23.1884 310.856 23.1847 311.286 24.4572L314.558 34.1523C314.864 35.0598 314.189 36 313.231 36H306.731Z" fill="currentColor"/>
+          <path d="M333.4 51C332.627 51 332 50.3732 332 49.6V14.4C332 13.6268 332.627 13 333.4 13H338.6C339.373 13 340 13.6268 340 14.4V49.6C340 50.3732 339.373 51 338.6 51H333.4Z" fill="currentColor"/>
+          <path d="M251.4 51C250.627 51 250 50.3732 250 49.6V14.4C250 13.6268 250.627 13 251.4 13H256.776C257.23 13 257.656 13.2202 257.918 13.5906L272.458 34.1117C273.247 35.2252 275 34.667 275 33.3023V14.4C275 13.6268 275.627 13 276.4 13H280.6C281.373 13 282 13.6268 282 14.4V49.6C282 50.3732 281.373 51 280.6 51H275.24C274.777 51 274.344 50.7713 274.083 50.389L259.556 29.0971C258.78 27.9592 257 28.5087 257 29.8861V49.6C257 50.3732 256.373 51 255.6 51H251.4Z" fill="currentColor"/>
+          <path d="M187.4 51C186.627 51 186 50.3732 186 49.6V14.4C186 13.6268 186.627 13 187.4 13H192.1C192.873 13 193.5 13.6268 193.5 14.4V28.6C193.5 29.3732 194.127 30 194.9 30H209.1C209.873 30 210.5 29.3732 210.5 28.6V14.4C210.5 13.6268 211.127 13 211.9 13H216.6C217.373 13 218 13.6268 218 14.4V49.6C218 50.3732 217.373 51 216.6 51H211.9C211.127 51 210.5 50.3732 210.5 49.6V37.4C210.5 36.6268 209.873 36 209.1 36H194.9C194.127 36 193.5 36.6268 193.5 37.4V49.6C193.5 50.3732 192.873 51 192.1 51H187.4Z" fill="currentColor"/>
+          <path d="M167.048 51C164.386 51 161.894 50.5257 159.572 49.577C157.251 48.5932 155.22 47.2404 153.479 45.5187C151.772 43.797 150.424 41.7943 149.434 39.5104C148.478 37.1914 148 34.6967 148 32.0264C148 29.3208 148.478 26.8262 149.434 24.5423C150.424 22.2233 151.789 20.203 153.53 18.4813C155.271 16.7596 157.285 15.4244 159.572 14.4757C161.894 13.4919 164.386 13 167.048 13C169.028 13 170.94 13.2811 172.783 13.8433C174.627 14.4055 176.333 15.196 177.904 16.215C179.149 17.0056 180.25 17.9232 181.207 18.9678C181.681 19.4857 181.632 20.279 181.14 20.7804L178.098 23.8797C177.506 24.4825 176.524 24.4223 175.935 23.8169C174.894 22.7473 173.741 21.8999 172.476 21.2746C170.803 20.4313 168.994 20.0097 167.048 20.0097C165.444 20.0097 163.942 20.3259 162.542 20.9584C161.143 21.5557 159.931 22.399 158.907 23.4882C157.883 24.5423 157.08 25.8072 156.5 27.2829C155.92 28.7235 155.63 30.3047 155.63 32.0264C155.63 33.7129 155.92 35.2765 156.5 36.7171C157.114 38.1576 157.934 39.4226 158.958 40.5118C160.016 41.601 161.262 42.4443 162.696 43.0416C164.13 43.6389 165.666 43.9376 167.304 43.9376C169.182 43.9376 170.94 43.5335 172.578 42.7254C173.772 42.1367 174.857 41.3615 175.833 40.3998C176.426 39.8159 177.391 39.7619 177.977 40.3525L180.915 43.3143C181.417 43.8195 181.464 44.6253 180.978 45.1455C180.033 46.1571 178.957 47.0545 177.75 47.8377C176.18 48.8567 174.473 49.6472 172.63 50.2094C170.82 50.7365 168.96 51 167.048 51Z" fill="currentColor"/>
+          <path d="M128.976 51C125.916 51 123.259 50.3221 121.005 48.9662C118.783 47.6103 117.06 45.6836 115.836 43.1859C114.612 40.6526 114 37.6911 114 34.3014V14.4C114 13.6268 114.627 13 115.4 13H119.631C120.404 13 121.031 13.6268 121.031 14.4V34.3014C121.031 36.2282 121.327 37.9052 121.971 39.3324C122.647 40.7596 123.581 41.8657 124.773 42.6507C125.997 43.4357 127.39 43.875 129 43.875C130.61 43.875 132.035 43.4357 133.227 42.6507C134.419 41.8657 135.337 40.7596 135.981 39.3324C136.625 37.9052 136.969 36.2282 136.969 34.3014V14.4C136.969 13.6268 137.596 13 138.369 13H142.6C143.373 13 144 13.6268 144 14.4V34.3014C144 37.6554 143.372 40.5991 142.116 43.1324C140.892 45.63 139.153 47.5746 136.899 48.9662C134.676 50.3221 132.035 51 128.976 51Z" fill="currentColor"/>
+          <path d="M77.7115 39.3696C78.0261 39.3112 78.3521 39.3707 78.6221 39.5424C78.7683 39.6353 78.9139 39.7336 79.0531 39.8371C79.3539 40.0607 79.5 40.4232 79.5 40.7979C79.5 42.2791 79.5 46.3034 79.5 49.601C79.5 50.3742 78.8732 51 78.1 51H73.4C72.6268 51 72 50.3732 72 49.6V42.6144C72 42.2083 72.1731 41.8179 72.4961 41.5717C74.0039 40.422 75.779 39.7283 77.7115 39.3696ZM110 49.6C110 50.3732 109.373 51 108.6 51H103.9C103.127 51 102.5 50.3732 102.5 49.6V33.9907C102.5 33.7543 102.56 33.5217 102.674 33.3147L107.374 24.7916C108.073 23.5245 110 24.0207 110 25.4676V49.6ZM88.745 26.6247C88.996 27.0157 89.0391 27.5069 88.8433 27.9282C87.9989 29.7444 86.763 31.8347 85.2661 33.2528C84.6645 33.8227 83.7334 33.5585 83.3703 32.8136L82.1584 30.3279C81.5077 28.9931 79.5 29.4564 79.5 30.9414V34.3071C79.5 34.914 79.1107 35.4618 78.517 35.5873C76.6525 35.9813 74.6917 35.826 72.8501 35.1845C72.3257 35.0018 72 34.4915 72 33.9363V14.4C72 13.6268 72.6268 13 73.4 13H79.235C79.7117 13 80.1557 13.2426 80.4132 13.6438L88.745 26.6247Z" fill="currentColor"/>
+          <path d="M107.621 13C108.688 13 109.363 14.1466 108.845 15.0797L101.738 27.8776L93.7781 41.5C93.7781 41.5 92.8537 43.4 90.5366 43.4C88.2195 43.4 87.7561 41.5 87.7561 41.5L86.8741 38.3092C86.767 37.9219 86.8315 37.5073 87.0512 37.1708L91.6831 30.0761L101.253 13.6938C101.504 13.2641 101.964 13 102.462 13H107.621Z" fill="currentColor"/>
+          <path d="M244.6 45C245.373 45 246 45.6272 246 46.4004V49.5996C246 50.3728 245.373 51 244.6 51H223.4C222.627 51 222 50.3728 222 49.5996V46.4004C222 45.6272 222.627 45 223.4 45H244.6ZM241.6 29.5C242.373 29.5 243 30.1272 243 30.9004V34.5996C243 35.3728 242.373 36 241.6 36H223.4C222.627 36 222 35.3728 222 34.5996V30.9004C222 30.1272 222.627 29.5 223.4 29.5H241.6ZM244.6 13C245.373 13 246 13.6272 246 14.4004V18.0996C246 18.8728 245.373 19.5 244.6 19.5H223.4C222.627 19.5 222 18.8728 222 18.0996V14.4004C222 13.6272 222.627 13 223.4 13H244.6Z" fill="currentColor"/>
+        </g>
+        <defs>
+          <linearGradient id="mcLogoGrad" x1="32" y1="8" x2="32" y2="56" gradientUnits="userSpaceOnUse"><stop stop-color="#C1F1FF"/><stop offset="1" stop-color="#6A4BFF"/></linearGradient>
+          <clipPath id="mcClipTop"><rect width="348" height="64" fill="white"/></clipPath>
+        </defs>
+      </svg>
+    </a>
+    <nav class="nav-center" aria-label="主导航" data-i18n-aria="nav.aria">
+      <a href="#about" data-spy="about" data-i18n="nav.about">关于我们</a>
+      <a href="#method" data-spy="method" data-i18n="nav.method">六阶段闭环</a>
+      <a href="#products" data-spy="products" data-i18n="nav.products">能力与资产</a>
+      <a href="#governance" data-spy="governance" data-i18n="nav.governance">安全与治理</a>
+    </nav>
+    <div class="nav-right">
+      <div class="lang-pill" role="group" aria-label="Language">
+        <button type="button" class="lang-btn active" data-lang="zh" aria-pressed="true">中</button>
+        <button type="button" class="lang-btn" data-lang="en" aria-pressed="false">EN</button>
+      </div>
+      <a class="nav-cta" href="#contact" data-i18n="nav.cta">联系我们 →</a>
+      <button type="button" class="menu-btn" id="menuOpen" aria-controls="menuDrawer" aria-expanded="false" data-i18n="nav.menu">+ 菜单</button>
+    </div>
+  </header>
+
+  <!-- Right-edge Morph Chapter Progress Rail -->
+  <nav class="rail" aria-label="页面章节" data-i18n-aria="rail.aria">
+    <button type="button" class="rail-dot active" data-jump="hero"><span>00</span><i></i></button>
+    <button type="button" class="rail-dot" data-jump="about"><span>01</span><i></i></button>
+    <button type="button" class="rail-dot" data-jump="method"><span>02</span><i></i></button>
+    <button type="button" class="rail-dot" data-jump="products"><span>03</span><i></i></button>
+    <button type="button" class="rail-dot" data-jump="governance"><span>04</span><i></i></button>
+    <button type="button" class="rail-dot" data-jump="contact"><span>05</span><i></i></button>
+  </nav>
+
+  <!-- Full-Screen Drawer -->
+  <aside class="drawer" id="menuDrawer" role="dialog" aria-modal="true" aria-label="全站目录" data-i18n-aria="drawer.aria" inert>
+    <div class="drawer-head">
+      <span class="mono-xs" style="color:var(--ice)">MUCHEN AI · DIRECTORY</span>
+      <button type="button" class="drawer-close" id="menuClose" data-i18n="drawer.close">关闭 ×</button>
+    </div>
+    <ol class="drawer-nav">
+      <li><a href="#hero"><span data-i18n="drawer.i0">00 / 首页</span><span>↗</span></a></li>
+      <li><a href="#about"><span data-i18n="drawer.i1">01 / 关于沐晨AI</span><span>↗</span></a></li>
+      <li><a href="#method"><span data-i18n="drawer.i2">02 / 六阶段工程闭环</span><span>↗</span></a></li>
+      <li><a href="#products"><span data-i18n="drawer.i3">03 / 核心能力与 61 项资产</span><span>↗</span></a></li>
+      <li><a href="#governance"><span data-i18n="drawer.i4">04 / 团队规模与安全治理</span><span>↗</span></a></li>
+      <li><a href="#contact"><span data-i18n="drawer.i5">05 / 项目咨询与加入我们</span><span>↗</span></a></li>
+    </ol>
+    <div class="drawer-foot">
+      <span data-i18n="legal.company">重庆沐晨人工智能科技有限公司</span>
+      <span class="mono-xs">LONG-HORIZON AI DATA OPERATIONS · EST. 2024</span>
+    </div>
+  </aside>
+
+  <main id="main" tabindex="-1">
+    <!-- ACT 0 · HERO (Morph Target 0: Muchen 7-Stripe Daybreak Particle Core) -->
+    <section class="act act-hero" id="hero" data-morph="0">
+      <div class="wrap">
+        <div class="hero-grid">
+          <div>
+            <div class="eyebrow mono-xs">MUCHEN AI · LONG-HORIZON AI DATA OPERATIONS</div>
+            <h1 class="display-xl">
+              <span data-i18n="hero.h1a">让复杂 AI 能力</span><br>
+              <span class="grad-text" data-i18n="hero.h1b">可定义、可验证、可持续</span>
+            </h1>
+            <p class="lead" data-i18n="hero.sub">沐晨AI 面向前沿模型公司与企业客户，连接场景专家、数据工程、Rubric 判定系统、独立评测与 FDE 持续运营，把复杂 AI 问题转化为可复核、可规模化的真实结果。</p>
+            <div class="btn-row">
+              <a class="btn-solid" href="#contact" data-i18n="hero.cta1">开启项目协同 →</a>
+              <a class="btn-line" href="#products" data-i18n="hero.cta2">探索 61 项数据资产</a>
+            </div>
+            <div class="hero-meta mono-xs">
+              <span><b data-i18n="hero.m1">国家高新技术企业</b></span>
+              <span><b>1,000+</b> <span data-i18n="hero.m2">专业团队（截至 2026.08）</span></span>
+              <span><b>61</b> <span data-i18n="hero.m3">项数据资产</span></span>
+              <span data-i18n="hero.m4">重庆总部 · 成都协同</span>
+            </div>
+          </div>
+          <div aria-hidden="true"></div>
+        </div>
+      </div>
+      <div class="scroll-cue mono-xs"><i></i><span data-i18n="hero.scroll">向下滚动 · 感受全站 3D 粒子形态流转</span></div>
+    </section>
+
+    <!-- ACT 1 · ABOUT (Morph Target 1: Engineering Data Foundation + Two Growth Chains) -->
+    <section class="act" id="about" data-morph="1">
+      <div class="wrap">
+        <div class="about-grid">
+          <div class="about-col">
+            <div class="eyebrow mono-xs" data-i18n="about.tag">01 / 关于沐晨AI · ONE FOUNDATION, TWO GROWTH CHAINS</div>
+            <h2 class="display-lg">
+              <span data-i18n="about.t1">一个根基，</span><br>
+              <span class="grad-text" data-i18n="about.t2">两条增长链。</span>
+            </h2>
+            <p class="lead" data-i18n="about.copy">沐晨AI（重庆沐晨人工智能科技有限公司）以工程化数据交付为经营根基，沿「模型能力定义与评测」和「企业数据智能实施」两条增长链拓展，通过 FDE 实施协同进入一线真实场景，让数据智能在真实世界创造可复核的价值。</p>
+            <div class="motto mono-xs">DATA INTELLIGENCE. REAL-WORLD AI VALUE.</div>
+            <div class="values-line">
+              <span data-i18n="about.v1">QUALITY · 质量</span>
+              <span data-i18n="about.v2">FAIRNESS · 平等</span>
+              <span data-i18n="about.v3">GROWTH · 成长</span>
+              <span data-i18n="about.v4">INNOVATION · 革新</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ACT 2 · METHOD (Morph Target 2: Six-Stage Concentric Gyroscopic Calibration Core) -->
+    <section class="act act-tall" id="method" data-morph="2">
+      <div class="wrap">
+        <div class="method-grid">
+          <div>
+            <div class="eyebrow mono-xs" data-i18n="method.tag">02 / 方法论 · SIX-STAGE CLOSED LOOP</div>
+            <h2 class="display-lg">
+              <span data-i18n="method.t1">六阶段工程闭环，</span><br>
+              <span class="grad-text" data-i18n="method.t2">跨周期持续验证。</span>
+            </h2>
+            <p class="lead" data-i18n="method.sub">围绕复杂 AI 系统，在跨阶段、跨角色、多个模型迭代周期内持续管理规则定义、专家生产、质量门控、独立评测与失败回流。</p>
+            <ol class="stage-list" id="stageList">
+              <li class="stage-item active" data-stage="0">
+                <button type="button" class="stage-btn"><span class="s-idx">01</span><span class="s-name" data-i18n="st.n1">问题与目标定义</span><span class="s-code">DEFINE</span></button>
+                <div class="stage-desc" data-i18n="st.d1">从真实业务与模型能力缺口出发，明确目标结果、边界条件与风险约束。</div>
+              </li>
+              <li class="stage-item" data-stage="1">
+                <button type="button" class="stage-btn"><span class="s-idx">02</span><span class="s-name" data-i18n="st.n2">基线与验收设计</span><span class="s-code">BASELINE</span></button>
+                <div class="stage-desc" data-i18n="st.d2">建立失败分类学、四层 Rubric 判定标准与可量化的停止条件。</div>
+              </li>
+              <li class="stage-item" data-stage="2">
+                <button type="button" class="stage-btn"><span class="s-idx">03</span><span class="s-name" data-i18n="st.n3">专家与工程方案</span><span class="s-code">ENGINEER</span></button>
+                <div class="stage-desc" data-i18n="st.d3">联合领域专家与工程团队构建可运行任务沙盒、规则体系与工具链。</div>
+              </li>
+              <li class="stage-item" data-stage="3">
+                <button type="button" class="stage-btn"><span class="s-idx">04</span><span class="s-name" data-i18n="st.n4">生产与质量治理</span><span class="s-code">GOVERN</span></button>
+                <div class="stage-desc" data-i18n="st.d4">在客户独立隔离空间内执行分层生产、版本溯源与多层人工质量 Gate。</div>
+              </li>
+              <li class="stage-item" data-stage="4">
+                <button type="button" class="stage-btn"><span class="s-idx">05</span><span class="s-name" data-i18n="st.n5">独立效果验证</span><span class="s-code">VERIFY</span></button>
+                <div class="stage-desc" data-i18n="st.d5">通过独立保留集、双人复核与自动 Verifier 共同证明真实能力提升与无回归。</div>
+              </li>
+              <li class="stage-item" data-stage="5">
+                <button type="button" class="stage-btn"><span class="s-idx">06</span><span class="s-name" data-i18n="st.n6">反馈与持续运营</span><span class="s-code">OPERATE</span></button>
+                <div class="stage-desc" data-i18n="st.d6">将线上真实失败信号回流至下一轮迭代，持续沉淀可复用的数据与评测资产。</div>
+              </li>
+            </ol>
+          </div>
+          <div aria-hidden="true"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ACT 3 · CAPABILITIES & MUCHEN DATA (Morph Target 3: 5-Track Cosmic Nebula Sphere) -->
+    <section class="act act-products" id="products" data-morph="3">
+      <div class="marquee-band" aria-hidden="true">
+        <div class="marquee-track">
+          <span>AREA OF EXPERTISE</span><span class="outline">MUCHEN DATA · 61 ASSETS</span><span>能力矩阵与数据资产</span><span class="outline">RL · VOICE · WORLD · MULTIMODAL</span>
+          <span>AREA OF EXPERTISE</span><span class="outline">MUCHEN DATA · 61 ASSETS</span><span>能力矩阵与数据资产</span><span class="outline">RL · VOICE · WORLD · MULTIMODAL</span>
+        </div>
+      </div>
+
+      <div class="wrap">
+        <div class="eyebrow mono-xs" data-i18n="prod.tag">03 / 核心能力与资产 · CAPABILITIES &amp; MUCHEN DATA</div>
+        <div class="cap-cols">
+          <article class="cap-col">
+            <span class="cap-num mono-xs">01 / FOUNDATION</span>
+            <h3 data-i18n="cap.c1t">长期 AI 数据运营</h3>
+            <p data-i18n="cap.c1d">跨模型迭代，持续管理从规则定义到失败回流的全流程交付。</p>
+            <ul class="cap-ul">
+              <li data-i18n="cap.c1i1">任务规则体系</li>
+              <li data-i18n="cap.c1i2">领域专家生产</li>
+              <li data-i18n="cap.c1i3">多层质量 Gate</li>
+              <li data-i18n="cap.c1i4">版本溯源与失败反馈</li>
+            </ul>
+          </article>
+          <article class="cap-col">
+            <span class="cap-num mono-xs">02 / EVALUATION</span>
+            <h3 data-i18n="cap.c2t">模型能力定义与评测</h3>
+            <p data-i18n="cap.c2d">从能力缺口与失败模式出发，定义并验证复杂模型能力。</p>
+            <ul class="cap-ul">
+              <li>Benchmark</li>
+              <li>Rubric</li>
+              <li>Verifier</li>
+              <li data-i18n="cap.c2i4">独立回归验证</li>
+            </ul>
+          </article>
+          <article class="cap-col">
+            <span class="cap-num mono-xs">03 / IMPLEMENTATION</span>
+            <h3 data-i18n="cap.c3t">企业数据智能实施</h3>
+            <p data-i18n="cap.c3d">通过 FDE 实施协同，把数据智能安全接入企业真实业务。</p>
+            <ul class="cap-ul">
+              <li data-i18n="cap.c3i1">客户独立数据语义空间</li>
+              <li data-i18n="cap.c3i2">智能工作流集成</li>
+              <li data-i18n="cap.c3i3">高风险人工 Gate</li>
+              <li data-i18n="cap.c3i4">长期持续运营</li>
+            </ul>
+          </article>
+          <article class="cap-col">
+            <span class="cap-num mono-xs">04 / MUCHEN DATA</span>
+            <h3 data-i18n="cap.c4t">Muchen Data 资产库</h3>
+            <p data-i18n="cap.c4d">61 项成品与定制数据资产，覆盖五个核心前沿方向。</p>
+            <ul class="cap-ul">
+              <li data-i18n="cap.c4i1">强化学习环境 (RL)</li>
+              <li data-i18n="cap.c4i2">语音智能体</li>
+              <li data-i18n="cap.c4i3">世界模型与具身智能</li>
+              <li data-i18n="cap.c4i4">多模态生成与理解</li>
+            </ul>
+          </article>
+        </div>
+
+        <!-- Frameless 5-Track Muchen Data Catalog -->
+        <div id="catalog">
+          <div class="catalog-head">
+            <div>
+              <div class="eyebrow mono-xs" style="margin-bottom:10px" data-i18n="cat.tag">MUCHEN DATA · 五个产品方向</div>
+            </div>
+            <a class="cat-ext" href="https://data.muchenai.com" target="_blank" rel="noopener">DATA.MUCHENAI.COM ↗</a>
+          </div>
+          <div class="catalog-tabs" role="tablist" aria-label="Muchen Data 五个产品方向" data-i18n-aria="cat.aria">
+            <button type="button" class="cat-tab active" role="tab" aria-selected="true" data-track="rl"><span class="n">01</span><span data-i18n="track.rl">强化学习环境</span></button>
+            <button type="button" class="cat-tab" role="tab" aria-selected="false" tabindex="-1" data-track="voice"><span class="n">02</span><span data-i18n="track.voice">语音智能体</span></button>
+            <button type="button" class="cat-tab" role="tab" aria-selected="false" tabindex="-1" data-track="world"><span class="n">03</span><span data-i18n="track.world">世界模型与具身智能</span></button>
+            <button type="button" class="cat-tab" role="tab" aria-selected="false" tabindex="-1" data-track="mmgen"><span class="n">04</span><span data-i18n="track.mmgen">多模态生成</span></button>
+            <button type="button" class="cat-tab" role="tab" aria-selected="false" tabindex="-1" data-track="mmund"><span class="n">05</span><span data-i18n="track.mmund">多模态理解</span></button>
+          </div>
+          <div id="tracePanel" role="tabpanel">
+            <div class="cat-lead-row">
+              <h3 class="cat-lead" id="traceName">让 Agent 在可运行环境中完成真实任务</h3>
+              <span class="mono-xs" style="color:var(--ink-3)" id="traceCode">01 · RL ENVIRONMENTS</span>
+            </div>
+            <div class="cat-items" id="traceList"></div>
+          </div>
+        </div>
+
+        <!-- Sleek Project Scoping Bar -->
+        <div class="scope-strip">
+          <div>
+            <div class="mono-xs" style="color:var(--peri);margin-bottom:6px">PROJECT SCOPING</div>
+            <div class="scope-val"><span id="scopeIter">03</span><small>ITER</small></div>
+            <div class="scope-sum" id="scopeSum">长期运营 · 2 个能力域 · Gate L3</div>
+          </div>
+          <div class="scope-sliders">
+            <div class="s-field"><label for="domainsRange" data-i18n="scope.d">涉及能力域</label><b id="domainsVal">2 项</b><input id="domainsRange" type="range" min="1" max="5" step="1" value="2" /></div>
+            <div class="s-field"><label for="cyclesRange" data-i18n="scope.c">模型迭代轮次</label><b id="cyclesVal">3 轮</b><input id="cyclesRange" type="range" min="1" max="8" step="1" value="3" /></div>
+            <div class="s-field"><label for="gateRange" data-i18n="scope.g">隔离与人工 Gate</label><b id="gateVal">L3 独立空间</b><input id="gateRange" type="range" min="1" max="4" step="1" value="3" /></div>
+          </div>
+          <button type="button" class="scope-btn" id="lockBriefBtn" data-i18n="scope.lock">锁定配置写入咨询 →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ACT 4 · SCALE, GOVERNANCE & FAQ (Morph Target 4: Expansive Vault Starburst) -->
+    <section class="act act-gov" id="governance" data-morph="4">
+      <div class="wrap">
+        <div class="scale-hero">
+          <div class="eyebrow mono-xs" style="justify-content:center" data-i18n="gov.tag">04 / 团队规模与治理 · SCALE &amp; GOVERNANCE</div>
+          <h2 class="display-lg">
+            <span data-i18n="gov.t1">先有证据，</span><span class="grad-text" data-i18n="gov.t2">再谈规模。</span>
+          </h2>
+          <p class="lead" style="margin-left:auto;margin-right:auto;max-width:620px" data-i18n="gov.sub">安全与治理不是页面承诺，而是合同、权限、流程、证据与责任共同形成的运行机制。公开案例仅在完成客户授权、结果口径与知识产权边界确认后逐项发布，宁缺毋滥。</p>
+          <div class="scale-nums">
+            <div>
+              <div class="s-num-val">1,000+</div>
+              <div class="s-num-lbl mono-xs">TEAM SCALE · AUG 2026</div>
+              <p class="s-num-note" data-i18n="stats.n2">截至 2026 年 8 月专业团队规模，国家高新技术企业</p>
+            </div>
+            <div>
+              <div class="s-num-val">61</div>
+              <div class="s-num-lbl mono-xs">MUCHEN DATA ASSETS</div>
+              <p class="s-num-note" data-i18n="stats.n1">成品与定制数据资产（含 14 项多模态 · 11 项 Benchmark）</p>
+            </div>
+            <div>
+              <div class="s-num-val">06</div>
+              <div class="s-num-lbl mono-xs">DEFINE → OPERATE</div>
+              <p class="s-num-note" data-i18n="stats.n3">六阶段持续验证工程闭环，跨模型周期持续运营</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="gov-grid">
+          <div>
+            <div class="mono-xs" style="color:var(--peri)" data-i18n="gov.gatesEyebrow">FOUR GOVERNANCE GATES · 四重治理机制</div>
+            <div class="gate-list">
+              <div class="gate"><span class="g-k mono-xs">GATE 01 · ISOLATION</span><h4 data-i18n="gov.g1t">独立数据与语义空间</h4><p data-i18n="gov.g1d">按客户、项目与合同目的隔离资产边界，数据与权属清晰可控。</p></div>
+              <div class="gate"><span class="g-k mono-xs">GATE 02 · ACCESS</span><h4 data-i18n="gov.g2t">最小权限与版本追溯</h4><p data-i18n="gov.g2d">从规则制定、专家生产到裁决验收全链路留痕，每次交付均可按版本追溯。</p></div>
+              <div class="gate"><span class="g-k mono-xs">GATE 03 · HUMAN GATE</span><h4 data-i18n="gov.g3t">人工审批与失败回滚</h4><p data-i18n="gov.g3d">敏感与高风险动作保留人工 Gate、暂停接管与回滚机制。</p></div>
+              <div class="gate"><span class="g-k mono-xs">GATE 04 · EVIDENCE</span><h4 data-i18n="gov.g4t">案例公开证据标准</h4><p data-i18n="gov.g4d">须具备客户授权、明确项目范围与可核验结果口径，不堆砌虚构数字。</p></div>
+            </div>
+          </div>
+
+          <div class="faq">
+            <div class="faq-item open">
+              <button type="button" class="faq-q" aria-expanded="true"><span class="n">Q.01</span><span data-i18n="faq.q1">什么是 Long-horizon AI Data Operations？</span><span class="s">+</span></button>
+              <div class="faq-a" data-i18n="faq.a1">它不是给传统短期标注换一个名称，而是围绕复杂 AI 系统，在跨阶段、跨角色、多个模型迭代周期内持续管理任务规则、专家生产、质量 Gate、独立评测与失败回流。</div>
+            </div>
+            <div class="faq-item">
+              <button type="button" class="faq-q" aria-expanded="false"><span class="n">Q.02</span><span data-i18n="faq.q2">为什么页面不堆砌未授权客户 Logo 或匿名大数字？</span><span class="s">+</span></button>
+              <div class="faq-a" data-i18n="faq.a2">沐晨AI 坚持「先有证据、再谈规模」。每一项公开案例都必须完成客户书面授权与可核验口径确认，不以未经证实的夸张指标填充页面。</div>
+            </div>
+            <div class="faq-item">
+              <button type="button" class="faq-q" aria-expanded="false"><span class="n">Q.03</span><span data-i18n="faq.q3">客户数据隔离、权限与知识产权如何保障？</span><span class="s">+</span></button>
+              <div class="faq-a" data-i18n="faq.a3">按项目合同建立独立隔离环境与最小权限访问控制，全流程版本追溯并支持定制化保密协议与本地化交付规范。</div>
+            </div>
+            <div class="faq-item">
+              <button type="button" class="faq-q" aria-expanded="false"><span class="n">Q.04</span><span data-i18n="faq.q4">Rubric 为什么不是一张普通评分表？</span><span class="s">+</span></button>
+              <div class="faq-a" data-i18n="faq.a4">我们的四层 Rubric 将抽象能力拆解为能力层、任务层、判据层与运营层，与自动 Verifier、失败分类和停止条件强绑定，可直接驱动模型训练与回归验证。</div>
+            </div>
+            <div class="faq-item">
+              <button type="button" class="faq-q" aria-expanded="false"><span class="n">Q.05</span><span data-i18n="faq.q5">FDE（Forward Deployed Engineering）如何协同落地？</span><span class="s">+</span></button>
+              <div class="faq-a" data-i18n="faq.a5">前线工程团队直接深入客户模型或企业业务现场，把模糊需求转化为可计算、可评测、可运行的工程方案，并持续推动多轮迭代落地。</div>
+            </div>
+            <div class="faq-item">
+              <button type="button" class="faq-q" aria-expanded="false"><span class="n">Q.06</span><span data-i18n="faq.q6">企业数据智能实施能接入现有业务系统吗？</span><span class="s">+</span></button>
+              <div class="faq-a" data-i18n="faq.a6">可以。我们围绕客户独立数据语义空间构建可审计智能工作流，并在关键业务节点保留人工审批 Gate，兼容现有权限与业务系统。</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ACT 5 · CONTACT, CAREERS & FINALE (Morph Target 5: Rising 7-Stripe Muchen Daybreak + Mega Email) -->
+    <section class="act act-finale" id="contact" data-morph="5">
+      <div class="wrap">
+        <div class="finale-hero">
+          <div class="finale-kicker mono-xs" data-i18n="contact.kicker">05 / 联系与加入 · WORK WITH MUCHEN AI</div>
+          <a class="mega-mail" href="mailto:snowman@muchenai.cn">snowman@muchenai.cn</a>
+          <p class="finale-sub" data-i18n="contact.sub">请说明希望改善的模型能力或业务结果、当前阶段与预期周期。我们会先判断问题是否适合沐晨AI，再分流给对应的项目负责人。</p>
+        </div>
+
+        <div class="contact-shell">
+          <div class="c-tabs" role="tablist" aria-label="联系与求职切换" data-i18n-aria="contact.tabsAria">
+            <button type="button" class="c-tab active" role="tab" id="tabBiz" aria-selected="true" aria-controls="panelBiz" data-ctab="biz">
+              <span data-i18n="contact.tabBiz">商务与项目咨询</span>
+              <small>BUSINESS · SNOWMAN@MUCHENAI.CN</small>
+            </button>
+            <button type="button" class="c-tab" role="tab" id="tabCareers" aria-selected="false" aria-controls="panelCareers" tabindex="-1" data-ctab="careers">
+              <span data-i18n="contact.tabCareers">加入沐晨AI · 12+ 在招岗位</span>
+              <small>CAREERS · PETER@MUCHENAI.CN</small>
+            </button>
+          </div>
+
+          <div id="panelBiz" role="tabpanel" aria-labelledby="tabBiz">
+            <form class="f-grid" id="bizForm" novalidate>
+              <input type="hidden" name="estimate" id="estimateField" value="" />
+              <div class="f-row">
+                <label><span data-i18n="form.company">公司 / 团队</span><input class="field" name="company" required data-i18n-placeholder="form.companyPh" placeholder="公司或团队名称" /></label>
+                <label><span data-i18n="form.email">工作邮箱</span><input class="field" name="email" type="email" required data-i18n-placeholder="form.emailPh" placeholder="name@company.com" /></label>
+              </div>
+              <label>
+                <span data-i18n="form.track">咨询方向</span>
+                <select class="field" name="category">
+                  <option value="ops" data-i18n="form.opt1">数据服务与长期运营</option>
+                  <option value="eval" data-i18n="form.opt2">模型能力定义与评测</option>
+                  <option value="enterprise" data-i18n="form.opt3">企业数据智能实施</option>
+                  <option value="partner" data-i18n="form.opt4">商务合作 / 专家生态</option>
+                </select>
+              </label>
+              <label><span data-i18n="form.scene">需求说明与期望周期</span><textarea class="field" name="scene" required data-i18n-placeholder="form.scenePh" placeholder="请简述希望提升的模型能力、业务场景或预期迭代周期"></textarea></label>
+              <button type="submit" class="f-submit"><span data-i18n="form.submit">生成项目咨询草稿</span><span class="r">SNOWMAN@MUCHENAI.CN →</span></button>
+              <div class="f-status" id="bizStatus" role="status" aria-live="polite"></div>
+            </form>
+          </div>
+
+          <div id="panelCareers" role="tabpanel" aria-labelledby="tabCareers" hidden>
+            <div class="job-filters">
+              <button type="button" class="job-filter active" data-jgroup="social" data-i18n="careers.social">社会招聘 (9)</button>
+              <button type="button" class="job-filter" data-jgroup="campus" data-i18n="careers.campus">2027 校招 &amp; 实习 (3+)</button>
+            </div>
+            <div class="job-list" id="jobList"></div>
+            <form class="f-grid" id="careerForm" novalidate>
+              <div class="f-row">
+                <label><span data-i18n="careers.name">姓名</span><input class="field" name="name" required data-i18n-placeholder="careers.namePh" placeholder="你的姓名" /></label>
+                <label><span data-i18n="careers.email">联系邮箱</span><input class="field" name="email" type="email" required data-i18n-placeholder="careers.emailPh" placeholder="常用邮箱" /></label>
+              </div>
+              <div class="f-row">
+                <label>
+                  <span data-i18n="careers.channel">投递通道</span>
+                  <select class="field" name="channel" id="careerChannel">
+                    <option value="social" data-i18n="careers.chSocial">社会招聘</option>
+                    <option value="campus" data-i18n="careers.chCampus">2027 届校园招聘</option>
+                    <option value="intern" data-i18n="careers.chIntern">实习招聘（可转全职）</option>
+                  </select>
+                </label>
+                <label><span data-i18n="careers.role">应聘岗位</span><input class="field" name="role" id="careerRole" required data-i18n-placeholder="careers.rolePh" placeholder="点选上方岗位或直接填写" /></label>
+              </div>
+              <label><span data-i18n="careers.profile">背景 / 代表项目或简历说明</span><textarea class="field" name="profile" required data-i18n-placeholder="careers.profilePh" placeholder="研究方向、数据/评测/代码项目经验或简历说明"></textarea></label>
+              <button type="submit" class="f-submit"><span data-i18n="careers.submit">生成求职投递草稿</span><span class="r">PETER@MUCHENAI.CN →</span></button>
+              <div class="f-status" id="careerStatus" role="status" aria-live="polite"></div>
+            </form>
+          </div>
+        </div>
+
+        <!-- Minimal 3-Column Offices + Legal Footer -->
+        <footer class="office-foot">
+          <div class="office-col">
+            <h4 data-i18n="off.c1t">重庆总部 · 两江新区</h4>
+            <p data-i18n="off.c1d">汉国中心 A 栋 22 层（总部 HQ · 鸳鸯街道金渝大道 85 号）及金山中心职场，承担核心交付运营与多模态数据工程。</p>
+            <span class="coord mono-xs">29.67° N · 106.56° E</span>
+          </div>
+          <div class="office-col">
+            <h4 data-i18n="off.c2t">重庆 · 渝中节点</h4>
+            <p data-i18n="off.c2d">挑花厂基地与渝中职场，支撑专项数据产线、跨角色领域专家协作与市区客户交流。</p>
+            <span class="coord mono-xs">29.56° N · 106.56° E</span>
+          </div>
+          <div class="office-col">
+            <h4 data-i18n="off.c3t">成都 · 太平洋职场</h4>
+            <p data-i18n="off.c3d">面向川渝高校人才与 2027 届校园招聘 / 实习及跨城项目协同提供支持。</p>
+            <span class="coord mono-xs">30.66° N · 104.07° E</span>
+          </div>
+        </footer>
+
+        <div class="legal-bar mono-xs">
+          <span data-i18n="legal.left">重庆沐晨人工智能科技有限公司 · LONG-HORIZON AI DATA OPERATIONS</span>
+          <span>渝ICP备2025064557号</span>
+          <span data-i18n="legal.right">COPYRIGHT © 2024–2026 沐晨AI</span>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script type="module">
+    const $ = (s, r = document) => r.querySelector(s);
+    const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+    const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+    const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const IS_MOBILE = matchMedia('(max-width: 768px), (pointer: coarse)').matches;
+
+    // ---------- Bilingual ZH / EN System ----------
+    const I18N = {
+      zh: {
+        'a11y.skip':'跳到主要内容','nav.aria':'主导航','rail.aria':'页面章节','drawer.aria':'全站目录','drawer.close':'关闭 ×',
+        'nav.about':'关于我们','nav.method':'六阶段闭环','nav.products':'能力与资产','nav.governance':'安全与治理','nav.cta':'联系我们 →','nav.menu':'+ 菜单',
+        'drawer.i0':'00 / 首页','drawer.i1':'01 / 关于沐晨AI','drawer.i2':'02 / 六阶段工程闭环','drawer.i3':'03 / 核心能力与 61 项资产','drawer.i4':'04 / 团队规模与安全治理','drawer.i5':'05 / 项目咨询与加入我们',
+        'legal.company':'重庆沐晨人工智能科技有限公司',
+        'hero.h1a':'让复杂 AI 能力','hero.h1b':'可定义、可验证、可持续',
+        'hero.sub':'沐晨AI 面向前沿模型公司与企业客户，连接场景专家、数据工程、Rubric 判定系统、独立评测与 FDE 持续运营，把复杂 AI 问题转化为可复核、可规模化的真实结果。',
+        'hero.cta1':'开启项目协同 →','hero.cta2':'探索 61 项数据资产',
+        'hero.m1':'国家高新技术企业','hero.m2':'专业团队（截至 2026.08）','hero.m3':'项数据资产','hero.m4':'重庆总部 · 成都协同',
+        'hero.scroll':'向下滚动 · 感受全站 3D 粒子形态流转',
+        'about.tag':'01 / 关于沐晨AI · ONE FOUNDATION, TWO GROWTH CHAINS','about.t1':'一个根基，','about.t2':'两条增长链。',
+        'about.copy':'沐晨AI（重庆沐晨人工智能科技有限公司）以工程化数据交付为经营根基，沿「模型能力定义与评测」和「企业数据智能实施」两条增长链拓展，通过 FDE 实施协同进入一线真实场景，让数据智能在真实世界创造可复核的价值。',
+        'about.v1':'QUALITY · 质量','about.v2':'FAIRNESS · 平等','about.v3':'GROWTH · 成长','about.v4':'INNOVATION · 革新',
+        'method.tag':'02 / 方法论 · SIX-STAGE CLOSED LOOP','method.t1':'六阶段工程闭环，','method.t2':'跨周期持续验证。',
+        'method.sub':'围绕复杂 AI 系统，在跨阶段、跨角色、多个模型迭代周期内持续管理规则定义、专家生产、质量门控、独立评测与失败回流。',
+        'st.n1':'问题与目标定义','st.d1':'从真实业务与模型能力缺口出发，明确目标结果、边界条件与风险约束。',
+        'st.n2':'基线与验收设计','st.d2':'建立失败分类学、四层 Rubric 判定标准与可量化的停止条件。',
+        'st.n3':'专家与工程方案','st.d3':'联合领域专家与工程团队构建可运行任务沙盒、规则体系与工具链。',
+        'st.n4':'生产与质量治理','st.d4':'在客户独立隔离空间内执行分层生产、版本溯源与多层人工质量 Gate。',
+        'st.n5':'独立效果验证','st.d5':'通过独立保留集、双人复核与自动 Verifier 共同证明真实能力提升与无回归。',
+        'st.n6':'反馈与持续运营','st.d6':'将线上真实失败信号回流至下一轮迭代，持续沉淀可复用的数据与评测资产。',
+        'prod.tag':'03 / 核心能力与资产 · CAPABILITIES & MUCHEN DATA',
+        'cap.c1t':'长期 AI 数据运营','cap.c1d':'跨模型迭代，持续管理从规则定义到失败回流的全流程交付。','cap.c1i1':'任务规则体系','cap.c1i2':'领域专家生产','cap.c1i3':'多层质量 Gate','cap.c1i4':'版本溯源与失败反馈',
+        'cap.c2t':'模型能力定义与评测','cap.c2d':'从能力缺口与失败模式出发，定义并验证复杂模型能力。','cap.c2i4':'独立回归验证',
+        'cap.c3t':'企业数据智能实施','cap.c3d':'通过 FDE 实施协同，把数据智能安全接入企业真实业务。','cap.c3i1':'客户独立数据语义空间','cap.c3i2':'智能工作流集成','cap.c3i3':'高风险人工 Gate','cap.c3i4':'长期持续运营',
+        'cap.c4t':'Muchen Data 资产库','cap.c4d':'61 项成品与定制数据资产，覆盖五个核心前沿方向。','cap.c4i1':'强化学习环境 (RL)','cap.c4i2':'语音智能体','cap.c4i3':'世界模型与具身智能','cap.c4i4':'多模态生成与理解',
+        'cat.tag':'MUCHEN DATA · 五个产品方向','cat.aria':'Muchen Data 五个产品方向',
+        'track.rl':'强化学习环境','track.voice':'语音智能体','track.world':'世界模型与具身智能','track.mmgen':'多模态生成','track.mmund':'多模态理解',
+        'scope.d':'涉及能力域','scope.c':'模型迭代轮次','scope.g':'隔离与人工 Gate','scope.lock':'锁定配置写入咨询 →',
+        'gov.tag':'04 / 团队规模与治理 · SCALE & GOVERNANCE','gov.t1':'先有证据，','gov.t2':'再谈规模。',
+        'gov.sub':'安全与治理不是页面承诺，而是合同、权限、流程、证据与责任共同形成的运行机制。公开案例仅在完成客户授权、结果口径与知识产权边界确认后逐项发布，宁缺毋滥。',
+        'stats.n1':'成品与定制数据资产（含 14 项多模态 · 11 项 Benchmark）','stats.n2':'截至 2026 年 8 月专业团队规模，国家高新技术企业','stats.n3':'六阶段持续验证工程闭环，跨模型周期持续运营',
+        'gov.gatesEyebrow':'FOUR GOVERNANCE GATES · 四重治理机制',
+        'gov.g1t':'独立数据与语义空间','gov.g1d':'按客户、项目与合同目的隔离资产边界，数据与权属清晰可控。',
+        'gov.g2t':'最小权限与版本追溯','gov.g2d':'从规则制定、专家生产到裁决验收全链路留痕，每次交付均可按版本追溯。',
+        'gov.g3t':'人工审批与失败回滚','gov.g3d':'敏感与高风险动作保留人工 Gate、暂停接管与回滚机制。',
+        'gov.g4t':'案例公开证据标准','gov.g4d':'须具备客户授权、明确项目范围与可核验结果口径，不堆砌虚构数字。',
+        'faq.q1':'什么是 Long-horizon AI Data Operations？','faq.a1':'它不是给传统短期标注换一个名称，而是围绕复杂 AI 系统，在跨阶段、跨角色、多个模型迭代周期内持续管理任务规则、专家生产、质量 Gate、独立评测与失败回流。',
+        'faq.q2':'为什么页面不堆砌未授权客户 Logo 或匿名大数字？','faq.a2':'沐晨AI 坚持「先有证据、再谈规模」。每一项公开案例都必须完成客户书面授权与可核验口径确认，不以未经证实的夸张指标填充页面。',
+        'faq.q3':'客户数据隔离、权限与知识产权如何保障？','faq.a3':'按项目合同建立独立隔离环境与最小权限访问控制，全流程版本追溯并支持定制化保密协议与本地化交付规范。',
+        'faq.q4':'Rubric 为什么不是一张普通评分表？','faq.a4':'我们的四层 Rubric 将抽象能力拆解为能力层、任务层、判据层与运营层，与自动 Verifier、失败分类和停止条件强绑定，可直接驱动模型训练与回归验证。',
+        'faq.q5':'FDE（Forward Deployed Engineering）如何协同落地？','faq.a5':'前线工程团队直接深入客户模型或企业业务现场，把模糊需求转化为可计算、可评测、可运行的工程方案，并持续推动多轮迭代落地。',
+        'faq.q6':'企业数据智能实施能接入现有业务系统吗？','faq.a6':'可以。我们围绕客户独立数据语义空间构建可审计智能工作流，并在关键业务节点保留人工审批 Gate，兼容现有权限与业务系统。',
+        'contact.kicker':'05 / 联系与加入 · WORK WITH MUCHEN AI',
+        'contact.sub':'请说明希望改善的模型能力或业务结果、当前阶段与预期周期。我们会先判断问题是否适合沐晨AI，再分流给对应的项目负责人。',
+        'contact.tabsAria':'联系与求职切换','contact.tabBiz':'商务与项目咨询','contact.tabCareers':'加入沐晨AI · 12+ 在招岗位',
+        'form.company':'公司 / 团队','form.companyPh':'公司或团队名称','form.email':'工作邮箱','form.emailPh':'name@company.com',
+        'form.track':'咨询方向','form.opt1':'数据服务与长期运营','form.opt2':'模型能力定义与评测','form.opt3':'企业数据智能实施','form.opt4':'商务合作 / 专家生态',
+        'form.scene':'需求说明与期望周期','form.scenePh':'请简述希望提升的模型能力、业务场景或预期迭代周期','form.submit':'生成项目咨询草稿',
+        'careers.social':'社会招聘 (9)','careers.campus':'2027 校招 & 实习 (3+)',
+        'careers.name':'姓名','careers.namePh':'你的姓名','careers.email':'联系邮箱','careers.emailPh':'常用邮箱',
+        'careers.channel':'投递通道','careers.chSocial':'社会招聘','careers.chCampus':'2027 届校园招聘','careers.chIntern':'实习招聘（可转全职）',
+        'careers.role':'应聘岗位','careers.rolePh':'点选上方岗位或直接填写','careers.profile':'背景 / 代表项目或简历说明','careers.profilePh':'研究方向、数据/评测/代码项目经验或简历说明','careers.submit':'生成求职投递草稿',
+        'off.c1t':'重庆总部 · 两江新区','off.c1d':'汉国中心 A 栋 22 层（总部 HQ · 鸳鸯街道金渝大道 85 号）及金山中心职场，承担核心交付运营与多模态数据工程。',
+        'off.c2t':'重庆 · 渝中节点','off.c2d':'挑花厂基地与渝中职场，支撑专项数据产线、跨角色领域专家协作与市区客户交流。',
+        'off.c3t':'成都 · 太平洋职场','off.c3d':'面向川渝高校人才与 2027 届校园招聘 / 实习及跨城项目协同提供支持。',
+        'legal.left':'重庆沐晨人工智能科技有限公司 · LONG-HORIZON AI DATA OPERATIONS','legal.right':'COPYRIGHT © 2024–2026 沐晨AI'
+      },
+      en: {
+        'a11y.skip':'Skip to main content','nav.aria':'Primary navigation','rail.aria':'Section progress','drawer.aria':'Site directory','drawer.close':'Close ×',
+        'nav.about':'About','nav.method':'Method','nav.products':'Data Assets','nav.governance':'Governance','nav.cta':'Contact →','nav.menu':'+ Menu',
+        'drawer.i0':'00 / Home','drawer.i1':'01 / About Muchen AI','drawer.i2':'02 / Six-Stage Closed Loop','drawer.i3':'03 / Capabilities & 61 Assets','drawer.i4':'04 / Scale & Governance','drawer.i5':'05 / Contact & Careers',
+        'legal.company':'Chongqing Muchen AI Technology Co., Ltd.',
+        'hero.h1a':'Long-horizon','hero.h1b':'AI data operations.',
+        'hero.sub':'Muchen AI partners with frontier model labs and enterprises — uniting domain experts, data engineering, Rubric systems, independent evaluation, and FDE ops to turn complex AI bottlenecks into verifiable outcomes.',
+        'hero.cta1':'Start a Project →','hero.cta2':'Explore 61 Data Assets',
+        'hero.m1':'National High-Tech Enterprise','hero.m2':'Specialists (Aug 2026)','hero.m3':'Data Assets','hero.m4':'Chongqing HQ · Chengdu',
+        'hero.scroll':'Scroll to experience continuous 3D particle morphing',
+        'about.tag':'01 / ABOUT MUCHEN AI · ONE FOUNDATION, TWO GROWTH CHAINS','about.t1':'One foundation.','about.t2':'Two growth chains.',
+        'about.copy':'Muchen AI (Chongqing Muchen AI Technology Co., Ltd.) builds on engineering-grade data delivery as its core foundation, expanding along Model Capability Definition & Evaluation and Enterprise Data Intelligence Implementation with Forward Deployed Engineering.',
+        'about.v1':'QUALITY','about.v2':'FAIRNESS','about.v3':'GROWTH','about.v4':'INNOVATION',
+        'method.tag':'02 / METHODOLOGY · SIX-STAGE CLOSED LOOP','method.t1':'Six-stage closed loop,','method.t2':'verified across cycles.',
+        'method.sub':'Continuous management of task rules, domain experts, quality gates, independent evaluation, and failure feedback across multi-cycle model iterations.',
+        'st.n1':'Problem & Target Definition','st.d1':'Start from concrete capability gaps and business targets to lock scope, boundaries, and risk constraints.',
+        'st.n2':'Baseline & Acceptance Design','st.d2':'Establish failure taxonomy, 4-layer Rubric systems, and measurable stopping criteria.',
+        'st.n3':'Experts & Engineering Plan','st.d3':'Combine domain specialists and engineering to build executable sandboxes, rules, and tooling.',
+        'st.n4':'Production & Quality Governance','st.d4':'Execute tiered production with lineage tracking and human quality gates inside isolated client spaces.',
+        'st.n5':'Independent Verification','st.d5':'Prove capability gains and zero regression via holdout suites, dual review, and automated Verifiers.',
+        'st.n6':'Feedback & Continuous Ops','st.d6':'Route real-world failure signals back into the next iteration and compound reusable evaluation assets.',
+        'prod.tag':'03 / CAPABILITIES & MUCHEN DATA',
+        'cap.c1t':'Long-Horizon AI Data Ops','cap.c1d':'Continuous end-to-end management from rule design to failure feedback across model releases.','cap.c1i1':'Task Rule Systems','cap.c1i2':'Domain Expert Production','cap.c1i3':'Layered Quality Gates','cap.c1i4':'Lineage & Failure Feedback',
+        'cap.c2t':'Capability Definition & Eval','cap.c2d':'Define and verify complex frontier capabilities directly from failure modes.','cap.c2i4':'Regression Verification',
+        'cap.c3t':'Enterprise Data Intelligence','cap.c3d':'Embed verifiable data intelligence into real enterprise operations via FDE collaboration.','cap.c3i1':'Isolated Semantic Spaces','cap.c3i2':'Auditable Workflows','cap.c3i3':'Human-in-the-Loop Gates','cap.c3i4':'Sustained Operations',
+        'cap.c4t':'Muchen Data Assets','cap.c4d':'61 ready-to-use and custom data assets across five frontier tracks.','cap.c4i1':'RL Environments','cap.c4i2':'Voice Agents','cap.c4i3':'World Models & Embodied','cap.c4i4':'Multimodal Gen & Understanding',
+        'cat.tag':'MUCHEN DATA · FIVE PRODUCT TRACKS','cat.aria':'Five Muchen Data product tracks',
+        'track.rl':'RL Environments','track.voice':'Voice Agents','track.world':'World Models & Embodied','track.mmgen':'Multimodal Generation','track.mmund':'Multimodal Understanding',
+        'scope.d':'Capability Domains','scope.c':'Iteration Cycles','scope.g':'Isolation & Human Gate','scope.lock':'Lock Brief to Form →',
+        'gov.tag':'04 / SCALE & GOVERNANCE','gov.t1':'Evidence first, ','gov.t2':'then scale.',
+        'gov.sub':'Security and governance are operating mechanisms built from contracts, access controls, auditable workflows, and accountability. Public cases are published only after client authorization and verifiable metric alignment.',
+        'stats.n1':'Ready-to-use & custom assets (14 multimodal · 11 benchmarks)','stats.n2':'Specialists as of Aug 2026 · National High-Tech Enterprise','stats.n3':'Six-stage verification loop operating across model releases',
+        'gov.gatesEyebrow':'FOUR GOVERNANCE GATES',
+        'gov.g1t':'Isolated Data & Semantic Spaces','gov.g1d':'Strict client, project, and contractual isolation with clear data ownership.',
+        'gov.g2t':'Least Privilege & Lineage','gov.g2d':'End-to-end auditability across rule design, production, and adjudication.',
+        'gov.g3t':'Human Gate & Rollback','gov.g3d':'Explicit human approval, pause, and rollback controls for high-risk actions.',
+        'gov.g4t':'Case Evidence Standard','gov.g4d':'Published only with client consent and verifiable scope — zero inflated claims.',
+        'faq.q1':'What is Long-horizon AI Data Operations?','faq.a1':'Rather than short-term annotation, it continuously manages task rules, domain experts, quality gates, independent evaluation, and failure feedback across multiple model release cycles.',
+        'faq.q2':'Why are there no unauthorized client logos or anonymous claims?','faq.a2':'We follow "evidence before scale." Every public case requires explicit client authorization and verifiable scope.',
+        'faq.q3':'How are client data isolation, permissions, and IP protected?','faq.a3':'Dedicated per-contract isolation, least-privilege access, full version lineage, and strict NDA / localized delivery protocols.',
+        'faq.q4':'Why is a Rubric more than a checklist?','faq.a4':'Our 4-layer Rubric structures capability, task, criterion, and operational rules tightly coupled to automated Verifiers and regression gates.',
+        'faq.q5':'How does Forward Deployed Engineering (FDE) work?','faq.a5':'Engineers embed directly into model or enterprise workflows to turn complex targets into computable, verifiable systems across iterations.',
+        'faq.q6':'Can Enterprise Data Intelligence integrate with existing systems?','faq.a6':'Yes. We build auditable workflows over isolated client semantic spaces with human approval gates compatible with existing permissions.',
+        'contact.kicker':'05 / CONTACT & CAREERS · WORK WITH MUCHEN AI',
+        'contact.sub':'Share the model capability or business outcome you want to improve, current stage, and timeline. We assess fit first and route directly to the right lead.',
+        'contact.tabsAria':'Switch between business inquiry and careers','contact.tabBiz':'Business Inquiry','contact.tabCareers':'Join Muchen AI · 12+ Open Roles',
+        'form.company':'Company / Team','form.companyPh':'Organization name','form.email':'Work Email','form.emailPh':'name@company.com',
+        'form.track':'Inquiry Track','form.opt1':'Long-Horizon AI Data Ops','form.opt2':'Capability Definition & Eval','form.opt3':'Enterprise Data Intelligence','form.opt4':'Partnership / Expert Network',
+        'form.scene':'Project Brief & Timeline','form.scenePh':'Describe target capability, workflow, or expected iteration cycle','form.submit':'Generate Inquiry Draft',
+        'careers.social':'Experienced Hire (9)','careers.campus':'2027 Campus & Intern (3+)',
+        'careers.name':'Full Name','careers.namePh':'Your name','careers.email':'Email','careers.emailPh':'Personal or school email',
+        'careers.channel':'Channel','careers.chSocial':'Experienced Hire','careers.chCampus':'2027 Campus Recruiting','careers.chIntern':'Internship (Return Offer)',
+        'careers.role':'Target Role','careers.rolePh':'Pick a role above or enter directly','careers.profile':'Background / Portfolio / Resume Notes','careers.profilePh':'Research focus, data/eval/code projects, or resume notes','careers.submit':'Generate Application Draft',
+        'off.c1t':'Chongqing HQ · Liangjiang','off.c1d':'22F Bldg A, Hanguo Center (85 Jinyu Ave, Yuanyang) and Jinshan Center Office — headquarters, delivery ops, and multimodal engineering.',
+        'off.c2t':'Chongqing · Yuzhong Nodes','off.c2d':'Tiaohuachang Base and Yuzhong Office — dedicated data tracks, domain expert collaboration, and downtown client sessions.',
+        'off.c3t':'Chengdu · Taipingyang Office','off.c3d':'Supporting Sichuan–Chongqing university recruiting, 2027 campus/internship programs, and cross-city delivery.',
+        'legal.left':'CHONGQING MUCHEN AI TECHNOLOGY CO., LTD. · LONG-HORIZON AI DATA OPERATIONS','legal.right':'COPYRIGHT © 2024–2026 MUCHEN AI'
+      }
+    };
+
+    const state = { lang: 'zh', activeTrack: 'rl', activeStage: 0, no3d: false };
+    const langListeners = [];
+    function detectLang() {
+      try { const q = new URLSearchParams(location.search).get('lang'); if (q === 'zh' || q === 'en') return q; } catch(e) {}
+      try { const s = localStorage.getItem('muchen_particle_lang'); if (s === 'zh' || s === 'en') return s; } catch(e) {}
+      return (navigator.language || 'zh').toLowerCase().startsWith('en') ? 'en' : 'zh';
+    }
+    function applyLang(lang) {
+      state.lang = lang;
+      document.documentElement.lang = lang === 'en' ? 'en' : 'zh-CN';
+      const dict = I18N[lang];
+      $$('[data-i18n]').forEach(el => { const v = dict[el.dataset.i18n]; if (v !== undefined) el.textContent = v; });
+      $$('[data-i18n-placeholder]').forEach(el => { const v = dict[el.dataset.i18nPlaceholder]; if (v !== undefined) el.placeholder = v; });
+      $$('[data-i18n-aria]').forEach(el => { const v = dict[el.dataset.i18nAria]; if (v !== undefined) el.setAttribute('aria-label', v); });
+      $$('.lang-btn').forEach(b => { const on = b.dataset.lang === lang; b.classList.toggle('active', on); b.setAttribute('aria-pressed', String(on)); });
+      try { localStorage.setItem('muchen_particle_lang', lang); } catch(e) {}
+      langListeners.forEach(fn => fn());
+    }
+    $$('.lang-btn').forEach(b => b.addEventListener('click', () => applyLang(b.dataset.lang)));
+
+    // ---------- Nav Scroll, Spy, Rail & Modal Inert Trap ----------
+    const navEl = $('#nav'), mainEl = $('#main'), railEl = $('.rail'), drawer = $('#menuDrawer'), menuOpen = $('#menuOpen'), menuClose = $('#menuClose');
+    const spyLinks = $$('[data-spy]'), railBtns = $$('.rail-dot'), acts = $$('[data-morph]');
+    let drawerOpen = false;
+    function setDrawer(open) {
+      drawerOpen = open;
+      drawer.classList.toggle('open', open);
+      drawer.inert = !open;
+      document.documentElement.classList.toggle('modal-open', open);
+      navEl.inert = open;
+      mainEl.inert = open;
+      if (railEl) railEl.inert = open;
+      menuOpen.setAttribute('aria-expanded', String(open));
+      if (open) menuClose.focus(); else menuOpen.focus();
+    }
+    menuOpen.addEventListener('click', () => setDrawer(true));
+    menuClose.addEventListener('click', () => setDrawer(false));
+    drawer.addEventListener('click', e => { if (e.target.closest('a')) setDrawer(false); });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && drawerOpen) setDrawer(false); });
+    railBtns.forEach(b => b.addEventListener('click', () => {
+      const target = document.getElementById(b.dataset.jump);
+      if (target) target.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth' });
+    }));
+
+    // Compute continuous morph progress [0 .. 5] with crisp plateau dwell zones inside each section
+    // so sculptures hold their iconic 3D form while reading, and burst cleanly between chapters!
+    let scrollMorph = 0;
+    function updateScrollState() {
+      navEl.classList.toggle('scrolled', scrollY > 24);
+      const mid = scrollY + innerHeight * 0.45;
+      let activeIdx = 0;
+      for (let i = 0; i < acts.length; i++) {
+        if (mid >= acts[i].offsetTop) activeIdx = i;
+      }
+      const el = acts[activeIdx];
+      const top = el.offsetTop;
+      const h = Math.max(1, el.offsetHeight);
+      const frac = clamp((mid - top) / h, 0, 1);
+      // Hold crisp sculptural form across [0.00 .. 0.72] of each act; morph smoothly across [0.72 .. 1.00]
+      if (activeIdx < acts.length - 1 && frac > 0.72) {
+        scrollMorph = activeIdx + clamp((frac - 0.72) / 0.28, 0, 1);
+      } else {
+        scrollMorph = activeIdx;
+      }
+      const nearest = clamp(Math.round(scrollMorph), 0, acts.length - 1);
+      const curId = acts[nearest].id;
+      spyLinks.forEach(a => a.classList.toggle('current', a.dataset.spy === curId));
+      railBtns.forEach((b, i) => b.classList.toggle('active', i === nearest));
+    }
+    addEventListener('scroll', updateScrollState, { passive: true });
+    addEventListener('resize', updateScrollState);
+
+    // Interactive 6-Stage Accordion
+    const stageItems = $$('.stage-item');
+    stageItems.forEach((item, idx) => {
+      item.querySelector('.stage-btn').addEventListener('click', () => {
+        state.activeStage = idx;
+        stageItems.forEach((el, i) => el.classList.toggle('active', i === idx));
+      });
+    });
+
+    // ---------- 03 · Muchen Data 5-Track Catalog ----------
+    const TRACKS = {
+      rl: {
+        code: '01 · RL ENVIRONMENTS',
+        zh: '让 Agent 在可运行环境中完成真实任务', en: 'Executable environments where Agents solve real-world tasks',
+        items: [
+          ['Terminal Bench Science', 'Terminal Bench Science', '终端科学计算与命令行任务环境', 'Terminal science & CLI task environments', 'CODE / TABLE'],
+          ['JobBench', 'JobBench', '长程工作任务环境与多步轨迹验证数据', 'Long-horizon job workflows & trajectory verification', 'AGENT / TEXT'],
+          ['ALE Computer Use Agent', 'ALE Computer Use Agent', '电脑操作与跨应用工作流环境', 'Desktop GUI & cross-application workflow environments', 'GUI / WORKFLOW'],
+          ['Coding Agent 全栈数据', 'Full-Stack Coding Agent Suite', '仓库级代码修复、多文件上下文与测试验证', 'Repo-level repair, multi-file context & unit verification', 'CODE / TEST'],
+          ['SciCode 科学计算代码数据', 'SciCode Scientific Computing', '复杂科学推理与专家裁决多步代码数据', 'Multi-step scientific computing & expert adjudication', 'SCIENCE / CODE'],
+          ['定制任务环境', 'Custom Task Environments', '信息学竞赛、办公与三维设计任务环境定制', 'Custom Olympiad, office & 3D design task environments', 'RL / CUSTOM']
+        ]
+      },
+      voice: {
+        code: '02 · VOICE AGENTS',
+        zh: '面向实时交互的语音识别、对话与合成数据', en: 'Real-time speech recognition, conversational & synthesis data',
+        items: [
+          ['双工全双工语音对话', 'Full-Duplex Voice Dialogue', '自然打断、插话与低延迟实时多轮对话语料', 'Full-duplex turn-taking, barge-in & low-latency dialogue', 'AUDIO / DUPLEX'],
+          ['多语种与方言识别语料', 'Multilingual & Dialect ASR', '覆盖重点语种与真实声学场景的高保真语音库', 'Multilingual & dialect ASR across real acoustic scenes', 'AUDIO / ASR'],
+          ['高表现力情感合成数据', 'Expressive Emotional TTS', '多音色、韵律、语气与角色演绎 TTS 数据', 'Expressive prosody, emotion & character TTS datasets', 'AUDIO / TTS'],
+          ['声学复杂噪声与远场数据', 'Far-Field & Noisy Acoustics', '车载、会议室与开放环境的抗噪语音评测集', 'Far-field, in-cabin & noisy meeting acoustic evals', 'AUDIO / EVAL'],
+          ['跨语种影视配音对齐', 'Cross-Lingual Dubbing Sync', '口型时序、情感节奏与多语种翻配平行数据', 'Lip-sync timing & cross-lingual dubbing alignment', 'AUDIO / VIDEO'],
+          ['语音 Agent 评测基准', 'Voice Agent Benchmarks', '端到端意图理解、工具调用与响应时延基准', 'End-to-end voice tool-use & latency benchmarks', 'VOICE / BENCH']
+        ]
+      },
+      world: {
+        code: '03 · WORLD MODELS & EMBODIED AI',
+        zh: '交互预测、空间理解与操作学习', en: 'Interactive prediction, spatial reasoning & manipulation',
+        items: [
+          ['多视角具身操作轨迹', 'Multi-View Manipulation Trajectories', '真机与仿真混合的机械臂抓取、灵巧手与关节状态数据', 'Real + sim manipulation trajectories, IMU & joint states', 'ROBOTICS / 3D'],
+          ['物理合理性校验集', 'Physical Plausibility Verification', '重力、碰撞、材质与因果一致性物理评测数据', 'Gravity, contact, material & causal physics verification', 'PHYSICS / EVAL'],
+          ['第一视角与多目空间理解', 'Egocentric & Spatial Memory', 'Egocentric 视频深度、位姿与长时序空间记忆', 'Egocentric depth, pose & long-horizon spatial memory', 'SPATIAL / VIDEO'],
+          ['自动驾驶长尾场景库', 'Autonomous Driving Corner Cases', '复杂交通博弈、极端天气与 Corner Case 标注', 'Complex traffic interaction & corner-case driving scenes', 'AD / LIDAR'],
+          ['3D 场景重建与资产标注', '3D Scene & Interactable Assets', '室内外三维网格、语义分割与可交互物体资产', '3D indoor/outdoor meshes & interactable object assets', '3D / MESH'],
+          ['世界模型预测评测套件', 'World Model Rollout Benchmarks', '长时序视频生成一致性与动作条件预测基准', 'Action-conditioned rollout consistency benchmarks', 'WORLD / BENCH']
+        ]
+      },
+      mmgen: {
+        code: '04 · MULTIMODAL GENERATION',
+        zh: '高审美、强可控与物理一致的文图/视频生成数据', en: 'High-aesthetic, controllable & physically coherent generation data',
+        items: [
+          ['影视级高阶视频描述', 'Cinematic Video Captions', '覆盖镜头语言、光影构图、动作时序与美学维度', 'Cinematography, lighting, motion & aesthetic video captions', 'VIDEO / CAPTION'],
+          ['精准可控编辑指令集', 'Controllable Multi-Turn Editing', '多轮图像与视频局部编辑、主体一致性保持数据', 'Multi-turn local editing & subject-consistency datasets', 'IMAGE / EDIT'],
+          ['生成质量主观 Rubric 数据', 'Aesthetic Preference Rubrics', '面向美学、流畅度、畸变与指令遵循的专家偏好排序', 'Expert preference rankings on aesthetics & prompt fidelity', 'RLHF / RUBRIC'],
+          ['高分辨率排版与文字渲染', 'High-Res Typography & Rendering', '中英文复杂海报、UI 与多字体准确渲染训练数据', 'Bilingual typography, layout & dense text rendering data', 'TEXT / DESIGN'],
+          ['音视频同步生成语料', 'Audio-Video Sync Corpus', '环境音效、人声与画面动作毫秒级对齐数据', 'Millisecond-aligned foley, speech & visual motion pairs', 'AV / SYNC'],
+          ['生成模型评测基准', 'Generative Evaluation Suites', '覆盖指令跟随、物理一致性与美学维度的综合评测', 'Composite prompt-following & visual quality benchmarks', 'GEN / BENCH']
+        ]
+      },
+      mmund: {
+        code: '05 · MULTIMODAL UNDERSTANDING',
+        zh: '复杂文档、长视频与跨模态深度推理数据', en: 'Complex documents, long-video & deep cross-modal reasoning',
+        items: [
+          ['超长视频时序理解', 'Long-Horizon Video Understanding', '小时级视频事件定位、因果问答与细粒度检索', 'Hour-scale event localization & causal video QA', 'VIDEO / LONG'],
+          ['复杂图表与科学文献解析', 'Scientific Plots & Documents', '论文公式、跨页表格、工程图纸与多图联合推理', 'Scientific plots, equations, CAD & multi-page tables', 'DOC / SCIENCE'],
+          ['GUI 视觉定位与屏幕理解', 'GUI Grounding & Screen Parsing', '桌面、Web 与移动端细粒度控件定位与状态判断', 'Fine-grained desktop, web & mobile UI grounding', 'GUI / VISION'],
+          ['多图对比与空间推理', 'Multi-Image Spatial Reasoning', '多视角关联、差异检测与几何空间逻辑问答', 'Multi-image comparison & geometric spatial reasoning', 'VISION / LOGIC'],
+          ['高难 OCR 与多语种文档', 'Hard-Case & Multilingual OCR', '手写体、印章遮挡、古籍与小语种版面结构解析', 'Handwriting, degraded scans & multilingual layout OCR', 'OCR / MULTI'],
+          ['多模态深度评测集', 'Multimodal Hallucination Evals', '防污染独立保留集与跨模态幻觉诊断基准', 'Contamination-controlled hallucination & reasoning evals', 'MM / BENCH']
+        ]
+      }
+    };
+
+    const traceName = $('#traceName'), traceCode = $('#traceCode'), traceList = $('#traceList'), catTabs = $$('.cat-tab');
+    function renderTrack(key) {
+      state.activeTrack = key;
+      const tr = TRACKS[key] || TRACKS.rl, isEn = state.lang === 'en';
+      catTabs.forEach(t => {
+        const on = t.dataset.track === key;
+        t.classList.toggle('active', on); t.setAttribute('aria-selected', String(on)); t.tabIndex = on ? 0 : -1;
+      });
+      traceName.textContent = isEn ? tr.en : tr.zh;
+      traceCode.textContent = tr.code;
+      traceList.replaceChildren(...tr.items.map(([zhT, enT, zhD, enD, tag]) => {
+        const div = document.createElement('div'); div.className = 'cat-item';
+        const h4 = document.createElement('h4'); h4.textContent = isEn ? enT : zhT;
+        const sp = document.createElement('span'); sp.textContent = tag;
+        const p = document.createElement('p'); p.textContent = isEn ? enD : zhD;
+        div.append(h4, sp, p); return div;
+      }));
+    }
+    catTabs.forEach((t, idx) => {
+      t.addEventListener('click', () => renderTrack(t.dataset.track));
+      t.addEventListener('keydown', e => {
+        if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+          e.preventDefault();
+          const nxt = catTabs[(idx + (e.key === 'ArrowRight' ? 1 : catTabs.length - 1)) % catTabs.length];
+          renderTrack(nxt.dataset.track); nxt.focus();
+        }
+      });
+    });
+    langListeners.push(() => renderTrack(state.activeTrack));
+
+    // Scoping Bar
+    const domainsRange = $('#domainsRange'), cyclesRange = $('#cyclesRange'), gateRange = $('#gateRange');
+    const gateLbls = { zh: ['L1 标准授权', 'L2 最小权限', 'L3 独立空间', 'L4 全链路人工 Gate'], en: ['L1 Standard', 'L2 Least Privilege', 'L3 Isolated Space', 'L4 Full Human Gate'] };
+    let lockedScope = null;
+    function scopeText(d, c, g) {
+      const long = c >= 3;
+      return state.lang === 'en'
+        ? `${long ? 'Long-horizon ops' : 'Pilot + verify'} / ${d} ${d > 1 ? 'Domains' : 'Domain'} / ${c} ${c > 1 ? 'Cycles' : 'Cycle'} / ${gateLbls.en[g - 1]}`
+        : `${long ? '长期运营' : '试点验证'} / ${d} 个能力域 / ${c} 轮迭代 / ${gateLbls.zh[g - 1]}`;
+    }
+    function updateScope() {
+      const d = +domainsRange.value, c = +cyclesRange.value, g = +gateRange.value, isEn = state.lang === 'en';
+      [domainsRange, cyclesRange, gateRange].forEach(el => el.style.setProperty('--p', `${((+el.value - +el.min) / (+el.max - +el.min)) * 100}%`));
+      $('#scopeIter').textContent = String(c).padStart(2, '0');
+      $('#domainsVal').textContent = isEn ? `${d} ${d > 1 ? 'domains' : 'domain'}` : `${d} 项`;
+      $('#cyclesVal').textContent = isEn ? `${c} ${c > 1 ? 'cycles' : 'cycle'}` : `${c} 轮`;
+      $('#gateVal').textContent = (isEn ? gateLbls.en : gateLbls.zh)[g - 1];
+      $('#scopeSum').textContent = isEn ? `${c >= 3 ? 'Long-horizon ops' : 'Pilot + verify'} · ${d} ${d > 1 ? 'domains' : 'domain'} · Gate L${g}` : `${c >= 3 ? '长期运营' : '试点验证'} · ${d} 个能力域 · Gate L${g}`;
+      return scopeText(d, c, g);
+    }
+    [domainsRange, cyclesRange, gateRange].forEach(el => el.addEventListener('input', updateScope));
+    langListeners.push(() => { updateScope(); if (lockedScope) $('#estimateField').value = scopeText(...lockedScope); });
+    $('#lockBriefBtn').addEventListener('click', () => {
+      setCTab('biz');
+      lockedScope = [+domainsRange.value, +cyclesRange.value, +gateRange.value];
+      $('#estimateField').value = updateScope();
+      setStatus($('#bizStatus'), state.lang === 'en' ? 'Scoping locked — attached to the inquiry form.' : '方案配置已锁定并写入咨询表单。');
+      $('#contact').scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth' });
+    });
+
+    // ---------- 04 · FAQ Accordion ----------
+    $$('.faq-q').forEach(btn => btn.addEventListener('click', () => {
+      const open = btn.parentElement.classList.toggle('open');
+      btn.setAttribute('aria-expanded', String(open));
+    }));
+
+    // ---------- 05 · Contact & Careers ----------
+    const cTabs = $$('[data-ctab]'), panelBiz = $('#panelBiz'), panelCareers = $('#panelCareers');
+    function setCTab(which, focusIt = false) {
+      const isBiz = which === 'biz';
+      cTabs.forEach(t => {
+        const on = t.dataset.ctab === which;
+        t.classList.toggle('active', on); t.setAttribute('aria-selected', String(on)); t.tabIndex = on ? 0 : -1;
+        if (on && focusIt) t.focus();
+      });
+      panelBiz.hidden = !isBiz; panelCareers.hidden = isBiz;
+    }
+    cTabs.forEach((t, idx) => {
+      t.addEventListener('click', () => setCTab(t.dataset.ctab));
+      t.addEventListener('keydown', e => {
+        if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+          e.preventDefault();
+          setCTab(cTabs[(idx + (e.key === 'ArrowRight' ? 1 : cTabs.length - 1)) % cTabs.length].dataset.ctab, true);
+        }
+      });
+    });
+
+    const REAL_JOBS = {
+      social: [
+        { id:'ai4sci-arch', ch:'social', t:'AI4Sci 数据架构师', et:'AI4Sci Data Architect', m:'社招 · 博士', em:'Experienced · PhD', d:'将科学问题转化为可计算、可生产、可评测、可持续迭代的数据系统。', ed:'Translate scientific problems into computable, verifiable, continuously iterable data systems.' },
+        { id:'ai4sci-bio', ch:'social', t:'AI4Sci 科学数据研究员（生命科学方向）', et:'AI4Sci Research Scientist (Life Sciences)', m:'社招 · 生命科学', em:'Experienced · Life Sciences', d:'建立可信、可追溯、可复现的科学数据结构与任务定义，支撑模型评测。', ed:'Design traceable, reproducible scientific data structures powering frontier model evaluation.' },
+        { id:'eval-sci', ch:'social', t:'评测科学与测量方法研究员', et:'Evaluation Science Researcher', m:'社招 · 评测体系', em:'Experienced · Evaluation', d:'设计模型能力基准、四层 Rubric 判定系统、偏差测量与回归验证方法。', ed:'Architect model benchmarks, 4-layer Rubric systems, and regression verification.' },
+        { id:'eval-eng', ch:'social', t:'通用模型评测工程师', et:'General Model Evaluation Engineer', m:'社招 · 评测工程', em:'Experienced · Eval Eng', d:'构建通用与垂直模型评测任务环境、难例样本集、自动 Verifier 与独立评价闭环。', ed:'Build evaluation sandboxes, hard-case suites, automated Verifiers, and independent eval loops.' },
+        { id:'code-train', ch:'social', t:'代码推理训练工程师', et:'Code Reasoning Training Engineer', m:'社招 · 代码/推理', em:'Experienced · Code / RL', d:'构建函数级、仓库级多文件上下文、测试用例与调试轨迹等代码训练与评测数据。', ed:'Construct repo-level multi-file tasks, unit test suites, and debugging trajectories.' },
+        { id:'multi-lang', ch:'social', t:'小语种 AI 训练工程师', et:'Multilingual AI Training Engineer', m:'社招 · 多语种', em:'Experienced · Multilingual', d:'建设多语种 Caption、平行语料、Pretrain 语料、翻配与多语种评测基准。', ed:'Develop multilingual captions, parallel corpora, dubbing alignment, and cross-lingual evals.' },
+        { id:'video-train', ch:'social', t:'影视数据训练工程师', et:'Film & Video Data Training Engineer', m:'社招 · 多模态视频', em:'Experienced · Video / MM', d:'构建高阶影视与视频主观质量数据（美学、连贯性、动作自然度与镜头语言）。', ed:'Curate high-bar film and video datasets covering cinematography and temporal continuity.' },
+        { id:'embodied-eng', ch:'social', t:'物理智能数据构建工程师（具身/智驾）', et:'Physical AI Data Engineer (Embodied / AD)', m:'社招 · 具身/智驾', em:'Experienced · Embodied / AD', d:'建设多视角视频、IMU、关节状态与动作轨迹数据，开展真机+仿真混合校验。', ed:'Build multi-view video, IMU, joint-state, and trajectory datasets across real + sim pipelines.' },
+        { id:'pmo-lead', ch:'social', t:'PMO 负责人', et:'Head of PMO', m:'社招 · 项目治理', em:'Experienced · Delivery Ops', d:'统筹大型 AI 数据与评测项目管理流程，建立 PMO 体系与交付复盘机制。', ed:'Lead program governance for large-scale AI data and evaluation operations.' }
+      ],
+      campus: [
+        { id:'mt-star', ch:'campus', t:'管培生 · 晨星计划', et:'Management Trainee · Morning Star', m:'2027 校招 · 硕士 · 重庆/成都', em:'2027 Campus · Master\'s · CQ/CD', d:'面向 2027 届硕士应届生（专业不限），6–12 个月培养期，走进真实大模型项目成长为负责人。', ed:'For Class of 2027 Master\'s graduates (all majors). 6–12 month ramp on live frontier AI programs.' },
+        { id:'ai-trainer', ch:'campus', t:'AI 训练与评测师', et:'AI Training & Evaluation Specialist', m:'2027 校招 · 本科+ · 重庆/成都', em:'2027 Campus · Bachelor\'s+ · CQ/CD', d:'面向 2027 届本科及以上应届生（专业不限），参与大模型训练数据与评测体系建设。', ed:'For Class of 2027 Bachelor\'s+ graduates applying domain judgment to training data & eval.' },
+        { id:'intern-5', ch:'intern', t:'实习生（可转全职 · 5 大技术方向）', et:'Technical Intern (Return Offer · 5 Tracks)', m:'实习 · 重庆/成都 · 本科+在读', em:'Intern · CQ/CD · Undergrad+', d:'含通用模型评测 / 代码推理训练 / 小语种 AI 训练 / 影视数据训练 / 物理智能数据构建 5 个专岗；每周至少出勤 3 天、连续实习 2 个月。', ed:'5 tracks: General Eval, Code Reasoning, Multilingual AI, Film/Video, Physical AI. Min 3 days/wk, 2+ mos.' }
+      ]
+    };
+    let curJGroup = 'social', selJobId = '';
+    const jobListEl = $('#jobList'), careerRoleEl = $('#careerRole'), careerChEl = $('#careerChannel');
+    function renderJobs(g) {
+      curJGroup = g; const isEn = state.lang === 'en';
+      $$('[data-jgroup]').forEach(b => b.classList.toggle('active', b.dataset.jgroup === g));
+      jobListEl.replaceChildren(...(REAL_JOBS[g] || REAL_JOBS.social).map(j => {
+        const wrap = document.createElement('div'); wrap.className = 'job-item';
+        const btn = document.createElement('button'); btn.type = 'button';
+        const on = selJobId === j.id; btn.className = 'job-row' + (on ? ' selected' : '');
+        const s1 = document.createElement('span'); s1.textContent = isEn ? j.et : j.t;
+        const s2 = document.createElement('span'); s2.className = 'job-meta'; s2.textContent = isEn ? j.em : j.m;
+        const s3 = document.createElement('span'); s3.className = 'job-pick'; s3.textContent = on ? (isEn ? 'SELECTED ✓' : '已选 ✓') : (isEn ? 'SELECT' : '选此岗位');
+        btn.append(s1, s2, s3);
+        btn.addEventListener('click', () => { selJobId = j.id; careerRoleEl.value = isEn ? j.et : j.t; careerChEl.value = j.ch; renderJobs(curJGroup); });
+        wrap.appendChild(btn);
+        if (on) { const d = document.createElement('div'); d.className = 'job-brief'; d.textContent = isEn ? j.ed : j.d; wrap.appendChild(d); }
+        return wrap;
+      }));
+    }
+    $$('[data-jgroup]').forEach(b => b.addEventListener('click', () => renderJobs(b.dataset.jgroup)));
+    langListeners.push(() => renderJobs(curJGroup));
+
+    function setStatus(el, txt) { el.classList.remove('ready'); el.textContent = txt; }
+    function copyText(txt) {
+      if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(txt);
+      return new Promise((res, rej) => {
+        try {
+          const ta = document.createElement('textarea'); ta.value = txt; ta.setAttribute('readonly', '');
+          ta.style.cssText = 'position:fixed;left:-9999px;opacity:0;'; document.body.appendChild(ta); ta.select();
+          const ok = document.execCommand('copy'); document.body.removeChild(ta);
+          if (ok) res(); else rej();
+        } catch(e) { rej(e); }
+      });
+    }
+    function showDraft(el, { to, subject, body, summary }) {
+      const isEn = state.lang === 'en';
+      const mailto = `mailto:${to}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+      const brief = `To: ${to}\nSubject: ${subject}\n\n${body}`;
+      const msg = document.createElement('strong'); msg.textContent = summary;
+      const note = document.createElement('span'); note.className = 'fs-note';
+      note.textContent = isEn ? 'Your mail client will open this draft. Your inputs stay intact; you can also click the address or copy the brief.' : '邮件客户端将自动打开草稿；已填写内容完整保留，也可直接点击邮箱或复制草稿。';
+      const act = document.createElement('span'); act.className = 'fs-actions';
+      const a = document.createElement('a'); a.href = mailto; a.textContent = to;
+      const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'fs-copy';
+      const lbl = isEn ? 'Copy Brief' : '复制内容'; btn.textContent = lbl;
+      btn.addEventListener('click', () => {
+        copyText(brief).then(() => { btn.textContent = isEn ? 'Copied ✓' : '已复制 ✓'; btn.classList.add('done'); setTimeout(() => { btn.textContent = lbl; btn.classList.remove('done'); }, 2000); })
+          .catch(() => { btn.textContent = isEn ? 'Copy failed' : '复制失败，请手动复制'; setTimeout(() => { btn.textContent = lbl; }, 2400); });
+      });
+      act.append(a, btn); el.classList.add('ready'); el.replaceChildren(msg, note, act);
+      const trigger = document.createElement('a'); trigger.href = mailto; trigger.click();
+    }
+
+    $('#bizForm').addEventListener('submit', e => {
+      e.preventDefault(); const isEn = state.lang === 'en', f = e.currentTarget;
+      const company = f.elements.company.value.trim(), email = f.elements.email.value.trim(), scene = f.elements.scene.value.trim();
+      const cat = f.elements.category.options[f.elements.category.selectedIndex]?.textContent || '';
+      const brief = f.elements.estimate.value || (isEn ? 'Not locked' : '未锁定配置');
+      if (!company || !email || !scene) { setStatus($('#bizStatus'), isEn ? 'Please complete company, email, and project brief.' : '请完整填写公司名称、电子邮箱和需求说明。'); return; }
+      if (!f.elements.email.checkValidity()) { setStatus($('#bizStatus'), isEn ? 'Please enter a valid work email address.' : '请填写格式正确的电子邮箱地址。'); f.elements.email.focus(); return; }
+      showDraft($('#bizStatus'), {
+        to: 'snowman@muchenai.cn',
+        subject: isEn ? `[Muchen AI Inquiry] ${cat} - ${company}` : `[Muchen AI 项目咨询] ${cat} - ${company}`,
+        body: isEn ? `Company: ${company}\nEmail: ${email}\nTrack: ${cat}\nScoping: ${brief}\nBrief: ${scene}` : `公司/团队：${company}\n联系邮箱：${email}\n咨询方向：${cat}\n方案规划：${brief}\n需求描述：${scene}`,
+        summary: isEn ? `Inquiry draft ready · ${cat}` : `咨询草稿已生成 · ${cat}`
+      });
+    });
+
+    $('#careerForm').addEventListener('submit', e => {
+      e.preventDefault(); const isEn = state.lang === 'en', f = e.currentTarget;
+      const name = f.elements.name.value.trim(), email = f.elements.email.value.trim(), role = f.elements.role.value.trim(), profile = f.elements.profile.value.trim();
+      const ch = f.elements.channel.options[f.elements.channel.selectedIndex]?.textContent || '';
+      if (!name || !email || !role || !profile) { setStatus($('#careerStatus'), isEn ? 'Please fill in name, email, role, and profile notes.' : '请完整填写姓名、邮箱、应聘岗位与背景说明。'); return; }
+      if (!f.elements.email.checkValidity()) { setStatus($('#careerStatus'), isEn ? 'Please enter a valid email address.' : '请填写格式正确的电子邮箱地址。'); f.elements.email.focus(); return; }
+      showDraft($('#careerStatus'), {
+        to: 'peter@muchenai.cn', subject: `${role}+${name}`,
+        body: isEn ? `Channel: ${ch}\nRole: ${role}\nName: ${name}\nEmail: ${email}\nProfile: ${profile}\n\n(Please attach resume PDF.)` : `投递通道：${ch}\n应聘岗位：${role}\n姓名：${name}\n邮箱：${email}\n背景说明：${profile}\n\n（请随邮件附上简历 PDF 附件）`,
+        summary: isEn ? `Application draft ready · ${role}+${name}` : `投递草稿已生成 · ${role}+${name}`
+      });
+    });
+
+    applyLang(detectLang());
+    renderTrack('rl');
+    renderJobs('social');
+    updateScope();
+    updateScrollState();
+
+    // ---------- Continuous Full-Page 3D GPU Particle Morphing Engine (USTA-inspired, Muchen AI Native) ----------
+    (async function initParticleStage() {
+      let THREE = null;
+      try {
+        const m = await import('./vendor/three.module.min.js');
+        if (m && m.WebGLRenderer) THREE = m;
+      } catch(e) {}
+      if (!THREE) { document.documentElement.classList.add('no-3d'); state.no3d = true; return; }
+
+      const canvas = $('#particleCanvas');
+      let renderer;
+      try {
+        renderer = new THREE.WebGLRenderer({ canvas, antialias: !IS_MOBILE, alpha: false, powerPreference: 'high-performance' });
+      } catch(e) { document.documentElement.classList.add('no-3d'); state.no3d = true; return; }
+
+      renderer.setPixelRatio(Math.min(devicePixelRatio || 1, IS_MOBILE ? 1.5 : 2));
+      renderer.setClearColor(0x03050a, 1);
+
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(42, innerWidth / innerHeight, 0.1, 100);
+      camera.position.set(0, 0, 10.6);
+
+      // Deterministic PRNG so particle sculptures look crisp & balanced every load
+      let seed = 133791;
+      const rand = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+      const TAU = Math.PI * 2;
+
+      // Muchen Logo Palette (Ice-Cyan -> Periwinkle -> Electric Violet + Specular Sparkle White)
+      const C_ICE = new THREE.Color('#C1F1FF');
+      const C_PERI = new THREE.Color('#88A8FF');
+      const C_VIO = new THREE.Color('#6A4BFF');
+      const C_WHITE = new THREE.Color('#F5FAFF');
+      const tmpC = new THREE.Color();
+      function brandColor(t, boost = 0) {
+        t = clamp(t, 0, 1);
+        if (t < 0.5) tmpC.lerpColors(C_ICE, C_PERI, t * 2);
+        else tmpC.lerpColors(C_PERI, C_VIO, (t - 0.5) * 2);
+        if (boost > 0) tmpC.lerp(C_WHITE, boost);
+        return tmpC;
+      }
+
+      const N = IS_MOBILE ? 9500 : 21000;
+
+      // Build 6 iconic sculptural 3D particle morph targets
+      const T_POS = Array.from({ length: 6 }, () => new Float32Array(N * 3));
+      const T_COL = Array.from({ length: 6 }, () => new Float32Array(N * 3));
+      const setP = (k, i, x, y, z, col) => {
+        const j = i * 3;
+        T_POS[k][j] = x; T_POS[k][j + 1] = y; T_POS[k][j + 2] = z;
+        T_COL[k][j] = col.r; T_COL[k][j + 1] = col.g; T_COL[k][j + 2] = col.b;
+      };
+
+      // --- Target 0: HERO — Muchen 7-Stripe Daybreak Sphere + Diagonal Multimodal Data Ribbons ---
+      for (let i = 0; i < N; i++) {
+        const u = i / N;
+        if (u < 0.72) {
+          // 7 horizontal luminous bands on a volumetric sphere (mirroring Muchen Logo)
+          const band = i % 7;
+          const yNorm = 0.84 - (band / 6) * 1.68; // top to bottom
+          const y = yNorm * 2.15 + (rand() - 0.5) * 0.14;
+          const maxR = Math.sqrt(Math.max(0.08, 2.32 * 2.32 - y * y));
+          const r = maxR * (0.86 + 0.14 * Math.pow(rand(), 0.35));
+          const a = rand() * TAU;
+          const tilt = -0.26;
+          const px = Math.cos(a) * r, py = y, pz = Math.sin(a) * r;
+          const rx = px * Math.cos(tilt) - py * Math.sin(tilt);
+          const ry = px * Math.sin(tilt) + py * Math.cos(tilt);
+          const col = brandColor(band / 6, rand() > 0.86 ? 0.55 : 0.08);
+          setP(0, i, rx, ry, pz, col);
+        } else if (u < 0.84) {
+          // Inner glowing core seed
+          const th = rand() * TAU, ph = Math.acos(2 * rand() - 1), r = 0.78 * Math.cbrt(rand());
+          const col = brandColor(0.2 + rand() * 0.3, 0.45);
+          setP(0, i, r * Math.sin(ph) * Math.cos(th), r * Math.cos(ph), r * Math.sin(ph) * Math.sin(th), col);
+        } else {
+          // 3 sweeping orbital multimodal data filaments
+          const rib = i % 3;
+          const t = rand() * TAU;
+          const rad = 2.85 + rib * 0.48 + (rand() - 0.5) * 0.16;
+          let x = Math.cos(t) * rad, y = (rand() - 0.5) * 0.12, z = Math.sin(t) * rad;
+          const tx = 0.45 + rib * 0.38, tz = -0.35 + rib * 0.45;
+          const y1 = y * Math.cos(tx) - z * Math.sin(tx), z1 = y * Math.sin(tx) + z * Math.cos(tx);
+          const x2 = x * Math.cos(tz) - y1 * Math.sin(tz), y2 = x * Math.sin(tz) + y1 * Math.cos(tz);
+          const col = brandColor(rib / 2, rand() > 0.8 ? 0.4 : 0);
+          setP(0, i, x2, y2, z1, col);
+        }
+      }
+
+      // --- Target 1: ABOUT — One Engineering Data Foundation + Two Ascending Growth Chains ---
+      for (let i = 0; i < N; i++) {
+        const u = i / N;
+        if (u < 0.34) {
+          // Precision hexagonal terraced data foundation plinth at bottom
+          const tier = i % 3;
+          const R = 2.35 - tier * 0.24;
+          const edge = Math.floor(rand() * 6), f = rand();
+          const a0 = edge * TAU / 6, a1 = (edge + 1) * TAU / 6;
+          const radial = rand() > 0.38 ? (0.86 + rand() * 0.14) : Math.sqrt(rand());
+          const x = (Math.cos(a0) * (1 - f) + Math.cos(a1) * f) * R * radial;
+          const z = (Math.sin(a0) * (1 - f) + Math.sin(a1) * f) * R * radial;
+          const y = -1.78 + tier * 0.16 + (rand() - 0.5) * 0.04;
+          const col = brandColor(0.35 + tier * 0.22, radial > 0.92 ? 0.35 : 0);
+          setP(1, i, x, y, z, col);
+        } else if (u < 0.84) {
+          // Two bold ascending helices (Chain 01 Evaluation = Ice-Cyan, Chain 02 Enterprise = Electric Violet)
+          const chain = i % 2;
+          const h = rand();
+          const ang = chain * Math.PI + h * TAU * 1.45;
+          const rad = 1.45 * (1 - h * 0.38) + (rand() - 0.5) * 0.22;
+          const tubeR = 0.16 * Math.sqrt(rand()), tubeA = rand() * TAU;
+          const cx = Math.cos(ang) * rad + Math.cos(tubeA) * tubeR;
+          const cz = Math.sin(ang) * rad + Math.sin(tubeA) * tubeR;
+          const cy = -1.45 + h * 3.65 + (rand() - 0.5) * 0.08;
+          const col = chain === 0 ? brandColor(0.05 + h * 0.28, rand() > 0.85 ? 0.5 : 0.12) : brandColor(0.65 + h * 0.35, rand() > 0.85 ? 0.4 : 0);
+          setP(1, i, cx, cy, cz, col);
+        } else {
+          // 7 luminous FDE horizontal cross-bridges linking Chain 01 & Chain 02
+          const rung = i % 7;
+          const h = (rung + 0.5) / 7;
+          const ang = h * TAU * 1.45;
+          const rad = 1.45 * (1 - h * 0.38);
+          const s = rand() * 2 - 1;
+          const x = Math.cos(ang) * rad * s + (rand() - 0.5) * 0.06;
+          const z = Math.sin(ang) * rad * s + (rand() - 0.5) * 0.06;
+          const y = -1.45 + h * 3.65 + (rand() - 0.5) * 0.05;
+          const col = brandColor(0.5 + s * 0.45, 0.35);
+          setP(1, i, x, y, z, col);
+        }
+      }
+
+      // --- Target 2: METHOD — Six-Stage Concentric Gyroscopic Calibration Tunnel ---
+      for (let i = 0; i < N; i++) {
+        const u = i / N;
+        if (u < 0.72) {
+          // 6 tilted precision rings along diagonal axis
+          const st = i % 6;
+          const frac = st / 5;
+          const a = rand() * TAU;
+          const R = 1.65 + Math.sin(frac * Math.PI) * 0.82;
+          const thick = (rand() - 0.5) * 0.16;
+          const rx = Math.cos(a) * (R + thick), rz = Math.sin(a) * (R + thick);
+          const ry = (frac - 0.5) * 3.6 + (rand() - 0.5) * 0.07;
+          // Tilt whole calibration rig slightly for heroic perspective
+          const tilt = 0.28;
+          const x = rx * Math.cos(tilt) - ry * Math.sin(tilt);
+          const y = rx * Math.sin(tilt) + ry * Math.cos(tilt);
+          const col = brandColor(frac, rand() > 0.88 ? 0.55 : 0.05);
+          setP(2, i, x, y, rz, col);
+        } else {
+          // Central vertical MC-061 cylindrical core & optical verifier beam
+          const h = (rand() - 0.5) * 4.1;
+          const a = rand() * TAU;
+          const r = rand() > 0.4 ? (0.46 + (rand() - 0.5) * 0.08) : (rand() * 0.18);
+          const rx = Math.cos(a) * r, rz = Math.sin(a) * r;
+          const tilt = 0.28;
+          const x = rx * Math.cos(tilt) - h * Math.sin(tilt);
+          const y = rx * Math.sin(tilt) + h * Math.cos(tilt);
+          const col = brandColor(0.12 + (h + 2.1) / 4.2 * 0.55, 0.48);
+          setP(2, i, x, y, rz, col);
+        }
+      }
+
+      // --- Target 3: CAPABILITIES & 61 ASSETS — 5-Track Cosmic Nebula Sphere (USTA Area of Expertise vibe) ---
+      for (let i = 0; i < N; i++) {
+        const u = i / N;
+        if (u < 0.68) {
+          // 5 luminous spiral meridian arms on a large celestial data sphere
+          const arm = i % 5;
+          const t = rand();
+          const ph = Math.acos(1 - 2 * t);
+          const th = arm * (TAU / 5) + t * 5.2 + (rand() - 0.5) * 0.45;
+          const R = 2.85 + (rand() - 0.5) * 0.38;
+          const x = R * Math.sin(ph) * Math.cos(th);
+          const y = R * Math.cos(ph);
+          const z = R * Math.sin(ph) * Math.sin(th);
+          const col = brandColor(arm / 4, rand() > 0.85 ? 0.45 : 0);
+          setP(3, i, x, y, z, col);
+        } else {
+          // Equatorial swirling accretion disc
+          const a = rand() * TAU;
+          const r = 2.6 + Math.pow(rand(), 0.7) * 2.1;
+          const y = (rand() - 0.5) * 0.28 * (1 - (r - 2.6) / 2.6);
+          const x = Math.cos(a) * r, z = Math.sin(a) * r;
+          const tilt = 0.34;
+          const y2 = y * Math.cos(tilt) - z * Math.sin(tilt);
+          const z2 = y * Math.sin(tilt) + z * Math.cos(tilt);
+          const col = brandColor(clamp((r - 2.6) / 2.1, 0, 1), rand() > 0.9 ? 0.5 : 0);
+          setP(3, i, x, y2, z2, col);
+        }
+      }
+
+      // --- Target 4: GOVERNANCE & 1,000+ SCALE — Hollow-Center Starburst Shield Vault (framing centered typography!) ---
+      for (let i = 0; i < N; i++) {
+        const u = i / N;
+        if (u < 0.62) {
+          // Radial starburst filaments expanding outward with calm dark eye in the middle
+          const th = rand() * TAU;
+          const ph = Math.acos(2 * rand() - 1);
+          const r = 2.65 + Math.pow(rand(), 0.65) * 3.4;
+          const x = r * Math.sin(ph) * Math.cos(th) * 1.35;
+          const y = r * Math.cos(ph) * 0.88;
+          const z = r * Math.sin(ph) * Math.sin(th) - 0.8;
+          const col = brandColor(clamp((r - 2.65) / 3.4, 0, 1), r < 3.15 ? 0.35 : 0);
+          setP(4, i, x, y, z, col);
+        } else {
+          // Outer precision governance ring frame
+          const a = rand() * TAU;
+          const r = 3.6 + (rand() - 0.5) * 0.22;
+          const x = Math.cos(a) * r * 1.25, y = Math.sin(a) * r * 0.76, z = -1.2 + (rand() - 0.5) * 0.6;
+          const col = brandColor(0.2 + 0.6 * (Math.sin(a * 2) * 0.5 + 0.5), 0.25);
+          setP(4, i, x, y, z, col);
+        }
+      }
+
+      // --- Target 5: FINALE — Sculptural Rising 7-Stripe Muchen Daybreak Hemisphere + Horizon Reflection ---
+      for (let i = 0; i < N; i++) {
+        const u = i / N;
+        if (u < 0.68) {
+          // Upper rising 7-stripe sliced hemisphere centered behind monumental email
+          const band = i % 7;
+          const yFrac = 1 - band / 6.5; // 1.0 at crown down to ~0.08 at horizon
+          const y = yFrac * 2.55 - 0.15 + (rand() - 0.5) * 0.11;
+          const maxR = Math.sqrt(Math.max(0.06, 2.75 * 2.75 - (y + 0.15) * (y + 0.15)));
+          const a = rand() * TAU;
+          const r = maxR * (0.72 + 0.28 * Math.pow(rand(), 0.4));
+          const col = brandColor(band / 6, band < 2 ? 0.38 : 0.08);
+          setP(5, i, Math.cos(a) * r, y + 0.45, Math.sin(a) * r * 0.55 - 0.4, col);
+        } else {
+          // Horizon plane shimmer & soft water reflection below
+          const x = (rand() - 0.5) * 9.5;
+          const z = (rand() - 0.5) * 3.8;
+          const y = -0.35 - Math.abs(rand() * rand()) * 1.45;
+          const col = brandColor(0.45 + clamp(Math.abs(x) / 5, 0, 0.55), Math.abs(y + 0.35) < 0.08 ? 0.55 : 0);
+          setP(5, i, x, y, z - 0.5, col);
+        }
+      }
+
+      // Geometry with two swappable morph slots (A & B) + seed attributes
+      const geo = new THREE.BufferGeometry();
+      const seeds = new Float32Array(N * 3);
+      for (let i = 0; i < N; i++) {
+        seeds[i * 3] = rand();          // phase stagger
+        seeds[i * 3 + 1] = 0.6 + rand() * 1.35; // particle size
+        seeds[i * 3 + 2] = rand() * TAU; // curl swirl angle
+      }
+      const attrPosA = new THREE.BufferAttribute(T_POS[0], 3);
+      const attrPosB = new THREE.BufferAttribute(T_POS[1], 3);
+      const attrColA = new THREE.BufferAttribute(T_COL[0], 3);
+      const attrColB = new THREE.BufferAttribute(T_COL[1], 3);
+      geo.setAttribute('position', attrPosA);
+      geo.setAttribute('aPosB', attrPosB);
+      geo.setAttribute('aColA', attrColA);
+      geo.setAttribute('aColB', attrColB);
+      geo.setAttribute('aSeed', new THREE.BufferAttribute(seeds, 3));
+
+      const uniforms = {
+        uTime: { value: 0 },
+        uMix: { value: 0 },
+        uDim: { value: 1.0 },
+        uPixelRatio: { value: renderer.getPixelRatio() },
+        uOffset: { value: new THREE.Vector3(2.25, 0.08, 0) },
+        uMouse: { value: new THREE.Vector2(99, 99) },
+        uPulse: { value: -10 },
+        uReduced: { value: reduceMotion ? 1.0 : 0.0 }
+      };
+
+      const mat = new THREE.ShaderMaterial({
+        uniforms,
+        transparent: true,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending,
+        vertexShader: `
+          attribute vec3 aPosB;
+          attribute vec3 aColA;
+          attribute vec3 aColB;
+          attribute vec3 aSeed;
+          uniform float uTime;
+          uniform float uMix;
+          uniform float uPixelRatio;
+          uniform vec3 uOffset;
+          uniform vec2 uMouse;
+          uniform float uPulse;
+          uniform float uReduced;
+          varying vec3 vColor;
+          varying float vAlpha;
+
+          void main() {
+            float motion = 1.0 - uReduced;
+            float localT = smoothstep(aSeed.x * 0.28, 1.0 - (1.0 - aSeed.x) * 0.28, uMix);
+            vec3 pos = mix(position, aPosB, localT);
+            vec3 col = mix(aColA, aColB, localT);
+
+            // Signature USTA curl-burst explosion mid-transition
+            float burst = sin(localT * 3.14159265) * motion;
+            float ang = aSeed.z + uTime * 0.45 + localT * 3.8;
+            vec3 swirl = vec3(cos(ang), sin(ang * 0.7 + aSeed.x * 6.28), sin(ang)) * (1.8 + aSeed.y * 2.1);
+            pos += swirl * burst;
+
+            // Gentle living harmonic drift
+            pos.x += sin(uTime * 0.55 + aSeed.z * 2.0) * 0.045 * motion;
+            pos.y += cos(uTime * 0.48 + aSeed.x * 9.0) * 0.045 * motion;
+
+            // Click shockwave ripple
+            float pAge = uTime - uPulse;
+            if (pAge >= 0.0 && pAge < 1.8 && motion > 0.5) {
+              float dist = length(pos);
+              float wave = exp(-pow(dist - pAge * 4.2, 2.0) * 2.8) * (1.0 - pAge / 1.8);
+              pos += normalize(pos + vec3(0.001)) * wave * 0.42;
+              col = mix(col, vec3(0.95, 0.98, 1.0), wave * 0.75);
+            }
+
+            // Apply sculptural chapter offset
+            pos += uOffset;
+
+            // Subtle mouse cursor 3D magnetic repulsion
+            vec2 dM = pos.xy - uMouse;
+            float mDist = length(dM);
+            if (mDist < 2.0 && motion > 0.5) {
+              float push = (1.0 - mDist / 2.0);
+              pos.xy += normalize(dM + vec2(0.0001)) * push * push * 0.58;
+              pos.z += push * 0.45;
+              col = mix(col, vec3(0.76, 0.95, 1.0), push * 0.5);
+            }
+
+            vec4 mvPosition = modelViewMatrix * vec4(pos, 1.0);
+            gl_Position = projectionMatrix * mvPosition;
+
+            float depthScale = 10.5 / max(1.8, -mvPosition.z);
+            gl_PointSize = clamp((1.55 + aSeed.y * 2.15 + burst * 1.4) * depthScale * uPixelRatio, 1.2, 11.0);
+
+            vColor = col;
+            vAlpha = clamp(0.42 + 0.52 * (1.0 - smoothstep(4.0, 18.0, -mvPosition.z)) - burst * 0.14, 0.16, 0.96);
+          }
+        `,
+        fragmentShader: `
+          uniform float uDim;
+          varying vec3 vColor;
+          varying float vAlpha;
+          void main() {
+            vec2 uv = gl_PointCoord - 0.5;
+            float d = length(uv);
+            if (d > 0.5) discard;
+            float glow = exp(-d * d * 14.0);
+            float core = smoothstep(0.28, 0.0, d);
+            vec3 finalCol = mix(vColor, vec3(1.0), core * 0.42);
+            gl_FragColor = vec4(finalCol, glow * vAlpha * uDim);
+          }
+        `
+      });
+
+      const sculpture = new THREE.Points(geo, mat);
+      scene.add(sculpture);
+
+      // Ambient deep-space parallax starfield (separate quiet layer)
+      const STAR_N = IS_MOBILE ? 700 : 1800;
+      const starPos = new Float32Array(STAR_N * 3), starCol = new Float32Array(STAR_N * 3);
+      for (let i = 0; i < STAR_N; i++) {
+        starPos[i * 3] = (rand() - 0.5) * 32;
+        starPos[i * 3 + 1] = (rand() - 0.5) * 20;
+        starPos[i * 3 + 2] = -4 - rand() * 18;
+        const c = brandColor(rand(), 0.55);
+        starCol[i * 3] = c.r; starCol[i * 3 + 1] = c.g; starCol[i * 3 + 2] = c.b;
+      }
+      const starGeo = new THREE.BufferGeometry();
+      starGeo.setAttribute('position', new THREE.BufferAttribute(starPos, 3));
+      starGeo.setAttribute('color', new THREE.BufferAttribute(starCol, 3));
+      const stars = new THREE.Points(starGeo, new THREE.PointsMaterial({ size: 0.055, vertexColors: true, transparent: true, opacity: 0.48, depthWrite: false, blending: THREE.AdditiveBlending }));
+      scene.add(stars);
+
+      // Desktop & mobile per-chapter stage offsets (right -> left -> right -> right-back -> center -> center)
+      const OFF_DESKTOP = [
+        new THREE.Vector3(2.35, 0.08, 0),
+        new THREE.Vector3(-2.75, -0.05, 0),
+        new THREE.Vector3(2.55, 0.02, 0),
+        new THREE.Vector3(2.95, 0.25, -1.35),
+        new THREE.Vector3(0.0, 0.05, -0.9),
+        new THREE.Vector3(0.0, 0.65, -0.5)
+      ];
+      const DIM_DESKTOP = [1.0, 0.96, 1.0, 0.44, 0.48, 0.58];
+      const OFF_MOBILE = [
+        new THREE.Vector3(0, 1.35, -1.6),
+        new THREE.Vector3(0, 0.65, -2.0),
+        new THREE.Vector3(0, 0.4, -2.2),
+        new THREE.Vector3(0, 0.2, -2.6),
+        new THREE.Vector3(0, 0.1, -2.4),
+        new THREE.Vector3(0, 0.9, -2.0)
+      ];
+
+      let curA = 0, curB = 1, smoothMorph = 0, lastMs = performance.now();
+      let ptrX = 0, ptrY = 0, sPtrX = 0, sPtrY = 0;
+
+      function resize() {
+        const w = innerWidth, h = innerHeight;
+        renderer.setSize(w, h, false);
+        camera.aspect = w / h;
+        camera.position.z = w < 768 ? 12.6 : 10.6;
+        camera.updateProjectionMatrix();
+        uniforms.uPixelRatio.value = renderer.getPixelRatio();
+        updateScrollState();
+      }
+      addEventListener('resize', resize); resize();
+
+      addEventListener('pointermove', e => {
+        if (e.pointerType === 'touch') return;
+        ptrX = (e.clientX / innerWidth) * 2 - 1;
+        ptrY = -((e.clientY / innerHeight) * 2 - 1);
+      }, { passive: true });
+      addEventListener('pointerdown', e => {
+        if (e.target.closest('button, a, input, select, textarea, label')) return;
+        uniforms.uPulse.value = performance.now() * 0.001;
+      });
+
+      const tmpOff = new THREE.Vector3();
+      let raf = 0;
+      function kick() { if (!raf && !document.hidden) raf = requestAnimationFrame(loop); }
+      document.addEventListener('visibilitychange', kick);
+
+      function loop(ms) {
+        raf = 0;
+        if (document.hidden) return;
+        raf = requestAnimationFrame(loop);
+
+        const t = ms * 0.001;
+        const dt = clamp((ms - lastMs) * 0.001, 0.004, 0.12);
+        lastMs = ms;
+        uniforms.uTime.value = t;
+        const follow = reduceMotion ? 1 : (1 - Math.exp(-dt * 7.5));
+        smoothMorph += (scrollMorph - smoothMorph) * follow;
+
+        const idxA = clamp(Math.floor(smoothMorph), 0, 4);
+        const idxB = idxA + 1;
+        const frac = clamp(smoothMorph - idxA, 0, 1);
+
+        if (idxA !== curA || idxB !== curB) {
+          curA = idxA; curB = idxB;
+          attrPosA.array = T_POS[idxA]; attrPosA.needsUpdate = true;
+          attrPosB.array = T_POS[idxB]; attrPosB.needsUpdate = true;
+          attrColA.array = T_COL[idxA]; attrColA.needsUpdate = true;
+          attrColB.array = T_COL[idxB]; attrColB.needsUpdate = true;
+        }
+        uniforms.uMix.value = frac;
+
+        const isMob = innerWidth < 1024;
+        const offs = isMob ? OFF_MOBILE : OFF_DESKTOP;
+        tmpOff.lerpVectors(offs[idxA], offs[idxB], frac);
+        uniforms.uOffset.value.copy(tmpOff);
+        uniforms.uDim.value = isMob ? 0.65 : (DIM_DESKTOP[idxA] * (1 - frac) + DIM_DESKTOP[idxB] * frac);
+
+        sPtrX += (ptrX - sPtrX) * 0.06;
+        sPtrY += (ptrY - sPtrY) * 0.06;
+        uniforms.uMouse.value.set(sPtrX * camera.aspect * 4.4, sPtrY * 4.4);
+
+        const spin = reduceMotion ? 0 : t;
+        sculpture.rotation.y = spin * 0.14 + sPtrX * 0.22;
+        sculpture.rotation.x = Math.sin(spin * 0.22) * 0.08 - sPtrY * 0.14;
+        stars.rotation.y = spin * 0.012 + sPtrX * 0.04;
+        stars.rotation.x = -sPtrY * 0.03;
+
+        renderer.render(scene, camera);
+      }
+      kick();
+    })();
+  </script>
+</body>
+</html>
