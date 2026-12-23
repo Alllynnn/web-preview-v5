@@ -1,0 +1,1249 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="沐晨是一家为人与人工智能构建持续学习环境的公司，为模型厂商和企业提供专业任务环境、能力验证与数据智能实施服务。">
+<meta name="theme-color" content="#F5F7FB">
+<link rel="icon" type="image/svg+xml" href="./assets/muchen-icon.svg">
+<link rel="preload" href="./assets/fonts/geist-latin.woff2" as="font" type="font/woff2" crossorigin>
+<title>沐晨AI · 为人与人工智能构建持续学习环境</title>
+<style>
+@font-face{font-family:"Geist";src:url("./assets/fonts/geist-latin.woff2") format("woff2");font-weight:100 900;font-display:swap;unicode-range:U+0000-00FF,U+2013-2014,U+2018-201D,U+2022,U+2026,U+2190-2193,U+2197,U+2212}
+@font-face{font-family:"Geist Mono";src:url("./assets/fonts/geist-mono-latin.woff2") format("woff2");font-weight:100 900;font-display:swap;unicode-range:U+0000-00FF,U+2013-2014}
+:root{
+  --paper:#F5F7FB; --white:#FFFFFF; --mist:#EEF1F8; --ink:#0D111A; --ink-2:#414A5E; --ink-3:#5E677C;
+  --line:rgba(13,17,26,.12); --line-2:rgba(13,17,26,.22);
+  --ice:#C1F1FF; --peri:#7C9BFF; --violet:#5238E8; --violet-d:#4329CC; --tint:#ECEBFD;
+  --dawn:linear-gradient(180deg,#C1F1FF,#7C9BFF 52%,#5238E8);
+  --sans:"Geist","PingFang SC","HarmonyOS Sans SC","MiSans","Microsoft YaHei","Noto Sans CJK SC","Noto Sans SC",system-ui,sans-serif;
+  --mono:"Geist Mono",ui-monospace,"SF Mono",Menlo,Consolas,"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",monospace;
+  --nav:72px; --gut:clamp(20px,5vw,100px); --r:12px;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;scroll-padding-top:var(--nav)}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 16px/1.7 var(--sans);-webkit-font-smoothing:antialiased;line-break:strict;overflow-wrap:break-word}
+h1,h2,h3,h4,p,ol,ul,dl,dd,figure,blockquote{margin:0;padding:0}
+ol,ul{list-style:none} a{color:inherit;text-decoration:none} button,input,select,textarea{font:inherit;color:inherit}
+button{background:none;border:0;padding:0;cursor:pointer;text-align:inherit} canvas{display:block}
+[hidden]{display:none!important}
+:focus-visible{outline:2px solid var(--violet);outline-offset:3px;border-radius:6px}
+main:focus{outline:none}
+.job button:focus-visible,.lay>button:focus-visible,.stage button:focus-visible,.faq-i button:focus-visible{outline-offset:-3px}
+::selection{background:#D9D4FF}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.wrap{width:100%;max-width:1440px;margin:0 auto;padding:0 var(--gut);position:relative}
+.skip{position:fixed;left:16px;top:-80px;z-index:200;background:var(--ink);color:#fff;padding:12px 18px;border-radius:10px}
+.skip:focus{top:12px}
+.brand-lockup{height:28px;width:auto;display:block}
+.mono{font-family:var(--mono);font-weight:500;font-variant-numeric:tabular-nums}
+html[lang="en"] .zh-br,html[lang="en"] .m-br{display:none!important}
+
+/* nav */
+.nav{position:fixed;inset:0 0 auto;z-index:60;height:var(--nav);transition:background .3s,box-shadow .3s}
+.nav.scrolled{background:rgba(250,251,254,.9);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:0 1px 0 var(--line)}
+.nav .wrap{height:100%;display:flex;align-items:center;justify-content:space-between;gap:24px}
+.nav-links{display:flex;gap:4px}
+.nav-links a{padding:9px 14px;font-size:15px;line-height:1.4;color:var(--ink-2);border-radius:8px;position:relative;white-space:nowrap;transition:color .2s}
+.nav-links a:hover,.nav-links a.current{color:var(--ink)}
+.nav-links a.current::after{content:"";position:absolute;left:14px;right:14px;bottom:3px;height:2px;border-radius:2px;background:var(--violet)}
+.nav-right{display:flex;align-items:center;gap:14px}
+.lang{display:flex;border:1px solid var(--line-2);border-radius:9px;padding:2px}
+.lang button{min-width:36px;height:32px;padding:0 8px;border-radius:7px;font-size:13px;font-weight:500;text-align:center;color:var(--ink-3)}
+.lang button[aria-pressed="true"]{background:var(--ink);color:#fff}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:0 22px;border-radius:10px;font-size:16px;font-weight:600;line-height:1.3;white-space:nowrap;transition:background .2s,border-color .2s,color .2s,transform .12s}
+.btn:active{transform:translateY(1px)}
+.btn-1{background:var(--violet);color:#fff}.btn-1:hover{background:var(--violet-d)}
+.btn-2{background:rgba(255,255,255,.72);box-shadow:inset 0 0 0 1px var(--line-2)}.btn-2:hover{background:#fff;box-shadow:inset 0 0 0 1px var(--ink)}
+.nav .btn{min-height:40px;padding:0 17px;font-size:15px}
+.menu-btn{display:none;height:40px;padding:0 14px;border-radius:9px;font-size:15px;font-weight:600;box-shadow:inset 0 0 0 1px var(--line-2)}
+
+/* drawer */
+.drawer{position:fixed;inset:0;z-index:100;background:var(--paper);display:flex;flex-direction:column;padding:16px var(--gut) 28px;visibility:hidden;opacity:0;transform:translateY(-10px);transition:opacity .22s,transform .22s,visibility 0s .22s;overflow-y:auto}
+.drawer.open{visibility:visible;opacity:1;transform:none;transition:opacity .22s,transform .22s}
+.drawer-head{display:flex;justify-content:space-between;align-items:center;height:40px}
+.drawer-nav{margin:32px 0 auto}
+.drawer-nav a{display:flex;align-items:center;gap:18px;padding:17px 0;border-bottom:1px solid var(--line);font-size:23px;font-weight:600;line-height:1.35}
+.drawer-nav a::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--dawn);flex:none}
+.drawer-foot{margin-top:32px;color:var(--ink-3);font-size:14px}
+html.modal-open{overflow:hidden}
+
+/* hero */
+.hero{position:relative;height:min(100svh,900px);min-height:700px;background:linear-gradient(180deg,#fff,#F9FAFD 55%,var(--paper));overflow:hidden}
+.hero-stage{position:absolute;inset:0}
+.hero-stage canvas{width:100%;height:100%;cursor:pointer;touch-action:pan-y}
+.hero-in{position:relative;height:100%;pointer-events:none;display:flex;flex-direction:column}
+.hero-copy{pointer-events:auto;width:fit-content;margin-top:clamp(116px,18.5svh,172px)}
+h1{font-size:clamp(46px,4.17vw,60px);line-height:1.24;font-weight:600;letter-spacing:-.022em}
+.hero .m-br{display:none}
+html[lang="en"] h1{font-size:clamp(42px,3.95vw,57px);line-height:1.09;letter-spacing:-.034em;max-width:11.6em;text-wrap:balance}
+html[lang="en"] .hero-copy{margin-top:clamp(98px,14.6svh,134px)}
+.hero-sub{margin-top:24px;max-width:min(31em,41vw);font-size:18px;line-height:1.75;color:var(--ink-2)}
+.hero-act{display:flex;flex-wrap:wrap;gap:12px;margin-top:32px}
+.hero-foot{pointer-events:none;margin-top:auto;padding-bottom:34px;display:flex;align-items:flex-end;justify-content:space-between;gap:24px}
+.pin-say{font-size:20px;font-weight:600;line-height:1.5}
+.pin-say small{display:block;font-size:15px;font-weight:400;color:var(--ink-3)}
+.hero-ctl{pointer-events:auto;display:flex;gap:10px}
+.ctl{height:44px;padding:0 16px;border-radius:10px;background:rgba(255,255,255,.88);box-shadow:inset 0 0 0 1px var(--line-2);font-size:15px;font-weight:600;display:inline-flex;align-items:center;gap:9px;white-space:nowrap;transition:box-shadow .2s}
+.ctl:hover{box-shadow:inset 0 0 0 1px var(--ink)}
+.ctl i{width:10px;height:10px;border-radius:50%;background:var(--dawn)}
+
+/* the stem: one pin through every section */
+.stem{position:absolute;left:calc((100% - min(100%,1440px))/2 + var(--gut) - 40px);top:0;bottom:0;width:1px;background:var(--line);z-index:3;pointer-events:none}
+.stem b{position:absolute;inset:0 -0.5px;width:2px;background:linear-gradient(180deg,#7ED2F6,#7C9BFF 40%,#5238E8);transform-origin:top;transform:scaleY(0)}
+.body{position:relative}
+.sec{position:relative;padding:clamp(76px,9vw,136px) 0}
+.on-white{background:var(--white)} .on-mist{background:var(--mist)}
+.tag{position:relative;display:flex;align-items:center;gap:12px;font-size:15px;font-weight:600;color:var(--violet);line-height:1.4;margin-bottom:22px}
+.tag::before{content:"";position:absolute;left:-46px;top:50%;width:13px;height:13px;margin-top:-6.5px;border-radius:50%;background:#fff;box-shadow:inset 0 0 0 1.5px #A9B0C2;z-index:4;transition:box-shadow .4s,background .4s}
+.sec.lit .tag::before{background:var(--dawn);box-shadow:0 0 0 4px #fff,0 0 0 5px rgba(82,56,232,.35)}
+h2{font-size:clamp(34px,4.3vw,60px);line-height:1.24;font-weight:600;letter-spacing:-.022em}
+html[lang="en"] h2{line-height:1.1;letter-spacing:-.032em;text-wrap:balance}
+h3{font-size:clamp(25px,2.4vw,34px);line-height:1.35;font-weight:600;letter-spacing:-.012em}
+html[lang="en"] h3{line-height:1.2;letter-spacing:-.02em;text-wrap:balance}
+p{text-wrap:pretty}
+h1,h2,h3,.lead,.hero-sub,.princ p,.values h3+p,.env-panel p,dd,.env td,.scale-side p,.quote,.scope output{text-wrap:balance}
+.lead{font-size:18px;line-height:1.8;color:var(--ink-2);max-width:36em}
+.split{display:grid;grid-template-columns:7fr 5fr;gap:clamp(28px,5vw,80px);align-items:end}
+
+.split.wide{grid-template-columns:minmax(0,8.4fr) minmax(0,3.6fr)}
+
+.ph{display:inline-block}
+
+/* 01 layers */
+.layers{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:clamp(28px,4.5vw,72px);align-items:center;margin-top:clamp(36px,5vw,68px)}
+#layersCanvas{width:100%;height:560px;cursor:pointer}
+.lay-list{border-top:1px solid var(--line)}
+.lay{border-bottom:1px solid var(--line)}
+.lay>button{display:grid;grid-template-columns:20px 1fr;gap:14px;width:100%;padding:22px 0;align-items:start}
+.lay>button::before{content:"";width:12px;height:12px;border-radius:50%;margin-top:9px;box-shadow:inset 0 0 0 1.5px #A9B0C2;transition:.3s}
+.lay.on>button::before{background:var(--dawn);box-shadow:none}
+.lay strong{display:block;font-size:22px;line-height:1.4;font-weight:600}
+.lay em{font-style:normal;color:var(--ink-3);font-size:16px;line-height:1.5;display:block;margin-top:3px}
+.lay-more{display:grid;grid-template-rows:0fr;transition:grid-template-rows .35s cubic-bezier(.2,.8,.2,1)}
+.lay-more>div{overflow:hidden;visibility:hidden;transition:visibility .35s}
+.lay.on .lay-more{grid-template-rows:1fr}.lay.on .lay-more>div{visibility:visible}
+.lay-more p{padding:0 0 24px 34px;color:var(--ink-2);max-width:32em}
+.values{margin-top:clamp(48px,6vw,88px);display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:clamp(28px,5vw,72px)}
+.values h3+p{margin-top:12px;color:var(--ink-3);font-size:15px;max-width:26em}
+.val-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 48px}
+.val-grid div{padding:18px 0 20px;border-top:1px solid var(--line)}
+.val-grid dt{font-weight:600;font-size:18px}.val-grid dd{color:var(--ink-2)}
+
+/* 02 environments */
+.env{margin-top:clamp(36px,5vw,64px);--c0:12%}
+.env-tabs{display:grid;grid-template-columns:var(--c0) repeat(3,1fr)}
+.env-tabs::before{content:""}
+.env-tab{position:relative;padding:20px 24px 18px;border-radius:14px 14px 0 0;transition:background .25s;min-width:0}
+.env-tab b{display:block;font-size:20px;line-height:1.4;font-weight:600}
+.env-tab span{color:var(--ink-3);font-size:14px;line-height:1.4;display:block}
+.env-tab::before{content:"";position:absolute;left:24px;top:-6px;width:12px;height:12px;border-radius:50%;background:var(--paper);box-shadow:inset 0 0 0 1.5px #A9B0C2;transition:.3s}
+.env-tab:hover{background:rgba(255,255,255,.55)}
+.env-tab[aria-selected="true"]{background:#fff}
+.env-tab[aria-selected="true"]::before{background:var(--dawn);box-shadow:0 0 0 4px var(--paper)}
+.env-tab[aria-selected="true"] b{color:var(--violet)}
+.env table{width:100%;table-layout:fixed;border-collapse:collapse}
+.env th,.env td{padding:17px 24px;text-align:left;vertical-align:top;font-weight:400;border-top:1px solid var(--line);line-height:1.6;transition:background .25s,color .25s}
+.env tbody th{padding-left:0;padding-right:6px;color:var(--ink-3);font-size:15px;font-weight:500}
+.env td{color:var(--ink-3)} .env td.on{background:#fff;color:var(--ink);font-weight:500}
+.env col:first-child{width:var(--c0)}
+.env-panel{background:#fff;border-radius:16px;padding:clamp(24px,3vw,44px);display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:clamp(20px,4vw,64px);align-items:center}
+.env-panel p{margin-top:12px;color:var(--ink-2);max-width:38em}
+.env-panel ul{display:grid;gap:0}
+.env-panel li{padding:11px 0;border-top:1px solid var(--line);font-weight:500}.env-panel li:first-child{border-top:0}
+.nuance{margin-top:36px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,5vw,72px)}
+.nuance h4{font-size:18px;line-height:1.5;font-weight:600;margin-bottom:6px}.nuance p{color:var(--ink-2)}
+
+/* loop */
+.loop{margin-top:clamp(72px,8vw,120px)}
+.loop-grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(24px,5vw,72px);margin-top:36px;align-items:center}
+.stage{border-top:1px solid var(--line)}.stage:last-child{border-bottom:1px solid var(--line)}
+.stage button{width:100%;display:grid;grid-template-columns:30px 1fr auto;gap:12px;align-items:baseline;padding:15px 0;font-size:18px;font-weight:600;line-height:1.45}
+.stage .mono{font-size:13px;color:var(--ink-3)}
+.stage.on button{color:var(--violet)}.stage.on .mono{color:var(--violet)}
+.stage p{display:none;padding:0 0 18px 42px;color:var(--ink-2);max-width:34em}.stage.on p{display:block}
+#loopCanvas{width:100%;height:540px;cursor:pointer}
+
+/* 03 data */
+.scale{display:grid;grid-template-columns:minmax(0,3.5fr) minmax(0,8.5fr);gap:clamp(24px,4vw,64px);align-items:end}
+.scale .big{font-family:var(--mono);font-weight:500;font-size:clamp(150px,20.5vw,296px);line-height:.76;letter-spacing:-.1em;margin-left:-.045em}
+.scale-side{display:grid;grid-template-columns:1fr 1fr;gap:24px clamp(24px,4vw,64px);margin-top:clamp(28px,3.4vw,48px)}
+.scale-side div{border-top:1px solid var(--line-2);padding-top:14px}
+.scale-side .mono{font-size:clamp(30px,3.2vw,44px);line-height:1.2;letter-spacing:-.05em;display:block}
+.scale-side p{color:var(--ink-2);font-size:15px;line-height:1.6;margin-top:4px}
+.cat{margin-top:clamp(52px,6vw,92px);display:grid;grid-template-columns:minmax(0,3.5fr) minmax(0,8.5fr);gap:clamp(24px,4vw,64px)}
+.cat-tabs{display:flex;flex-direction:column;align-self:start}
+.cat-tab{padding:14px 0 14px 26px;font-size:18px;font-weight:500;line-height:1.4;color:var(--ink-3);position:relative;border-left:1px solid var(--line-2);transition:color .2s}
+.cat-tab::before{content:"";position:absolute;left:-6.5px;top:50%;margin-top:-6px;width:12px;height:12px;border-radius:50%;background:var(--dawn);box-shadow:0 0 0 4px #fff;transform:scale(0);transition:transform .25s cubic-bezier(.2,.8,.2,1)}
+.cat-tab:hover{color:var(--ink)}.cat-tab[aria-selected="true"]{color:var(--ink);font-weight:600}.cat-tab[aria-selected="true"]::before{transform:none}
+.cat-head{display:flex;justify-content:space-between;gap:24px;align-items:baseline;padding-bottom:20px}
+.cat-head h3{max-width:22em}
+.link{color:var(--violet);font-weight:600;white-space:nowrap;text-underline-offset:4px}.link:hover{text-decoration:underline}
+.cat-item{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr) 132px;gap:24px;padding:17px 0;border-top:1px solid var(--line);align-items:baseline}
+.cat-item h4{font-size:17px;font-weight:600;line-height:1.5}.cat-item p{color:var(--ink-2);line-height:1.6}
+.cat-item .mono{font-size:12px;color:var(--ink-3);text-align:right;line-height:1.5}
+.cat-note{padding-top:18px;border-top:1px solid var(--line);color:var(--ink-3);font-size:15px}
+.scope{margin-top:clamp(48px,5vw,76px);background:var(--paper);border-radius:16px;padding:clamp(24px,2.8vw,40px);display:grid;grid-template-columns:minmax(0,3.4fr) minmax(0,6fr) auto;gap:clamp(24px,3.4vw,56px);align-items:center}
+.scope h3{font-size:22px}.scope output{display:block;color:var(--ink-2);font-size:15px;line-height:1.6;margin-top:6px;min-height:3.2em}
+.sliders{display:grid;grid-template-columns:repeat(3,1fr);gap:28px}
+.sliders label{display:block;font-size:14px;color:var(--ink-3);line-height:1.4}.sliders b{display:block;font-size:16px;font-weight:600;line-height:1.5;white-space:nowrap}
+input[type=range]{appearance:none;-webkit-appearance:none;width:100%;height:28px;background:none;cursor:pointer;margin:4px 0 0}
+input[type=range]::-webkit-slider-runnable-track{height:3px;border-radius:3px;background:linear-gradient(90deg,var(--violet) var(--p,50%),#CBD1E0 var(--p,50%))}
+input[type=range]::-moz-range-track{height:3px;border-radius:3px;background:linear-gradient(90deg,var(--violet) var(--p,50%),#CBD1E0 var(--p,50%))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;margin-top:-8.5px;border-radius:50%;background:var(--dawn);border:3px solid #fff;box-shadow:0 0 0 1px var(--violet)}
+input[type=range]::-moz-range-thumb{width:15px;height:15px;border-radius:50%;background:#7C9BFF;border:3px solid #fff;box-shadow:0 0 0 1px var(--violet)}
+
+/* 04 evidence */
+.gov{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(36px,6vw,96px);margin-top:clamp(40px,5vw,72px);align-items:start}
+.gov h3{font-size:22px;margin-bottom:6px}
+.gov .cap{color:var(--ink-3);font-size:15px;line-height:1.6}
+.gates{width:100%;border-collapse:collapse;margin-top:20px}
+.gates th,.gates td{border-top:1px solid var(--line);padding:0;height:41px;line-height:1.35}
+.gates thead th{border-top:0;font-family:var(--mono);font-weight:500;font-size:12px;color:var(--ink-2);width:15%;text-align:center}
+.gates thead th:first-child{width:auto}
+.gates tbody th{text-align:left;font-weight:500;font-size:15px;padding-right:10px}
+.gates td{text-align:center}
+.g{display:inline-block;vertical-align:middle;width:8px;height:8px;border-radius:50%;background:#7C9BFF}
+.g.h{width:16px;height:16px;background:var(--dawn);box-shadow:0 0 0 1.5px #fff,0 0 0 2.5px var(--violet)}
+.g.n{width:8px;height:1.5px;border-radius:0;background:#B4BBCB}
+.gates tr:hover th,.gates tbody tr:hover td{background:rgba(255,255,255,.6)}
+.gates thead tr:hover th{background:none}
+.legend{display:flex;flex-wrap:wrap;gap:8px 24px;margin-top:18px;font-size:14px;color:var(--ink-2)}
+.legend span{display:inline-flex;align-items:center;gap:10px}
+.faq{border-top:1px solid var(--line-2);margin-top:20px}
+.faq-i{border-bottom:1px solid var(--line-2)}
+.faq-i button{text-wrap:balance;width:100%;display:flex;justify-content:space-between;gap:20px;padding:20px 0;font-size:18px;font-weight:600;line-height:1.5}
+.faq-i button::after{content:"";flex:none;width:14px;height:14px;margin-top:7px;background:linear-gradient(var(--ink),var(--ink)) center/14px 1.5px no-repeat,linear-gradient(var(--ink),var(--ink)) center/1.5px 14px no-repeat;transition:transform .25s}
+.faq-i button[aria-expanded="true"]{color:var(--violet)}
+.faq-i button[aria-expanded="true"]::after{background:linear-gradient(var(--violet),var(--violet)) center/14px 1.5px no-repeat}
+.faq-i p{padding:0 34px 24px 0;color:var(--ink-2)}
+.princ{display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(20px,3vw,44px);margin-top:clamp(36px,4vw,56px)}
+.princ h3{font-size:19px;margin-bottom:6px;letter-spacing:0}.princ p{color:var(--ink-2);font-size:15.5px;line-height:1.7}
+
+/* 05 contact */
+.join{display:grid;grid-template-columns:minmax(0,8fr) minmax(0,4fr);gap:clamp(36px,6vw,96px);margin-top:clamp(36px,4.4vw,60px);align-items:start}
+.c-tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:#E3E7F2;border-radius:13px;padding:4px}
+.c-tab{padding:13px 18px;border-radius:10px;font-size:17px;font-weight:600;line-height:1.4;color:var(--ink-2);text-align:center;transition:background .2s,color .2s}
+.c-tab[aria-selected="true"]{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(13,17,26,.12)}
+.panel{padding-top:34px}
+form{display:grid;gap:20px}.f2{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+form label{display:block;font-size:15px;font-weight:600;line-height:1.5}
+.field{display:block;width:100%;margin-top:7px;min-height:50px;padding:12px 14px;border:1px solid #A9B0C2;border-radius:10px;background:#fff;font-size:16px;font-weight:400;line-height:1.5;transition:border-color .2s,box-shadow .2s}
+textarea.field{min-height:124px;resize:vertical}
+select.field{appearance:none;-webkit-appearance:none;padding-right:40px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%23414A5E' stroke-width='1.6'%3E%3Cpath d='M1 1.5l5 5 5-5'/%3E%3C/svg%3E") right 15px center no-repeat}
+.field::placeholder{color:#6B7489}.field:focus{outline:none;border-color:var(--violet);box-shadow:0 0 0 3px rgba(82,56,232,.16)}
+.field[aria-invalid="true"]{border-color:#C22A3E}
+.f-act{display:flex;flex-wrap:wrap;gap:12px}
+.status{font-size:15px;line-height:1.65;color:var(--ink-2);border-radius:10px}
+.status:not(:empty){background:#fff;padding:14px 16px;box-shadow:inset 0 0 0 1px var(--line)}
+.status.err{color:#A81F33;box-shadow:inset 0 0 0 1px rgba(194,42,62,.4)}
+.status a{color:var(--violet);font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.locked{display:flex;align-items:center;gap:12px;background:var(--tint);border-radius:10px;padding:12px 16px;font-size:15px;line-height:1.5}
+.locked::before{content:"";flex:none;width:10px;height:10px;border-radius:50%;background:var(--dawn)}
+.quote{font-size:clamp(22px,2.15vw,30px);line-height:1.55;font-weight:600;letter-spacing:-.01em}
+html[lang="en"] .quote{line-height:1.3;letter-spacing:-.02em;text-wrap:balance}
+.roles3{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin:26px 0 38px}
+.roles3 dt{font-weight:600;font-size:17px}.roles3 dd{color:var(--ink-2);font-size:15px;line-height:1.6}
+.j-filter{display:flex;gap:24px;border-bottom:1px solid var(--line-2)}
+.j-filter button{padding:11px 0;font-weight:600;color:var(--ink-3);border-bottom:2px solid transparent;margin-bottom:-1px}
+.j-filter button[aria-pressed="true"]{color:var(--ink);border-color:var(--violet)}
+.jobs{margin-bottom:38px}
+.job{border-bottom:1px solid var(--line)}
+.job button{width:100%;display:grid;grid-template-columns:14px minmax(0,1fr) auto;gap:14px;padding:14px 0;align-items:baseline;font-weight:600;line-height:1.5}
+.job button::before{content:"";width:12px;height:12px;border-radius:50%;box-shadow:inset 0 0 0 1.5px #A9B0C2;align-self:center}
+.job button:hover{color:var(--violet)}
+.job.on button{color:var(--violet)}.job.on button::before{background:var(--dawn);box-shadow:none}
+.job small{font-size:14px;font-weight:400;color:var(--ink-3);text-align:right}
+.job p{padding:4px 0 16px 28px;color:var(--ink-2);font-size:15.5px}
+.offices{position:sticky;top:calc(var(--nav) + 24px)}
+.offices h3{font-size:22px;margin-bottom:20px}
+.off{position:relative;padding:0 0 22px 30px}
+.off::before{content:"";position:absolute;left:5.5px;top:12px;bottom:-12px;width:1px;background:var(--line-2)}
+.off:last-child::before{display:none}
+.off::after{content:"";position:absolute;left:0;top:8px;width:12px;height:12px;border-radius:50%;background:var(--paper);box-shadow:inset 0 0 0 1.5px var(--violet)}
+.off.hq::after{background:var(--dawn);box-shadow:0 0 0 4px var(--paper)}
+.off h4{font-size:17px;font-weight:600;line-height:1.6}.off p{font-size:15px;line-height:1.6;color:var(--ink-2)}
+.mails{margin-top:10px;border-top:1px solid var(--line-2);padding-top:18px;display:grid;gap:12px;font-size:15px;line-height:1.5}
+.mails a{display:inline-block;padding:3px 0}
+.mails span{display:block;color:var(--ink-3)}
+
+/* footer */
+.footer{background:#0D1018;color:#E9ECF4;padding:clamp(56px,6vw,88px) 0 32px;position:relative;z-index:4}
+.foot-grid{display:grid;grid-template-columns:minmax(0,5fr) repeat(3,minmax(0,2fr));gap:40px clamp(24px,4vw,64px)}
+.foot-grid p{margin-top:22px;color:#AAB2C5;max-width:25em}
+.footer h2{font-size:15px;letter-spacing:0;line-height:1.5;color:#fff;margin-bottom:12px}html[lang="en"] .footer h2{letter-spacing:0;line-height:1.5}
+.footer li a{display:inline-block;padding:5px 0;color:#AAB2C5;font-size:15px}.footer li a:hover{color:#fff}
+.legal{margin-top:clamp(44px,5vw,72px);padding-top:22px;border-top:1px solid rgba(255,255,255,.13);display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 28px;font-size:14px;color:#939CB1}
+.footer :focus-visible{outline-color:#A9BCFF}
+
+@media (max-width:1240px){.stem,.tag::before{display:none}.nav-links a{padding:9px 10px}}
+@media (max-width:1080px){.nav-links,.nav .btn{display:none}.menu-btn{display:block}
+  .scope{grid-template-columns:1fr}.scope output{min-height:0}.scope .btn{justify-self:start}
+  .princ{grid-template-columns:1fr 1fr}.cat-item{grid-template-columns:minmax(0,1fr) auto}.cat-item p{grid-column:1/-1;grid-row:2;margin-top:-18px}}
+@media (max-width:1100px){
+  html[lang="en"] .env{--c0:16%}
+  .hero{height:auto;min-height:0;display:flex;flex-direction:column}
+  .hero-in{display:contents}.hero-copy,html[lang="en"] .hero-copy{order:1;margin:0;padding:112px var(--gut) 0;width:100%}
+  .hero-stage{order:2;position:relative;inset:auto;height:clamp(350px,56vw,480px);margin-top:8px}
+  .hero-stage canvas{-webkit-mask-image:linear-gradient(#0000,#000 9%,#000 86%,#0000);mask-image:linear-gradient(#0000,#000 9%,#000 86%,#0000)}
+  .hero-foot{order:3;padding:14px var(--gut) 34px;flex-wrap:wrap}
+  h1,html[lang="en"] h1{font-size:clamp(31px,7.2vw,56px)}.hero-sub{max-width:36em;font-size:17px}
+}
+@media (max-width:960px){
+  .split,.split.wide,.layers,.loop-grid,.gov,.join,.values,.cat{grid-template-columns:minmax(0,1fr)}
+  .layers{gap:20px}#layersCanvas{height:480px}#loopCanvas{height:460px}.loop-grid>canvas{order:-1}
+  .offices{position:static}.gov>*{min-width:0}
+  .cat-tabs{flex-direction:row;overflow-x:auto;margin:0 calc(var(--gut)*-1);padding:0 var(--gut) 8px;gap:8px;scrollbar-width:none}
+  .cat-tabs::-webkit-scrollbar{display:none}
+  .cat-tab{flex:none;border:0;padding:10px 16px;border-radius:10px;font-size:16px;box-shadow:inset 0 0 0 1px var(--line-2)}.cat-tab::before{display:none}
+  .cat-tab[aria-selected="true"]{background:var(--ink);color:#fff;box-shadow:none}
+  .foot-grid{grid-template-columns:repeat(3,1fr)}.foot-grid>:first-child{grid-column:1/-1}
+}
+@media (max-width:640px){
+  body{font-size:16px}.nav{--nav:64px}.brand-lockup{height:24px}.nav-right{gap:10px}
+  html[lang="en"] .w-br{display:none}
+  .hero .m-br{display:inline}.hero .d-br{display:none}
+  h1{font-size:min(8.9vw,38px);line-height:1.28}html[lang="en"] h1{font-size:min(9.2vw,42px);line-height:1.1}
+  .hero-copy,html[lang="en"] .hero-copy{padding-top:100px}.hero-sub{text-wrap:pretty}.hero-act .btn{flex:1 1 auto}.hero-stage{height:372px}
+  h2{font-size:min(8.6vw,38px)}html[lang="en"] h2{font-size:min(8.9vw,40px)}
+  .hero-ctl{width:100%}.hero-ctl .ctl{flex:1;justify-content:center;padding:0 10px}
+  #layersCanvas{height:400px}#loopCanvas{height:340px}
+  .val-grid,.nuance,.env-panel,.princ,.f2{grid-template-columns:minmax(0,1fr)}.princ{gap:22px}
+  .env-tabs{grid-template-columns:repeat(3,1fr);gap:4px}.env-tabs::before{display:none}
+  .env-tab{padding:18px 8px 12px;text-align:center}.env-tab::before{left:50%;margin-left:-6px}.env-tab b{font-size:16px}.env-tab span{font-size:12px}
+  .env{--c0:30%}.env td{display:none;padding:15px 16px}.env td.on{display:table-cell}.env tbody th{padding:15px 8px 15px 16px;background:#fff}
+  .env col:nth-child(n+3){display:none}.env-panel{border-radius:0 0 16px 16px;margin-top:0;border-top:1px solid var(--line)}
+  html[lang="en"] .env{--c0:35%}html[lang="en"] .env tbody th{padding-left:12px;padding-right:4px;font-size:14px}html[lang="en"] .env-tab{padding-left:2px;padding-right:2px}html[lang="en"] .env-tab b{font-size:15px;letter-spacing:-.01em}
+  .j-filter{gap:20px}.j-filter button{white-space:nowrap}html[lang="en"] .j-filter button{font-size:14px}
+  .scale{grid-template-columns:1fr}.sliders{grid-template-columns:1fr;gap:18px}.scope .btn{width:100%}
+  .cat-head{flex-direction:column;gap:8px}.cat-item{grid-template-columns:1fr}.cat-item .mono{text-align:left;grid-row:3;margin-top:-18px}
+  .roles3{grid-template-columns:1fr;gap:14px}.c-tab{padding:12px 6px;font-size:16px}
+  .job button{grid-template-columns:14px minmax(0,1fr)}.job small{grid-column:2;text-align:left;margin-top:-13px}
+  .f-act .btn{flex:1 1 100%}.gates tbody th{font-size:14px}.gates thead th{font-size:10.5px;width:16%}
+  .foot-grid{grid-template-columns:1fr 1fr}.legal{flex-direction:column}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition-duration:.01ms!important;animation:none!important}}
+</style>
+</head>
+<body>
+<a class="skip" id="skip" href="#main" data-en="Skip to main content">跳到主要内容</a>
+
+<header class="nav" id="nav">
+  <div class="wrap">
+    <a class="brand" href="#hero" aria-label="Muchen AI 沐晨AI 首页" data-en-aria="Muchen AI home"><svg class="brand-lockup" viewBox="0 0 348 64" fill="none" aria-hidden="true"><g clip-path="url(#mcClipNav)"><path d="M44.3187 51C45.002 51 45.3437 51 45.4894 51.1425C45.6103 51.2608 45.6655 51.4525 45.626 51.6168C45.5783 51.8151 45.2993 51.9903 44.7412 52.3407C41.0489 54.6588 36.6814 56 32 56C27.3186 56 22.9511 54.6588 19.2588 52.3407C18.7007 51.9903 18.4217 51.8151 18.374 51.6168C18.3345 51.4525 18.3897 51.2608 18.5106 51.1425C18.6563 51 18.998 51 19.6813 51H44.3187ZM51.4011 44C51.8507 44 52.0755 44 52.2091 44.1007C52.3223 44.1861 52.3981 44.3268 52.4071 44.4682C52.4178 44.6352 52.2982 44.8168 52.0591 45.1798C51.4702 46.074 50.8231 46.9264 50.1232 47.7318C50.0393 47.8284 49.9974 47.8766 49.9441 47.913C49.8977 47.9447 49.8435 47.9694 49.7892 47.9836C49.7268 48 49.6609 48 49.5291 48H14.4709C14.3391 48 14.2732 48 14.2108 47.9836C14.1565 47.9694 14.1023 47.9447 14.0559 47.913C14.0026 47.8766 13.9607 47.8284 13.8768 47.7318C13.1769 46.9264 12.5298 46.074 11.9409 45.1798C11.7018 44.8168 11.5822 44.6352 11.5929 44.4682C11.6019 44.3268 11.6777 44.1861 11.7909 44.1007C11.9245 44 12.1493 44 12.5989 44H51.4011ZM54.4902 37C54.8266 37 54.9948 37 55.1145 37.0728C55.217 37.1351 55.298 37.2395 55.333 37.3542C55.3739 37.4882 55.3335 37.6459 55.2528 37.9613C55.0315 38.8267 54.7631 39.6731 54.4506 40.498C54.3837 40.6745 54.3502 40.7628 54.2895 40.8315C54.2368 40.8909 54.1668 40.9393 54.0925 40.9675C54.0068 41 53.9094 41 53.7147 41H10.2853C10.0906 41 9.9932 41 9.9075 40.9675C9.83322 40.9393 9.76319 40.8909 9.71052 40.8315C9.64975 40.7628 9.61631 40.6745 9.54941 40.498C9.23694 39.6731 8.96848 38.8267 8.74716 37.9613C8.66648 37.6459 8.62614 37.4882 8.667 37.3542C8.70198 37.2395 8.78302 37.1351 8.88547 37.0728C9.00517 37 9.17337 37 9.50977 37H54.4902ZM55.1793 30C55.4388 30 55.5686 30 55.6726 30.0509C55.7624 30.0949 55.8408 30.1693 55.8895 30.2566C55.9459 30.3578 55.9526 30.4835 55.966 30.735C55.9883 31.1539 56 31.5756 56 32C56 32.4244 55.9883 32.8461 55.966 33.265C55.9526 33.5165 55.9459 33.6422 55.8895 33.7434C55.8408 33.8307 55.7624 33.9051 55.6726 33.9491C55.5686 34 55.4388 34 55.1793 34H8.8207C8.56118 34 8.43142 34 8.32738 33.9491C8.2376 33.9051 8.15917 33.8307 8.1105 33.7434C8.05411 33.6422 8.04742 33.5165 8.03403 33.265C8.01174 32.8461 8 32.4244 8 32C8 31.5756 8.01174 31.1539 8.03403 30.735C8.04742 30.4835 8.05411 30.3578 8.1105 30.2566C8.15917 30.1693 8.2376 30.0949 8.32738 30.0509C8.43142 30 8.56118 30 8.8207 30H55.1793ZM53.7147 23C53.9094 23 54.0068 23 54.0925 23.0325C54.1668 23.0607 54.2368 23.1091 54.2895 23.1685C54.3502 23.2372 54.3837 23.3255 54.4506 23.502C54.7631 24.3269 55.0315 25.1733 55.2528 26.0387C55.3335 26.3541 55.3739 26.5118 55.333 26.6458C55.298 26.7605 55.217 26.8649 55.1145 26.9272C54.9948 27 54.8266 27 54.4902 27H9.50977C9.17337 27 9.00517 27 8.88547 26.9272C8.78302 26.8649 8.70198 26.7605 8.667 26.6458C8.62614 26.5118 8.66648 26.3541 8.74716 26.0387C8.96848 25.1733 9.23694 24.3269 9.54941 23.502C9.61631 23.3255 9.64975 23.2372 9.71052 23.1685C9.76319 23.1091 9.83322 23.0607 9.9075 23.0325C9.9932 23 10.0906 23 10.2853 23H53.7147ZM49.5291 16C49.6609 16 49.7268 16 49.7892 16.0164C49.8435 16.0306 49.8977 16.0553 49.9441 16.087C49.9974 16.1234 50.0393 16.1716 50.1232 16.2682C50.8231 17.0736 51.4702 17.926 52.0591 18.8202C52.2982 19.1832 52.4178 19.3648 52.4071 19.5318C52.3981 19.6732 52.3223 19.8139 52.2091 19.8993C52.0755 20 51.8507 20 51.4011 20H12.5989C12.1493 20 11.9245 20 11.7909 19.8993C11.6777 19.8139 11.6019 19.6732 11.5929 19.5318C11.5822 19.3648 11.7018 19.1832 11.9409 18.8202C12.5298 17.926 13.1769 17.0736 13.8768 16.2682C13.9607 16.1716 14.0026 16.1234 14.0559 16.087C14.1023 16.0553 14.1565 16.0306 14.2108 16.0164C14.2732 16 14.3391 16 14.4709 16H49.5291ZM32 8C36.6814 8 41.0489 9.34124 44.7412 11.6593C45.2993 12.0097 45.5783 12.1849 45.626 12.3832C45.6655 12.5475 45.6103 12.7392 45.4894 12.8575C45.3437 13 45.002 13 44.3187 13H19.6813C18.998 13 18.6563 13 18.5106 12.8575C18.3897 12.7392 18.3345 12.5475 18.374 12.3832C18.4217 12.1849 18.7007 12.0097 19.2588 11.6593C22.9511 9.34124 27.3186 8 32 8Z" fill="url(#mcLogoNav)"/><path d="M306.719 13C306.13 13 305.603 13.3695 305.403 13.924L292.678 49.1241C292.348 50.0367 293.024 51 293.995 51H298.579C299.177 51 299.709 50.6199 299.903 50.054L302.186 43.396C302.38 42.8301 302.912 42.45 303.51 42.45H316.446C317.045 42.45 317.578 42.8312 317.771 43.3983L320.039 50.0517C320.232 50.6188 320.765 51 321.364 51H326.005C326.976 51 327.652 50.0367 327.322 49.1241L314.597 13.924C314.397 13.3695 313.87 13 313.281 13H306.719ZM306.731 36C305.776 36 305.101 35.0642 305.403 34.1577L308.631 24.4626C309.055 23.1884 310.856 23.1847 311.286 24.4572L314.558 34.1523C314.864 35.0598 314.189 36 313.231 36H306.731Z" fill="currentColor"/><path d="M333.4 51C332.627 51 332 50.3732 332 49.6V14.4C332 13.6268 332.627 13 333.4 13H338.6C339.373 13 340 13.6268 340 14.4V49.6C340 50.3732 339.373 51 338.6 51H333.4Z" fill="currentColor"/><path d="M251.4 51C250.627 51 250 50.3732 250 49.6V14.4C250 13.6268 250.627 13 251.4 13H256.776C257.23 13 257.656 13.2202 257.918 13.5906L272.458 34.1117C273.247 35.2252 275 34.667 275 33.3023V14.4C275 13.6268 275.627 13 276.4 13H280.6C281.373 13 282 13.6268 282 14.4V49.6C282 50.3732 281.373 51 280.6 51H275.24C274.777 51 274.344 50.7713 274.083 50.389L259.556 29.0971C258.78 27.9592 257 28.5087 257 29.8861V49.6C257 50.3732 256.373 51 255.6 51H251.4Z" fill="currentColor"/><path d="M187.4 51C186.627 51 186 50.3732 186 49.6V14.4C186 13.6268 186.627 13 187.4 13H192.1C192.873 13 193.5 13.6268 193.5 14.4V28.6C193.5 29.3732 194.127 30 194.9 30H209.1C209.873 30 210.5 29.3732 210.5 28.6V14.4C210.5 13.6268 211.127 13 211.9 13H216.6C217.373 13 218 13.6268 218 14.4V49.6C218 50.3732 217.373 51 216.6 51H211.9C211.127 51 210.5 50.3732 210.5 49.6V37.4C210.5 36.6268 209.873 36 209.1 36H194.9C194.127 36 193.5 36.6268 193.5 37.4V49.6C193.5 50.3732 192.873 51 192.1 51H187.4Z" fill="currentColor"/><path d="M167.048 51C164.386 51 161.894 50.5257 159.572 49.577C157.251 48.5932 155.22 47.2404 153.479 45.5187C151.772 43.797 150.424 41.7943 149.434 39.5104C148.478 37.1914 148 34.6967 148 32.0264C148 29.3208 148.478 26.8262 149.434 24.5423C150.424 22.2233 151.789 20.203 153.53 18.4813C155.271 16.7596 157.285 15.4244 159.572 14.4757C161.894 13.4919 164.386 13 167.048 13C169.028 13 170.94 13.2811 172.783 13.8433C174.627 14.4055 176.333 15.196 177.904 16.215C179.149 17.0056 180.25 17.9232 181.207 18.9678C181.681 19.4857 181.632 20.279 181.14 20.7804L178.098 23.8797C177.506 24.4825 176.524 24.4223 175.935 23.8169C174.894 22.7473 173.741 21.8999 172.476 21.2746C170.803 20.4313 168.994 20.0097 167.048 20.0097C165.444 20.0097 163.942 20.3259 162.542 20.9584C161.143 21.5557 159.931 22.399 158.907 23.4882C157.883 24.5423 157.08 25.8072 156.5 27.2829C155.92 28.7235 155.63 30.3047 155.63 32.0264C155.63 33.7129 155.92 35.2765 156.5 36.7171C157.114 38.1576 157.934 39.4226 158.958 40.5118C160.016 41.601 161.262 42.4443 162.696 43.0416C164.13 43.6389 165.666 43.9376 167.304 43.9376C169.182 43.9376 170.94 43.5335 172.578 42.7254C173.772 42.1367 174.857 41.3615 175.833 40.3998C176.426 39.8159 177.391 39.7619 177.977 40.3525L180.915 43.3143C181.417 43.8195 181.464 44.6253 180.978 45.1455C180.033 46.1571 178.957 47.0545 177.75 47.8377C176.18 48.8567 174.473 49.6472 172.63 50.2094C170.82 50.7365 168.96 51 167.048 51Z" fill="currentColor"/><path d="M128.976 51C125.916 51 123.259 50.3221 121.005 48.9662C118.783 47.6103 117.06 45.6836 115.836 43.1859C114.612 40.6526 114 37.6911 114 34.3014V14.4C114 13.6268 114.627 13 115.4 13H119.631C120.404 13 121.031 13.6268 121.031 14.4V34.3014C121.031 36.2282 121.327 37.9052 121.971 39.3324C122.647 40.7596 123.581 41.8657 124.773 42.6507C125.997 43.4357 127.39 43.875 129 43.875C130.61 43.875 132.035 43.4357 133.227 42.6507C134.419 41.8657 135.337 40.7596 135.981 39.3324C136.625 37.9052 136.969 36.2282 136.969 34.3014V14.4C136.969 13.6268 137.596 13 138.369 13H142.6C143.373 13 144 13.6268 144 14.4V34.3014C144 37.6554 143.372 40.5991 142.116 43.1324C140.892 45.63 139.153 47.5746 136.899 48.9662C134.676 50.3221 132.035 51 128.976 51Z" fill="currentColor"/><path d="M77.7115 39.3696C78.0261 39.3112 78.3521 39.3707 78.6221 39.5424C78.7683 39.6353 78.9139 39.7336 79.0531 39.8371C79.3539 40.0607 79.5 40.4232 79.5 40.7979C79.5 42.2791 79.5 46.3034 79.5 49.601C79.5 50.3742 78.8732 51 78.1 51H73.4C72.6268 51 72 50.3732 72 49.6V42.6144C72 42.2083 72.1731 41.8179 72.4961 41.5717C74.0039 40.422 75.779 39.7283 77.7115 39.3696ZM110 49.6C110 50.3732 109.373 51 108.6 51H103.9C103.127 51 102.5 50.3732 102.5 49.6V33.9907C102.5 33.7543 102.56 33.5217 102.674 33.3147L107.374 24.7916C108.073 23.5245 110 24.0207 110 25.4676V49.6ZM88.745 26.6247C88.996 27.0157 89.0391 27.5069 88.8433 27.9282C87.9989 29.7444 86.763 31.8347 85.2661 33.2528C84.6645 33.8227 83.7334 33.5585 83.3703 32.8136L82.1584 30.3279C81.5077 28.9931 79.5 29.4564 79.5 30.9414V34.3071C79.5 34.914 79.1107 35.4618 78.517 35.5873C76.6525 35.9813 74.6917 35.826 72.8501 35.1845C72.3257 35.0018 72 34.4915 72 33.9363V14.4C72 13.6268 72.6268 13 73.4 13H79.235C79.7117 13 80.1557 13.2426 80.4132 13.6438L88.745 26.6247Z" fill="currentColor"/><path d="M107.621 13C108.688 13 109.363 14.1466 108.845 15.0797L101.738 27.8776L93.7781 41.5C93.7781 41.5 92.8537 43.4 90.5366 43.4C88.2195 43.4 87.7561 41.5 87.7561 41.5L86.8741 38.3092C86.767 37.9219 86.8315 37.5073 87.0512 37.1708L91.6831 30.0761L101.253 13.6938C101.504 13.2641 101.964 13 102.462 13H107.621Z" fill="currentColor"/><path d="M244.6 45C245.373 45 246 45.6272 246 46.4004V49.5996C246 50.3728 245.373 51 244.6 51H223.4C222.627 51 222 50.3728 222 49.5996V46.4004C222 45.6272 222.627 45 223.4 45H244.6ZM241.6 29.5C242.373 29.5 243 30.1272 243 30.9004V34.5996C243 35.3728 242.373 36 241.6 36H223.4C222.627 36 222 35.3728 222 34.5996V30.9004C222 30.1272 222.627 29.5 223.4 29.5H241.6ZM244.6 13C245.373 13 246 13.6272 246 14.4004V18.0996C246 18.8728 245.373 19.5 244.6 19.5H223.4C222.627 19.5 222 18.8728 222 18.0996V14.4004C222 13.6272 222.627 13 223.4 13H244.6Z" fill="currentColor"/></g><defs><linearGradient id="mcLogoNav" x1="32" y1="8" x2="32" y2="56" gradientUnits="userSpaceOnUse"><stop stop-color="#89D9FF"/><stop offset="1" stop-color="#5238E8"/></linearGradient><clipPath id="mcClipNav"><rect width="348" height="64" fill="white"/></clipPath></defs></svg></a>
+    <nav class="nav-links" aria-label="主导航" data-en-aria="Primary navigation">
+      <a href="#layers" data-spy="layers" data-en="Three Layers">三层演进</a>
+      <a href="#environments" data-spy="environments" data-en="Environments">三种环境</a>
+      <a href="#data" data-spy="data" data-en="Muchen Data">数据资产</a>
+      <a href="#evidence" data-spy="evidence" data-en="Evidence">证据与治理</a>
+      <a href="#contact" data-open="careers" id="navCareers" data-en="Careers">加入我们</a>
+    </nav>
+    <div class="nav-right">
+      <div class="lang" role="group" aria-label="语言" data-en-aria="Language">
+        <button type="button" data-lang="zh" aria-pressed="true">中</button>
+        <button type="button" data-lang="en" aria-pressed="false">EN</button>
+      </div>
+      <a class="btn btn-1" href="#contact" data-open="biz" data-en="Work with us">商务合作</a>
+      <button type="button" class="menu-btn" id="menuOpen" aria-controls="drawer" aria-expanded="false" data-en="Menu">菜单</button>
+    </div>
+  </div>
+</header>
+
+<aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-label="全站导航" data-en-aria="Site navigation" inert>
+  <div class="drawer-head"><strong>Muchen AI</strong><button type="button" class="menu-btn" style="display:block" id="menuClose" data-en="Close">关闭</button></div>
+  <ol class="drawer-nav">
+    <li><a href="#layers" data-en="Three Layers">三层演进</a></li>
+    <li><a href="#environments" data-en="Environments">三种环境</a></li>
+    <li><a href="#data" data-en="Muchen Data">数据资产</a></li>
+    <li><a href="#evidence" data-en="Evidence">证据与治理</a></li>
+    <li><a href="#contact" data-open="careers" data-en="Careers">加入我们</a></li>
+    <li><a href="#contact" data-open="biz" data-en="Work with us">商务合作</a></li>
+  </ol>
+  <p class="drawer-foot" data-en="Chongqing Muchen AI Technology Co., Ltd.">重庆沐晨人工智能科技有限公司</p>
+</aside>
+
+<main id="main" tabindex="-1">
+  <section class="hero" id="hero">
+    <div class="hero-stage"><canvas id="heroPinCanvas" role="img" aria-label="七条晨光地层从数据、评测延伸到开放的真实任务环境，点击可落下 Pin" data-en-aria="Seven bands of morning light run from data through benchmarks into open real-task environments. Click to drop a Pin."></canvas></div>
+    <div class="wrap hero-in">
+      <div class="hero-copy">
+        <h1><span data-en="Muchen AI builds ">沐晨是一家</span><br class="m-br"><span data-en="continuous learning environments ">为人与人工智能</span><br class="d-br zh-br"><span data-en="for humans and ">构建</span><br class="m-br"><span data-en="artificial intelligence.">持续学习环境的公司。</span></h1>
+        <p class="hero-sub"><span data-en="We provide professional task environments, capability verification ">为模型厂商和企业，</span><br class="d-br zh-br"><span data-en="and data intelligence implementation for model labs and enterprises.">提供专业任务环境、能力验证与数据智能实施服务。</span></p>
+        <div class="hero-act">
+          <a class="btn btn-1" href="#contact" data-open="biz" data-en="Start a project">发起项目合作</a>
+          <a class="btn btn-2" href="#data" data-en="Explore 61 assets">浏览 61 项资产</a>
+        </div>
+      </div>
+      <div class="hero-foot">
+        <p class="pin-say"><span data-en="Pin the boundary. Pin what’s possible.">Pin 住边界，Pin 出可能。</span><small data-en="Click the open field to pin a question on it.">在开放的前沿上点一下，落下一个值得回答的问题。</small></p>
+        <div class="hero-ctl">
+          <button type="button" class="ctl" id="dropPin"><i aria-hidden="true"></i><span data-en="Drop a Pin">落一枚 Pin</span></button>
+          <button type="button" class="ctl" id="motionBtn" aria-pressed="false">暂停动效</button>
+        </div>
+        <span class="vh" id="pinLive" role="status" aria-live="polite"></span>
+      </div>
+    </div>
+  </section>
+
+  <div class="body" id="body">
+  <div class="stem" aria-hidden="true"><b id="stemFill"></b></div>
+
+  <section class="sec on-white" id="layers">
+    <div class="wrap">
+      <p class="tag" data-en="01 Three layers of value">01 三层价值演进</p>
+      <div class="split wide">
+        <h2><span data-en="Data records the past. ">数据记录过去，</span><br class="w-br"><span data-en="Evaluation judges the present. ">评测判断当下，</span><br class="w-br"><span data-en="Environments decide the future.">环境决定未来。</span></h2>
+        <p class="lead" data-en="Intelligence grows from real problems, enough practice, reliable feedback and continuous iteration. We bring all four into one system that can run, be verified and keep improving.">智能的成长，离不开真实的问题、充分的实践、可靠的反馈和持续的迭代。我们把这四件事，放进同一个可以运行、可以验证、可以持续改进的系统。</p>
+      </div>
+      <div class="layers">
+        <canvas id="layersCanvas" role="img" aria-label="一枚 Pin 贯穿数据、任务与评测、真实任务环境三层，反馈从环境回流到数据" data-en-aria="One Pin runs through three layers: data, benchmark and environment. Feedback returns from the environment to data."></canvas>
+        <ol class="lay-list" id="layList">
+          <li class="lay" data-layer="0"><button type="button" aria-expanded="false"><span><strong data-en="Layer 1: Data">第一层 · 数据</strong><em data-en="Records what has already happened">记录过去发生了什么</em></span></button>
+            <div class="lay-more"><div><p data-en="Domain specialists, task rules, layered quality gates and version lineage turn existing knowledge and experience into data that can be delivered, traced and reused.">领域专家、任务规则、多层质量门控与版本溯源，把已有的知识与经验，变成可交付、可追溯、可复用的工程化数据。</p></div></div></li>
+          <li class="lay" data-layer="1"><button type="button" aria-expanded="false"><span><strong data-en="Layer 2: Benchmark and Rubric">第二层 · 任务与评测</strong><em data-en="Judges what is possible today">判断当前能做到什么</em></span></button>
+            <div class="lay-more"><div><p data-en="Benchmarks and a four-layer Rubric (capability, task, criterion, operations) define what a capability is and how to judge it. We take on the Last Question: the problems nobody yet knows how to grade.">用 Benchmark 与四层 Rubric（能力、任务、判据、运营）定义什么是能力、如何判断能力，并直面 Last Question：那些还没有人知道该如何评判的难题。</p></div></div></li>
+          <li class="lay on" data-layer="2"><button type="button" aria-expanded="true"><span><strong data-en="Layer 3: RL Environment">第三层 · 真实任务环境</strong><em data-en="Decides what can be learned next">决定未来有机会学会什么</em></span></button>
+            <div class="lay-more"><div><p data-en="Runnable, resettable environments where agents act, fail, receive real feedback and try again. The Pin fixes the task and its boundary. What grows inside that boundary stays open.">在可运行、可重置的 RL 环境里，智能体行动、失败、获得真实反馈，然后再来一次。Pin 住的是任务与边界，边界之内，可能性始终开放。</p></div></div></li>
+        </ol>
+      </div>
+      <div class="values">
+        <div><h3 data-ph data-en="Every real delivery can create four kinds of value.">每一次真实交付，都有机会产生四类价值。</h3>
+          <p data-en="Client data, intellectual property and any reuse of results always depend on actual client authorization.">客户数据、知识产权与成果复用，始终以客户的实际授权为前提。</p></div>
+        <dl class="val-grid">
+          <div><dt data-en="Business">经营价值</dt><dd data-en="Complete the delivery and solve the problem at hand.">完成客户交付，解决眼前的真实问题。</dd></div>
+          <div><dt data-en="Data">数据价值</dt><dd data-en="Learn from authorized tasks, processes and failures.">获得经过授权的专业任务、过程与失败案例。</dd></div>
+          <div><dt data-en="Technology">技术价值</dt><dd data-en="Build reusable tools, environments and verification methods.">形成可以复用的工具、环境与验证方法。</dd></div>
+          <div><dt data-en="Talent">人才价值</dt><dd data-en="Develop people who can take on harder problems.">培养能够处理更复杂问题的人。</dd></div>
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="environments">
+    <div class="wrap">
+      <p class="tag" data-en="02 For models, enterprises and humans">02 三种环境 · 同一套逻辑</p>
+      <div class="split">
+        <h2><span data-en="Three environments, ">三种环境，</span><br class="zh-br"><span data-en="one shared logic.">同一套底层逻辑。</span></h2>
+        <p class="lead" data-en="A model, a team and a person all learn the same way: take on a task, act, receive feedback, try again. Choose one to see how the five elements change.">模型、团队与个人，都在任务、行动、反馈与迭代中获得解决问题的能力。选择一种环境，看五个要素如何变化。</p>
+      </div>
+      <div class="env" id="env">
+        <div class="env-tabs" role="tablist" aria-label="三种环境" data-en-aria="Three environments">
+          <button type="button" class="env-tab" role="tab" id="envT0" aria-controls="envPanel" aria-selected="true" data-env="0"><b data-en="Model labs">模型厂商</b><span data-en="RL environments">RL 环境</span></button>
+          <button type="button" class="env-tab" role="tab" id="envT1" aria-controls="envPanel" aria-selected="false" tabindex="-1" data-env="1"><b data-en="Enterprises">企业客户</b><span data-en="Working environments">智能工作环境</span></button>
+          <button type="button" class="env-tab" role="tab" id="envT2" aria-controls="envPanel" aria-selected="false" tabindex="-1" data-env="2"><b data-en="Our people">沐晨成员</b><span data-en="Growth environments">成长环境</span></button>
+        </div>
+        <table>
+          <caption class="vh" data-en="Five elements compared across three environments">三种环境的五要素对照</caption>
+          <colgroup><col><col><col><col></colgroup>
+          <tbody id="envRows"></tbody>
+        </table>
+        <div class="env-panel" id="envPanel" role="tabpanel" aria-labelledby="envT0" tabindex="0">
+          <div><h3 id="envTitle"></h3><p id="envText"></p></div>
+          <ul id="envList"></ul>
+        </div>
+        <div class="nuance">
+          <div><h4 data-en="Shared method, separate rewards">方法可以共享，奖励函数不能</h4><p data-en="For models, RL means reinforcement learning in the strict sense. Enterprise and people environments borrow its principles of environment design. They never share one reward function.">面向模型的 RL，是严格意义上的强化学习；企业与人的环境，借鉴的是它的环境设计思想。三者不共用同一套奖励函数。</p></div>
+          <div><h4 data-en="People can reshape the environment">人，可以反过来改造环境</h4><p data-en="People have their own will, judgment and goals. They can point out that a task is wrong or a standard is unfair, and help change the rules they work within.">人有自主意愿、价值判断和创造目标的能力。参与者可以指出任务本身是错的、标准是不合理的，并参与改写自己所处的规则。</p></div>
+        </div>
+      </div>
+
+      <div class="loop" id="loop">
+        <div class="split">
+          <h3 style="font-size:clamp(28px,3vw,42px)"><span data-en="A six-stage loop that makes ">六阶段闭环，</span><br class="zh-br"><span data-en="the next delivery better.">让下一次交付变得更好。</span></h3>
+          <p class="lead" data-en="All three environments run on the same engineering loop. Failures come back as harder, better tasks.">三种环境运行在同一个工程闭环上。每一次失败，都会回到起点，成为下一轮更好的任务。</p>
+        </div>
+        <div class="loop-grid">
+          <ol id="stages"></ol>
+          <canvas id="loopCanvas" role="img" aria-label="六阶段闭环：定义、基线、工程、治理、验证、运营，再回到定义" data-en-aria="Six-stage loop: define, baseline, engineer, govern, verify, operate, then back to define"></canvas>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec on-white" id="data">
+    <div class="wrap">
+      <p class="tag" data-en="03 Muchen Data">03 MUCHEN DATA · 数据与环境资产</p>
+      <div class="scale">
+        <div class="big" aria-hidden="true">61</div>
+        <div>
+          <h2><span class="vh">61 </span><span data-en="data and environment assets, ">项数据与环境资产，</span><br class="zh-br"><span data-en="built for real tasks.">为真实任务而建。</span></h2>
+          <div class="scale-side">
+            <div><span class="mono">1,000+</span><p data-en="Specialists, as of August 2026. A National High-Tech Enterprise.">专业团队规模，截至 2026 年 8 月。国家高新技术企业。</p></div>
+            <div><span class="mono">06</span><p data-en="Closed-loop stages, from problem definition to continuous operation.">阶段工程闭环，从问题定义走向持续运营。</p></div>
+          </div>
+        </div>
+      </div>
+      <div class="cat" id="catalog">
+        <div class="cat-tabs" role="tablist" aria-label="五个产品方向" data-en-aria="Five product tracks" id="catTabs"></div>
+        <div role="tabpanel" id="catPanel" aria-labelledby="cat-rl">
+          <div class="cat-head"><h3 id="catLead"></h3><a class="link" href="https://data.muchenai.com" target="_blank" rel="noopener">data.muchenai.com ↗</a></div>
+          <div id="catList"></div>
+          <p class="cat-note" data-en="Six representative items per track. The catalog includes 14 multimodal and 11 benchmark collections, ready-made or built to order.">每个方向展示 6 项代表资产。完整目录含 14 项多模态专题与 11 项 Benchmark 专题，支持成品交付与端到端定制。</p>
+        </div>
+      </div>
+      <div class="scope" id="scope">
+        <div><h3 data-en="Scope your project">初步规划你的项目</h3><output id="scopeSum" for="rDomains rCycles rGate"></output></div>
+        <div class="sliders">
+          <div><label for="rDomains" data-en="Capability domains">涉及能力域</label><b id="vDomains"></b><input type="range" id="rDomains" min="1" max="5" value="2"></div>
+          <div><label for="rCycles" data-en="Iteration cycles">迭代轮次</label><b id="vCycles"></b><input type="range" id="rCycles" min="1" max="8" value="3"></div>
+          <div><label for="rGate" data-en="Isolation level">隔离与门控</label><b id="vGate"></b><input type="range" id="rGate" min="1" max="4" value="3"></div>
+        </div>
+        <button type="button" class="btn btn-1" id="lockBrief"><span data-en="Lock brief">锁定方案，带入咨询</span></button>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec on-mist" id="evidence">
+    <div class="wrap">
+      <p class="tag" data-en="04 Evidence before scale">04 证据与治理</p>
+      <div class="split">
+        <h2><span data-en="Evidence first. ">先有证据，</span><br class="zh-br"><span data-en="Then scale.">再谈规模。</span></h2>
+        <p class="lead" data-en="An environment is only as good as its feedback. We publish a case only after the client has authorized it and the scope, results and IP boundaries are confirmed.">环境的价值，取决于反馈是否真实、标准是否可靠。公开案例只在客户授权、结果口径与知识产权边界逐项确认后发布。</p>
+      </div>
+      <div class="princ">
+        <div><h3 data-en="Client data isolation">客户数据隔离</h3><p data-en="Separate data spaces for each client and project, with least-privilege access.">按客户与项目建立独立数据空间，执行最小权限访问。</p></div>
+        <div><h3 data-en="Authorization boundary">授权边界</h3><p data-en="What may be used, reused or published is written into the contract first.">能否使用、复用与公开，先写进合同，再进入流程。</p></div>
+        <div><h3 data-en="Independent verification">独立验证</h3><p data-en="Holdout sets, dual review and automated Verifiers test each result together.">独立保留集、双人复核与自动 Verifier 共同检验结果。</p></div>
+        <div><h3 data-en="Judgment above metrics">人的判断高于指标</h3><p data-en="When a metric starts to reward the wrong behavior, we change the metric.">当指标开始奖励错误的行为，先改的应该是指标。</p></div>
+      </div>
+      <div class="gov">
+        <div>
+          <h3 data-en="Release and audit gates">验收与授权门控</h3>
+          <p class="cap" data-en="Twelve checks across four gates. An indicative matrix; actual gates follow each project contract.">四道门，十二项检查。此为示意矩阵，具体门控以项目合同为准。</p>
+          <table class="gates">
+            <thead><tr><th><span class="vh" data-en="Check">检查项</span></th><th scope="col">DEFINE</th><th scope="col">PILOT</th><th scope="col">VERIFY</th><th scope="col">OPERATE</th></tr></thead>
+            <tbody id="gateRows"></tbody>
+          </table>
+          <div class="legend"><span><i class="g h"></i><span data-en="Human sign-off">人工签核</span></span><span><i class="g"></i><span data-en="Required check">必检</span></span><span><i class="g n"></i><span data-en="Not at this gate">本阶段不涉及</span></span></div>
+        </div>
+        <div>
+          <h3 data-en="Common questions">常见问题</h3>
+          <div class="faq" id="faq"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="contact">
+    <div class="wrap">
+      <p class="tag" data-en="05 Pin together">05 合作与加入</p>
+      <div class="split">
+        <h2><span data-en="Pin together ">带来真实的问题，</span><br class="zh-br"><span data-en="what comes next.">一起 Pin 出可能。</span></h2>
+        <p class="lead" data-ph data-en="Bring us a capability to verify, a business outcome to improve, or yourself.">一项待验证的模型能力，一个待改善的经营结果，或者，你自己。</p>
+      </div>
+      <div class="join">
+        <div>
+          <div class="c-tabs" role="tablist" aria-label="商务合作与加入我们" data-en-aria="Business and careers">
+            <button type="button" class="c-tab" role="tab" id="tabBiz" aria-controls="panelBiz" aria-selected="true" data-ctab="biz" data-en="Business">商务合作</button>
+            <button type="button" class="c-tab" role="tab" id="tabCareers" aria-controls="panelCareers" aria-selected="false" tabindex="-1" data-ctab="careers" data-en="Careers">加入我们</button>
+          </div>
+          <div class="panel" id="panelBiz" role="tabpanel" aria-labelledby="tabBiz">
+            <form id="bizForm" novalidate>
+              <div class="locked" id="lockedNote" hidden><span id="lockedText"></span></div>
+              <div class="f2">
+                <label><span data-en="Company or team">公司或团队</span><input class="field" name="company" autocomplete="organization" placeholder="公司或团队名称" data-en-ph="Organization name"></label>
+                <label><span data-en="Work email">工作邮箱</span><input class="field" name="email" type="email" autocomplete="email" placeholder="name@company.com"></label>
+              </div>
+              <label><span data-en="What do you need?">合作方向</span>
+                <select class="field" name="topic">
+                  <option data-en="RL environments and Benchmark">RL 环境与 Benchmark</option>
+                  <option data-en="Data delivery and long-term operations">工程化数据交付与长期运营</option>
+                  <option data-en="Enterprise data intelligence and FDE">企业数据智能实施与 FDE 协同</option>
+                  <option data-en="Partnership or expert network">生态合作与专家网络</option>
+                </select></label>
+              <label><span data-en="The problem and your timeline">真实问题与期望周期</span><textarea class="field" name="brief" placeholder="希望改善的模型能力或业务结果、当前阶段与预期时间" data-en-ph="The capability or outcome to improve, current stage and timing"></textarea></label>
+              <div class="f-act"><button type="submit" class="btn btn-1" data-en="Open email draft">生成邮件草稿</button><button type="button" class="btn btn-2 copy" data-en="Copy brief">复制内容</button></div>
+              <div class="status" role="status" aria-live="polite"></div>
+            </form>
+          </div>
+          <div class="panel" id="panelCareers" role="tabpanel" aria-labelledby="tabCareers" hidden>
+            <blockquote class="quote" data-ph data-en="At Muchen, a job title describes the responsibility you hold today. Real tasks open up what you can become.">在沐晨，岗位描述一个人当下承担的责任，真实任务为一个人打开未来的可能。</blockquote>
+            <dl class="roles3">
+              <div><dt data-en="Those who judge">判断者</dt><dd data-ph data-en="Define real problems and what good looks like.">定义真实问题，判断什么是好的结果。</dd></div>
+              <div><dt data-en="Those who build">构建者</dt><dd data-ph data-en="Turn methods into tools, tasks and environments with AI.">用 AI 把方法变成工具、任务与环境。</dd></div>
+              <div><dt data-en="Those who operate">经营者</dt><dd data-ph data-en="Weigh resources and own the outcome.">配置资源，权衡取舍，对结果负责。</dd></div>
+            </dl>
+            <div class="j-filter" role="group" aria-label="招聘类型" data-en-aria="Role type">
+              <button type="button" data-jg="social" aria-pressed="true" data-en="Experienced (9)">社会招聘 (9)</button>
+              <button type="button" data-jg="campus" aria-pressed="false" data-en="2027 campus, interns (3+)">2027 校招与实习 (3+)</button>
+            </div>
+            <div class="jobs" id="jobs"></div>
+            <form id="jobForm" novalidate>
+              <div class="f2">
+                <label><span data-en="Name">姓名</span><input class="field" name="name" autocomplete="name" placeholder="你的姓名" data-en-ph="Your name"></label>
+                <label><span data-en="Email">联系邮箱</span><input class="field" name="email" type="email" autocomplete="email" placeholder="常用邮箱" data-en-ph="Personal or school email"></label>
+              </div>
+              <div class="f2">
+                <label><span data-en="Target role">应聘岗位</span><input class="field" name="role" id="jobRole" placeholder="点选上方岗位或直接填写" data-en-ph="Pick a role above or type one"></label>
+                <label><span data-en="Channel">投递通道</span><select class="field" name="channel" id="jobChannel">
+                  <option value="social" data-en="Experienced hire">社会招聘</option><option value="campus" data-en="2027 campus">2027 届校园招聘</option><option value="intern" data-en="Internship">实习招聘（可转全职）</option></select></label>
+              </div>
+              <label><span data-en="A real problem you have worked on">你解决过的真实问题</span><textarea class="field" name="profile" placeholder="研究方向、代表项目，或一次让你成长的失败" data-en-ph="Research focus, a representative project, or a failure that taught you something"></textarea></label>
+              <div class="f-act"><button type="submit" class="btn btn-1" data-en="Open application draft">生成投递草稿</button><button type="button" class="btn btn-2 copy" data-en="Copy brief">复制内容</button></div>
+              <div class="status" role="status" aria-live="polite"></div>
+            </form>
+          </div>
+        </div>
+        <aside class="offices" aria-labelledby="offH">
+          <h3 id="offH" data-en="Five offices in Chongqing and Chengdu">川渝五个办公地点</h3>
+          <ul>
+            <li class="off hq"><h4 data-en="Chongqing · Hanguo Center HQ">重庆 · 汉国中心总部 HQ</h4><p data-en="22F, Tower A, Hanguo Center, 85 Jinyu Avenue, Liangjiang New Area">两江新区金渝大道 85 号汉国中心 A 栋 22 层</p></li>
+            <li class="off"><h4 data-en="Chongqing · Jinshan Center">重庆 · 金山中心</h4><p data-en="Multimodal data engineering and project operations">多模态数据工程与项目运营</p></li>
+            <li class="off"><h4 data-en="Chongqing · Tiaohuachang Base">重庆 · 挑花厂基地</h4><p data-en="Dedicated delivery with domain specialists">专项交付与领域专家协作</p></li>
+            <li class="off"><h4 data-en="Chongqing · Yuzhong Office">重庆 · 渝中职场</h4><p data-en="Project collaboration and client meetings">项目协作与客户交流</p></li>
+            <li class="off"><h4 data-en="Chengdu · Taipingyang Office">成都 · 太平洋职场</h4><p data-en="Campus hiring, internships and cross-city projects">校园招聘、实习与跨城项目协同</p></li>
+          </ul>
+          <div class="mails">
+            <div><span data-en="Business">商务合作</span><a class="link" href="mailto:snowman@muchenai.cn">snowman@muchenai.cn</a></div>
+            <div><span data-en="Careers">招聘投递</span><a class="link" href="mailto:peter@muchenai.cn">peter@muchenai.cn</a></div>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+  </div>
+</main>
+
+<footer class="footer" id="footer">
+  <div class="wrap">
+    <div class="foot-grid">
+      <div><svg class="brand-lockup" viewBox="0 0 348 64" fill="none" aria-hidden="true"><g clip-path="url(#mcClipFoot)"><path d="M44.3187 51C45.002 51 45.3437 51 45.4894 51.1425C45.6103 51.2608 45.6655 51.4525 45.626 51.6168C45.5783 51.8151 45.2993 51.9903 44.7412 52.3407C41.0489 54.6588 36.6814 56 32 56C27.3186 56 22.9511 54.6588 19.2588 52.3407C18.7007 51.9903 18.4217 51.8151 18.374 51.6168C18.3345 51.4525 18.3897 51.2608 18.5106 51.1425C18.6563 51 18.998 51 19.6813 51H44.3187ZM51.4011 44C51.8507 44 52.0755 44 52.2091 44.1007C52.3223 44.1861 52.3981 44.3268 52.4071 44.4682C52.4178 44.6352 52.2982 44.8168 52.0591 45.1798C51.4702 46.074 50.8231 46.9264 50.1232 47.7318C50.0393 47.8284 49.9974 47.8766 49.9441 47.913C49.8977 47.9447 49.8435 47.9694 49.7892 47.9836C49.7268 48 49.6609 48 49.5291 48H14.4709C14.3391 48 14.2732 48 14.2108 47.9836C14.1565 47.9694 14.1023 47.9447 14.0559 47.913C14.0026 47.8766 13.9607 47.8284 13.8768 47.7318C13.1769 46.9264 12.5298 46.074 11.9409 45.1798C11.7018 44.8168 11.5822 44.6352 11.5929 44.4682C11.6019 44.3268 11.6777 44.1861 11.7909 44.1007C11.9245 44 12.1493 44 12.5989 44H51.4011ZM54.4902 37C54.8266 37 54.9948 37 55.1145 37.0728C55.217 37.1351 55.298 37.2395 55.333 37.3542C55.3739 37.4882 55.3335 37.6459 55.2528 37.9613C55.0315 38.8267 54.7631 39.6731 54.4506 40.498C54.3837 40.6745 54.3502 40.7628 54.2895 40.8315C54.2368 40.8909 54.1668 40.9393 54.0925 40.9675C54.0068 41 53.9094 41 53.7147 41H10.2853C10.0906 41 9.9932 41 9.9075 40.9675C9.83322 40.9393 9.76319 40.8909 9.71052 40.8315C9.64975 40.7628 9.61631 40.6745 9.54941 40.498C9.23694 39.6731 8.96848 38.8267 8.74716 37.9613C8.66648 37.6459 8.62614 37.4882 8.667 37.3542C8.70198 37.2395 8.78302 37.1351 8.88547 37.0728C9.00517 37 9.17337 37 9.50977 37H54.4902ZM55.1793 30C55.4388 30 55.5686 30 55.6726 30.0509C55.7624 30.0949 55.8408 30.1693 55.8895 30.2566C55.9459 30.3578 55.9526 30.4835 55.966 30.735C55.9883 31.1539 56 31.5756 56 32C56 32.4244 55.9883 32.8461 55.966 33.265C55.9526 33.5165 55.9459 33.6422 55.8895 33.7434C55.8408 33.8307 55.7624 33.9051 55.6726 33.9491C55.5686 34 55.4388 34 55.1793 34H8.8207C8.56118 34 8.43142 34 8.32738 33.9491C8.2376 33.9051 8.15917 33.8307 8.1105 33.7434C8.05411 33.6422 8.04742 33.5165 8.03403 33.265C8.01174 32.8461 8 32.4244 8 32C8 31.5756 8.01174 31.1539 8.03403 30.735C8.04742 30.4835 8.05411 30.3578 8.1105 30.2566C8.15917 30.1693 8.2376 30.0949 8.32738 30.0509C8.43142 30 8.56118 30 8.8207 30H55.1793ZM53.7147 23C53.9094 23 54.0068 23 54.0925 23.0325C54.1668 23.0607 54.2368 23.1091 54.2895 23.1685C54.3502 23.2372 54.3837 23.3255 54.4506 23.502C54.7631 24.3269 55.0315 25.1733 55.2528 26.0387C55.3335 26.3541 55.3739 26.5118 55.333 26.6458C55.298 26.7605 55.217 26.8649 55.1145 26.9272C54.9948 27 54.8266 27 54.4902 27H9.50977C9.17337 27 9.00517 27 8.88547 26.9272C8.78302 26.8649 8.70198 26.7605 8.667 26.6458C8.62614 26.5118 8.66648 26.3541 8.74716 26.0387C8.96848 25.1733 9.23694 24.3269 9.54941 23.502C9.61631 23.3255 9.64975 23.2372 9.71052 23.1685C9.76319 23.1091 9.83322 23.0607 9.9075 23.0325C9.9932 23 10.0906 23 10.2853 23H53.7147ZM49.5291 16C49.6609 16 49.7268 16 49.7892 16.0164C49.8435 16.0306 49.8977 16.0553 49.9441 16.087C49.9974 16.1234 50.0393 16.1716 50.1232 16.2682C50.8231 17.0736 51.4702 17.926 52.0591 18.8202C52.2982 19.1832 52.4178 19.3648 52.4071 19.5318C52.3981 19.6732 52.3223 19.8139 52.2091 19.8993C52.0755 20 51.8507 20 51.4011 20H12.5989C12.1493 20 11.9245 20 11.7909 19.8993C11.6777 19.8139 11.6019 19.6732 11.5929 19.5318C11.5822 19.3648 11.7018 19.1832 11.9409 18.8202C12.5298 17.926 13.1769 17.0736 13.8768 16.2682C13.9607 16.1716 14.0026 16.1234 14.0559 16.087C14.1023 16.0553 14.1565 16.0306 14.2108 16.0164C14.2732 16 14.3391 16 14.4709 16H49.5291ZM32 8C36.6814 8 41.0489 9.34124 44.7412 11.6593C45.2993 12.0097 45.5783 12.1849 45.626 12.3832C45.6655 12.5475 45.6103 12.7392 45.4894 12.8575C45.3437 13 45.002 13 44.3187 13H19.6813C18.998 13 18.6563 13 18.5106 12.8575C18.3897 12.7392 18.3345 12.5475 18.374 12.3832C18.4217 12.1849 18.7007 12.0097 19.2588 11.6593C22.9511 9.34124 27.3186 8 32 8Z" fill="url(#mcLogoFoot)"/><path d="M306.719 13C306.13 13 305.603 13.3695 305.403 13.924L292.678 49.1241C292.348 50.0367 293.024 51 293.995 51H298.579C299.177 51 299.709 50.6199 299.903 50.054L302.186 43.396C302.38 42.8301 302.912 42.45 303.51 42.45H316.446C317.045 42.45 317.578 42.8312 317.771 43.3983L320.039 50.0517C320.232 50.6188 320.765 51 321.364 51H326.005C326.976 51 327.652 50.0367 327.322 49.1241L314.597 13.924C314.397 13.3695 313.87 13 313.281 13H306.719ZM306.731 36C305.776 36 305.101 35.0642 305.403 34.1577L308.631 24.4626C309.055 23.1884 310.856 23.1847 311.286 24.4572L314.558 34.1523C314.864 35.0598 314.189 36 313.231 36H306.731Z" fill="currentColor"/><path d="M333.4 51C332.627 51 332 50.3732 332 49.6V14.4C332 13.6268 332.627 13 333.4 13H338.6C339.373 13 340 13.6268 340 14.4V49.6C340 50.3732 339.373 51 338.6 51H333.4Z" fill="currentColor"/><path d="M251.4 51C250.627 51 250 50.3732 250 49.6V14.4C250 13.6268 250.627 13 251.4 13H256.776C257.23 13 257.656 13.2202 257.918 13.5906L272.458 34.1117C273.247 35.2252 275 34.667 275 33.3023V14.4C275 13.6268 275.627 13 276.4 13H280.6C281.373 13 282 13.6268 282 14.4V49.6C282 50.3732 281.373 51 280.6 51H275.24C274.777 51 274.344 50.7713 274.083 50.389L259.556 29.0971C258.78 27.9592 257 28.5087 257 29.8861V49.6C257 50.3732 256.373 51 255.6 51H251.4Z" fill="currentColor"/><path d="M187.4 51C186.627 51 186 50.3732 186 49.6V14.4C186 13.6268 186.627 13 187.4 13H192.1C192.873 13 193.5 13.6268 193.5 14.4V28.6C193.5 29.3732 194.127 30 194.9 30H209.1C209.873 30 210.5 29.3732 210.5 28.6V14.4C210.5 13.6268 211.127 13 211.9 13H216.6C217.373 13 218 13.6268 218 14.4V49.6C218 50.3732 217.373 51 216.6 51H211.9C211.127 51 210.5 50.3732 210.5 49.6V37.4C210.5 36.6268 209.873 36 209.1 36H194.9C194.127 36 193.5 36.6268 193.5 37.4V49.6C193.5 50.3732 192.873 51 192.1 51H187.4Z" fill="currentColor"/><path d="M167.048 51C164.386 51 161.894 50.5257 159.572 49.577C157.251 48.5932 155.22 47.2404 153.479 45.5187C151.772 43.797 150.424 41.7943 149.434 39.5104C148.478 37.1914 148 34.6967 148 32.0264C148 29.3208 148.478 26.8262 149.434 24.5423C150.424 22.2233 151.789 20.203 153.53 18.4813C155.271 16.7596 157.285 15.4244 159.572 14.4757C161.894 13.4919 164.386 13 167.048 13C169.028 13 170.94 13.2811 172.783 13.8433C174.627 14.4055 176.333 15.196 177.904 16.215C179.149 17.0056 180.25 17.9232 181.207 18.9678C181.681 19.4857 181.632 20.279 181.14 20.7804L178.098 23.8797C177.506 24.4825 176.524 24.4223 175.935 23.8169C174.894 22.7473 173.741 21.8999 172.476 21.2746C170.803 20.4313 168.994 20.0097 167.048 20.0097C165.444 20.0097 163.942 20.3259 162.542 20.9584C161.143 21.5557 159.931 22.399 158.907 23.4882C157.883 24.5423 157.08 25.8072 156.5 27.2829C155.92 28.7235 155.63 30.3047 155.63 32.0264C155.63 33.7129 155.92 35.2765 156.5 36.7171C157.114 38.1576 157.934 39.4226 158.958 40.5118C160.016 41.601 161.262 42.4443 162.696 43.0416C164.13 43.6389 165.666 43.9376 167.304 43.9376C169.182 43.9376 170.94 43.5335 172.578 42.7254C173.772 42.1367 174.857 41.3615 175.833 40.3998C176.426 39.8159 177.391 39.7619 177.977 40.3525L180.915 43.3143C181.417 43.8195 181.464 44.6253 180.978 45.1455C180.033 46.1571 178.957 47.0545 177.75 47.8377C176.18 48.8567 174.473 49.6472 172.63 50.2094C170.82 50.7365 168.96 51 167.048 51Z" fill="currentColor"/><path d="M128.976 51C125.916 51 123.259 50.3221 121.005 48.9662C118.783 47.6103 117.06 45.6836 115.836 43.1859C114.612 40.6526 114 37.6911 114 34.3014V14.4C114 13.6268 114.627 13 115.4 13H119.631C120.404 13 121.031 13.6268 121.031 14.4V34.3014C121.031 36.2282 121.327 37.9052 121.971 39.3324C122.647 40.7596 123.581 41.8657 124.773 42.6507C125.997 43.4357 127.39 43.875 129 43.875C130.61 43.875 132.035 43.4357 133.227 42.6507C134.419 41.8657 135.337 40.7596 135.981 39.3324C136.625 37.9052 136.969 36.2282 136.969 34.3014V14.4C136.969 13.6268 137.596 13 138.369 13H142.6C143.373 13 144 13.6268 144 14.4V34.3014C144 37.6554 143.372 40.5991 142.116 43.1324C140.892 45.63 139.153 47.5746 136.899 48.9662C134.676 50.3221 132.035 51 128.976 51Z" fill="currentColor"/><path d="M77.7115 39.3696C78.0261 39.3112 78.3521 39.3707 78.6221 39.5424C78.7683 39.6353 78.9139 39.7336 79.0531 39.8371C79.3539 40.0607 79.5 40.4232 79.5 40.7979C79.5 42.2791 79.5 46.3034 79.5 49.601C79.5 50.3742 78.8732 51 78.1 51H73.4C72.6268 51 72 50.3732 72 49.6V42.6144C72 42.2083 72.1731 41.8179 72.4961 41.5717C74.0039 40.422 75.779 39.7283 77.7115 39.3696ZM110 49.6C110 50.3732 109.373 51 108.6 51H103.9C103.127 51 102.5 50.3732 102.5 49.6V33.9907C102.5 33.7543 102.56 33.5217 102.674 33.3147L107.374 24.7916C108.073 23.5245 110 24.0207 110 25.4676V49.6ZM88.745 26.6247C88.996 27.0157 89.0391 27.5069 88.8433 27.9282C87.9989 29.7444 86.763 31.8347 85.2661 33.2528C84.6645 33.8227 83.7334 33.5585 83.3703 32.8136L82.1584 30.3279C81.5077 28.9931 79.5 29.4564 79.5 30.9414V34.3071C79.5 34.914 79.1107 35.4618 78.517 35.5873C76.6525 35.9813 74.6917 35.826 72.8501 35.1845C72.3257 35.0018 72 34.4915 72 33.9363V14.4C72 13.6268 72.6268 13 73.4 13H79.235C79.7117 13 80.1557 13.2426 80.4132 13.6438L88.745 26.6247Z" fill="currentColor"/><path d="M107.621 13C108.688 13 109.363 14.1466 108.845 15.0797L101.738 27.8776L93.7781 41.5C93.7781 41.5 92.8537 43.4 90.5366 43.4C88.2195 43.4 87.7561 41.5 87.7561 41.5L86.8741 38.3092C86.767 37.9219 86.8315 37.5073 87.0512 37.1708L91.6831 30.0761L101.253 13.6938C101.504 13.2641 101.964 13 102.462 13H107.621Z" fill="currentColor"/><path d="M244.6 45C245.373 45 246 45.6272 246 46.4004V49.5996C246 50.3728 245.373 51 244.6 51H223.4C222.627 51 222 50.3728 222 49.5996V46.4004C222 45.6272 222.627 45 223.4 45H244.6ZM241.6 29.5C242.373 29.5 243 30.1272 243 30.9004V34.5996C243 35.3728 242.373 36 241.6 36H223.4C222.627 36 222 35.3728 222 34.5996V30.9004C222 30.1272 222.627 29.5 223.4 29.5H241.6ZM244.6 13C245.373 13 246 13.6272 246 14.4004V18.0996C246 18.8728 245.373 19.5 244.6 19.5H223.4C222.627 19.5 222 18.8728 222 18.0996V14.4004C222 13.6272 222.627 13 223.4 13H244.6Z" fill="currentColor"/></g><defs><linearGradient id="mcLogoFoot" x1="32" y1="8" x2="32" y2="56" gradientUnits="userSpaceOnUse"><stop stop-color="#C1F1FF"/><stop offset="1" stop-color="#6A4BFF"/></linearGradient><clipPath id="mcClipFoot"><rect width="348" height="64" fill="white"/></clipPath></defs></svg><p data-en="Building continuous learning environments for humans and artificial intelligence.">为人与人工智能，构建持续学习环境。</p></div>
+      <div><h2 data-en="Company">了解沐晨</h2><ul>
+        <li><a href="#layers" data-en="Three Layers">三层演进</a></li><li><a href="#environments" data-en="Environments">三种环境</a></li><li><a href="#evidence" data-en="Evidence">证据与治理</a></li></ul></div>
+      <div><h2>Muchen Data</h2><ul>
+        <li><a href="#catalog" data-track="rl" data-en="RL Environments">强化学习环境</a></li><li><a href="#catalog" data-track="voice" data-en="Voice Agents">语音智能体</a></li><li><a href="https://data.muchenai.com" target="_blank" rel="noopener">data.muchenai.com ↗</a></li></ul></div>
+      <div><h2 data-en="Contact">联系我们</h2><ul>
+        <li><a href="#contact" data-open="biz" data-en="Business">商务合作</a></li><li><a href="#contact" data-open="careers" data-en="Careers">加入我们</a></li></ul></div>
+    </div>
+    <div class="legal"><span data-en="© 2024–2026 Chongqing Muchen AI Technology Co., Ltd.">© 2024–2026 重庆沐晨人工智能科技有限公司</span><span>渝ICP备2025064557号</span></div>
+  </div>
+</footer>
+
+<script>
+(() => {
+'use strict';
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), lerp = (a, b, t) => a + (b - a) * t;
+const smooth = t => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); };
+const el = (tag, cls, txt) => { const n = document.createElement(tag); if (cls) n.className = cls; if (txt !== undefined) n.textContent = txt; return n; };
+/* keep Chinese clauses whole when a heading wraps */
+const phrase = (n, str) => n.replaceChildren(...(/[，]/.test(str) ? str.match(/[^，]+，?/g).map(t => el('span', 'ph', t)) : [str]));
+const TAU = Math.PI * 2, INK = '#0D111A', VIOLET = '#5238E8';
+const SANS = '"Geist","PingFang SC","HarmonyOS Sans SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif', MONO = '"Geist Mono",ui-monospace,Menlo,Consolas,monospace';
+
+/* ---------- language: Chinese lives in the markup, English in data-en ---------- */
+let lang = 'zh';
+const L = pair => pair[lang === 'en' ? 1 : 0];
+const onLang = [];
+const TITLE = ['沐晨AI · 为人与人工智能构建持续学习环境', 'Muchen AI · Continuous learning environments for humans and AI'];
+const DESC = ['沐晨是一家为人与人工智能构建持续学习环境的公司，为模型厂商和企业提供专业任务环境、能力验证与数据智能实施服务。', 'Muchen AI builds continuous learning environments for humans and artificial intelligence, serving model labs and enterprises.'];
+const txt = $$('[data-en]').map(n => [n, n.textContent, n.dataset.en]);
+const aria = $$('[data-en-aria]').map(n => [n, n.getAttribute('aria-label'), n.dataset.enAria]);
+const phs = $$('[data-en-ph]').map(n => [n, n.placeholder, n.dataset.enPh]);
+function setLang(next, save) {
+  lang = next;
+  const i = lang === 'en' ? 2 : 1;
+  document.documentElement.lang = lang === 'en' ? 'en' : 'zh-CN';
+  document.title = L(TITLE); $('meta[name=description]').content = L(DESC);
+  txt.forEach(t => { if (t[0].hasAttribute('data-ph')) phrase(t[0], t[i]); else t[0].textContent = t[i]; });
+  aria.forEach(t => t[0].setAttribute('aria-label', t[i]));
+  phs.forEach(t => { t[0].placeholder = t[i]; });
+  $$('[data-lang]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lang === lang)));
+  onLang.forEach(f => f());
+  if (save) {
+    try { localStorage.setItem('muchen_lang', lang); } catch (e) { /* storage unavailable */ }
+    const u = new URL(location.href);
+    if (u.searchParams.has('lang')) { u.searchParams.set('lang', lang); try { history.replaceState(null, '', u); } catch (e) { /* file:// */ } }
+  }
+}
+function firstLang() {
+  const q = new URLSearchParams(location.search).get('lang');
+  if (q === 'zh' || q === 'en') return q;
+  try { const s = localStorage.getItem('muchen_lang'); if (s === 'zh' || s === 'en') return s; } catch (e) { /* storage unavailable */ }
+  return (navigator.language || 'zh').toLowerCase().startsWith('zh') ? 'zh' : 'en';
+}
+$$('[data-lang]').forEach(b => b.addEventListener('click', () => setLang(b.dataset.lang, true)));
+
+/* ---------- tabs with arrow keys ---------- */
+function tabKeys(list, pick) {
+  list.forEach((t, i) => t.addEventListener('keydown', e => {
+    const d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
+    let n = d ? (i + d + list.length) % list.length : e.key === 'Home' ? 0 : e.key === 'End' ? list.length - 1 : -1;
+    if (n < 0) return;
+    e.preventDefault(); pick(n); list[n].focus();
+  }));
+}
+const markTabs = (list, k) => list.forEach((t, i) => { t.setAttribute('aria-selected', String(i === k)); t.tabIndex = i === k ? 0 : -1; });
+
+/* ---------- nav, stem, drawer ---------- */
+const nav = $('#nav'), secs = $$('.sec'), stemFill = $('#stemFill'), body = $('#body');
+function onScroll() {
+  nav.classList.toggle('scrolled', scrollY > 12);
+  const mark = innerHeight * .55, b = body.getBoundingClientRect();
+  stemFill.style.transform = `scaleY(${clamp((mark - b.top) / b.height, 0, 1)})`;
+  let cur = '';
+  secs.forEach(s => { const on = s.getBoundingClientRect().top + 130 < mark; s.classList.toggle('lit', on); if (on) cur = s.id; });
+  if (b.bottom < 0) cur = '';
+  $$('[data-spy]').forEach(a => { const on = a.dataset.spy === cur; a.classList.toggle('current', on); if (on) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
+}
+addEventListener('scroll', onScroll, { passive: true }); addEventListener('resize', onScroll);
+
+const drawer = $('#drawer'), menuOpen = $('#menuOpen'), behind = [nav, $('#main'), $('#footer'), $('#skip')];
+function setDrawer(open, refocus = true) {
+  drawer.inert = !open; drawer.classList.toggle('open', open);
+  behind.forEach(n => { n.inert = open; });
+  document.documentElement.classList.toggle('modal-open', open);
+  menuOpen.setAttribute('aria-expanded', String(open));
+  if (open) $('#menuClose').focus(); else if (refocus) menuOpen.focus();
+}
+menuOpen.addEventListener('click', () => setDrawer(true));
+$('#menuClose').addEventListener('click', () => setDrawer(false));
+drawer.addEventListener('click', e => { if (e.target.closest('a')) setDrawer(false, false); });
+addEventListener('keydown', e => { if (e.key === 'Escape' && drawer.classList.contains('open')) setDrawer(false); });
+matchMedia('(min-width:1081px)').addEventListener('change', e => { if (e.matches && drawer.classList.contains('open')) setDrawer(false, false); });
+
+/* ---------- shared canvas stage ---------- */
+const rm = matchMedia('(prefers-reduced-motion: reduce)');
+let paused = rm.matches;
+const stages = [];
+function stage(cv, layout, draw) {
+  const c = cv.getContext('2d'), s = { cv, c, W: 0, H: 0, t: 0, still: () => paused };
+  let raf = 0, last = 0, seen = false;
+  function paint() { if (s.W) { c.setTransform(s.d, 0, 0, s.d, 0, 0); c.clearRect(0, 0, s.W, s.H); draw(s, c); } }
+  function frame(ms) { raf = 0; s.t += Math.min(.05, last ? (ms - last) / 1000 : .016); last = ms; paint(); run(); }
+  function run() { if (!raf && seen && !paused && !document.hidden) raf = requestAnimationFrame(frame); }
+  s.kick = () => { if (paused) { if (raf) { cancelAnimationFrame(raf); raf = 0; } paint(); } else { last = 0; run(); } };
+  new ResizeObserver(() => {
+    s.W = cv.clientWidth; s.H = cv.clientHeight; s.d = Math.min(devicePixelRatio || 1, 2);
+    cv.width = Math.round(s.W * s.d); cv.height = Math.round(s.H * s.d);
+    if (s.W) { layout(s, c); paint(); }
+  }).observe(cv);
+  new IntersectionObserver(es => { seen = es[es.length - 1].isIntersecting; last = 0; run(); }, { rootMargin: '80px' }).observe(cv);
+  document.addEventListener('visibilitychange', () => { last = 0; run(); });
+  onLang.push(() => { if (s.W) { layout(s, c); paint(); } });
+  stages.push(s); return s;
+}
+const motionBtn = $('#motionBtn');
+function motionLabel() { motionBtn.textContent = L(paused ? ['播放动效', 'Play motion'] : ['暂停动效', 'Pause motion']); motionBtn.setAttribute('aria-pressed', String(paused)); }
+function setPaused(p) { paused = p; motionLabel(); stages.forEach(s => s.kick()); }
+motionBtn.addEventListener('click', () => setPaused(!paused));
+rm.addEventListener('change', e => setPaused(e.matches));
+onLang.push(motionLabel);
+if (document.fonts) document.fonts.ready.then(() => { if (paused) stages.forEach(s => s.kick()); });
+
+/* The logo is a disc of seven strata on a 48-unit grid. Every diagram uses these exact proportions. */
+const BANDS = [[0, 5], [8, 12], [15, 19], [22, 26], [29, 33], [36, 40], [43, 48]];
+const layerOf = b => b < 3 ? 2 : b < 5 ? 1 : 0;           // top three: environment, middle two: benchmark, bottom two: data
+function dawn(c, y0, y1) { const g = c.createLinearGradient(0, y0, 0, y1); g.addColorStop(0, '#B4ECFF'); g.addColorStop(.5, '#7C9BFF'); g.addColorStop(1, VIOLET); return g; }
+function dot(c, x, y, r, fill) { c.beginPath(); c.arc(x, y, r, 0, TAU); c.fillStyle = fill; c.fill(); }
+function pinHead(c, x, y, r) { dot(c, x, y, r + 2.5, '#fff'); c.save(); c.shadowColor = 'rgba(82,56,232,.35)'; c.shadowBlur = 10; c.shadowOffsetY = 3; dot(c, x, y, r, dawn(c, y - r, y + r)); c.restore(); }
+function pinFoot(c, x, y, a = 1) { c.globalAlpha = a; c.beginPath(); c.ellipse(x, y, 9, 3.6, 0, 0, TAU); c.strokeStyle = VIOLET; c.lineWidth = 1.2; c.stroke(); dot(c, x, y, 2.6, INK); c.globalAlpha = 1; }
+
+/* ---------- hero: the logo's strata open into a field, Pins hold it in place ---------- */
+(function hero() {
+  const cv = $('#heroPinCanvas');
+  const Q = [
+    [['这段经验，被完整记录了吗？', 'Was this experience fully recorded?'], ['失败的过程，也留下来了吗？', 'Did we keep the failures too?']],
+    [['怎样才算真正做到？', 'What does “done” really mean?'], ['它会在哪一步失败？', 'At which step does it break?'], ['谁来检验评判者？', 'Who verifies the judge?']],
+    [['它还有机会学会什么？', 'What could it still learn?'], ['规则本身，是对的吗？', 'Are the rules themselves right?'], ['最后一道难题，是什么？', 'What is the Last Question?']]
+  ];
+  const NAMES = [['数据', 'Data'], ['评测', 'Benchmark'], ['环境', 'Environment']];
+  const SHORT = [['记录过去', 'The past'], ['判断当下', 'The present'], ['打开未来', 'The future']];
+  const LABEL = [['01 DATA', ['记录过去', 'Records the past']], ['02 BENCHMARK', ['判断当下', 'Judges the present']], ['03 RL ENVIRONMENT', ['打开未来', 'Opens the future']]];
+  const qi = [0, 0, 0]; let user = [], ptr = null, ghostFrom = null, G = {};
+
+  function layout(s, c) {
+    const { W, H } = s, m = W < 700, stacked = innerWidth <= 1100;
+    const R = stacked ? Math.min(W * .25, H * .30) : Math.min(W * .155, H * .255);
+    const cx = stacked ? W * (m ? .58 : .53) : Math.min(W * .705, W / 2 + 330), cy = stacked ? H * .57 : H * .525;
+    G = { m, stacked, R, cx, cy, k: stacked ? (m ? .5 : .75) : 1, spread: stacked ? W * .42 : W * .3 };
+    const f = (x, u, l) => fan(x, cy - R + u / 24 * R, l);
+    const x1 = stacked ? W * (m ? .075 : .1) : Math.max(W * .33, 478), x2 = cx - R * .42, x3 = W * (m ? .93 : .915);
+    G.feet = [{ x: x1, y: f(x1, 38, 0), top: m ? 48 : 76, l: 0 }, { x: x2, y: f(x2, 24, 1), l: 1 }, { x: x3, y: f(x3, 5.5, 2), top: m ? 40 : 64, l: 2 }];
+    G.feet[1].top = G.feet[1].y - (cy - R) + (m ? 26 : 44);
+    // if the two upper labels would meet, lift the last Pin clear of the second
+    const wide = (i, mono, sans) => { c.font = mono; const a = c.measureText(LABEL[i][0]).width; c.font = sans; return Math.max(a, c.measureText(L(m ? SHORT[i] : LABEL[i][1])).width) + (m ? 12 : 18); };
+    const fm = `500 ${m ? 11 : 13}px ${MONO}`, fs = `600 ${m ? 12.5 : 16}px ${SANS}`, [, b2, b3] = G.feet;
+    if (b2.x + wide(1, fm, fs) + 14 > b3.x - wide(2, fm, fs)) b3.top = Math.max(b3.top, b3.y - (b2.y - b2.top) + (m ? 38 : 48));
+    if (stacked) b3.top = Math.min(b3.top, b3.y - (m ? 46 : 66));
+    user.forEach(p => { p.x = p.fx * W; p.y = p.fy * H; });
+  }
+  function fan(x, base, l) {                              // strata open wider the further they travel from the disc
+    const dx = x - G.cx, o = smooth((Math.abs(dx) - G.R * .9) / G.spread);
+    const k = l === 2 ? (dx > 0 ? (G.stacked ? .7 : 1.15) : .2) : l === 1 ? (dx > 0 ? .55 : .15) : .22;
+    return G.cy + (base - G.cy) * (1 + k * o) + (l === 0 && dx < 0 && !G.stacked ? o * G.R * .17 : 0);
+  }
+  function warp(x, y, l, seed, t, pins, gain = 1) {       // slow evolution, calmed and gathered by Pins
+    const far = .14 + .86 * smooth((Math.abs(x - G.cx) - G.R * .75) / (G.R * .8));
+    const amp = [1.5, 3.4, 13][l] * far * G.k * gain;
+    let calm = 1, pull = 0;
+    for (const p of pins) {
+      const dx = x - p.x, dy = y - p.y;
+      if (dx < 190 && dx > -190 && dy < 130 && dy > -130) {
+        const g = p.e * Math.exp(-dx * dx / (5600 * G.k)) * Math.exp(-dy * dy / (2600 * G.k));
+        calm *= 1 - .85 * g; pull -= dy * .5 * g;
+      }
+      if (p.age < 3.2) {
+        const r = Math.hypot(dx, dy * 1.5), q = r - p.age * 190;
+        if (q < 80 && q > -80) pull += Math.sin(q * .11) * 6.5 * p.w * Math.exp(-q * q / 1500) * Math.exp(-p.age * .9);
+      }
+    }
+    const n = Math.sin(x * .0062 + seed * .9 - t * .42) + .55 * Math.sin(x * .0131 - seed * 1.7 - t * .27) + (l === 2 ? .5 * Math.sin(x * .0037 + seed * 2.3 + t * .2) : 0);
+    return y + n * amp * calm + pull;
+  }
+  const live = (s, pins) => pins.map(p => { const age = s.still() ? 9 : s.t - p.born; return Object.assign(p, { age, e: age < 0 ? 0 : smooth(age / .7) * (p.life ? clamp((p.life - age) / .7, 0, 1) : 1), w: p.life ? .45 : 1 }); }).filter(p => p.age >= 0);
+
+  const S = stage(cv, layout, draw);
+  let fixed = null;
+  function draw(s, c) {
+    const { W, H, t } = s, { cx, cy, R, m, feet } = G;
+    if (!fixed) fixed = feet.map((_, i) => ({ born: .35 + i * .45 }));
+    user = user.filter(p => !(p.life && s.t - p.born > p.life));
+    feet.forEach((f, i) => { fixed[i].x = f.x; fixed[i].y = f.y; });
+    const pF = live(s, fixed), pU = live(s, user), pins = pF.concat(pU), step = m ? 7 : 9;
+
+    // morning light
+    let g = c.createRadialGradient(cx, cy, R * .5, cx, cy, R * 2.5);
+    g.addColorStop(0, 'rgba(193,241,255,.75)'); g.addColorStop(.42, 'rgba(175,205,255,.26)'); g.addColorStop(1, 'rgba(245,247,251,0)');
+    c.fillStyle = g; c.fillRect(0, 0, W, H);
+
+    // field: records are dotted, measures are ruled, environments flow
+    const inkOf = ['82,56,232', '84,110,238', '46,142,214'], leftFade = G.stacked ? [[-.1, 0], [0, .16], [.12, .34]] : [[0, .05], [.44, .57], [.525, .64]];
+    BANDS.forEach((bd, b) => {
+      const l = layerOf(b), n = l === 0 ? 4 : l === 1 ? 3 : 5, a = [.72, .5, .5][l];
+      g = c.createLinearGradient(0, 0, W, 0);
+      const [f0, f1] = leftFade[l];
+      g.addColorStop(clamp(f0, 0, 1), `rgba(${inkOf[l]},${f0 < 0 ? a * .6 : 0})`); g.addColorStop(f1, `rgba(${inkOf[l]},${a})`); g.addColorStop(.9, `rgba(${inkOf[l]},${a})`); g.addColorStop(1, `rgba(${inkOf[l]},${a * .35})`);
+      c.strokeStyle = g; c.lineCap = 'round';
+      const xs = Math.max(0, W * f0);
+      for (let i = 0; i < n; i++) {
+        const u = lerp(bd[0], bd[1], n === 1 ? .5 : i / (n - 1)), base = cy - R + u / 24 * R, seed = l === 2 ? b * 1.3 + i * .22 : b;
+        c.beginPath();
+        for (let x = xs; x <= W + step; x += step) { const y = warp(x, fan(x, base, l), l, seed, t, pins); x === xs ? c.moveTo(x, y) : c.lineTo(x, y); }
+        if (l === 0) { c.setLineDash([.1, m ? 5 : 7]); c.lineDashOffset = -t * (5 + i); c.lineWidth = m ? 1.5 : 2; } else { c.setLineDash([]); c.lineWidth = l === 1 ? (i === 1 ? .7 : 1) : .95; }
+        c.stroke();
+      }
+      c.setLineDash([]);
+      if (l === 1) {                                      // ruler marks
+        c.lineWidth = 1; c.beginPath();
+        const gap = m ? 9 : 13, base = cy - R + bd[1] / 24 * R;
+        for (let k = Math.ceil(xs / gap); k * gap < W; k++) { const x = k * gap; if (Math.abs(x - cx) < R * .9) continue; const y = warp(x, fan(x, base, 1), 1, b, t, pins), h = (k % 10 === 0 ? 11 : k % 5 === 0 ? 7.5 : 4) * (m ? .7 : 1); c.moveTo(x, y); c.lineTo(x, y - h); }
+        c.stroke();
+      }
+    });
+
+    // disc: the Muchen mark itself, breathing with the field
+    c.save(); c.beginPath(); c.arc(cx, cy, R, 0, TAU); c.clip();
+    c.fillStyle = 'rgba(250,252,255,.93)'; c.fillRect(cx - R, cy - R, R * 2, R * 2);
+    c.fillStyle = dawn(c, cy - R, cy + R);
+    BANDS.forEach((bd, b) => {
+      const l = layerOf(b), y0 = cy - R + bd[0] / 24 * R - (b ? 0 : 20), y1 = cy - R + bd[1] / 24 * R + (b === 6 ? 20 : 0);
+      c.beginPath();
+      for (let x = cx - R - 4; x <= cx + R + 4; x += 6) { const y = warp(x, y0, l, b, t, pins); x < cx - R ? c.moveTo(x, y) : c.lineTo(x, y); }
+      for (let x = cx + R + 4; x >= cx - R - 4; x -= 6) c.lineTo(x, warp(x, y1, l, b, t, pins));
+      c.fill();
+    });
+    c.restore();
+
+    // trajectories climb from data, through benchmark, into open environments
+    const kx = [-20, feet[0].x, feet[1].x, feet[2].x, W + 30], end = feet[2].y - 26 * G.k, off = [16, 7, 11, 25, 46].map(v => v * G.k);
+    const path = (j, x) => {
+      const o = j - 2; let i = 0; while (i < 3 && x > kx[i + 1]) i++;
+      const u = smooth((x - kx[i]) / (kx[i + 1] - kx[i])), ys = [feet[0].y + 4, feet[0].y, feet[1].y, feet[2].y, end];
+      return warp(x, lerp(ys[i] + o * off[i], ys[i + 1] + o * off[i + 1], u), i > 1 ? 2 : i, 9 + j, t, pins, o ? .8 : .25);
+    };
+    const tg = c.createLinearGradient(0, 0, W, 0); tg.addColorStop(0, 'rgba(82,56,232,0)'); tg.addColorStop(.14, VIOLET); tg.addColorStop(.62, '#5B7DF6'); tg.addColorStop(1, '#2FA5E3');
+    const trace = () => { for (let j = 0; j < 5; j++) { c.beginPath(); for (let x = -6; x <= W + 8; x += 7) { const y = path(j, x); x < 0 ? c.moveTo(x, y) : c.lineTo(x, y); } c.globalAlpha = j === 2 ? 1 : .42; c.lineWidth = j === 2 ? (m ? 1.8 : 2.4) : 1; c.stroke(); } c.globalAlpha = 1; };
+    c.save(); c.beginPath(); c.rect(0, 0, W, H); c.arc(cx, cy, R, 0, TAU, true); c.clip('evenodd'); c.strokeStyle = tg; trace(); c.restore();
+    c.save(); c.beginPath(); c.arc(cx, cy, R, 0, TAU); c.clip(); c.strokeStyle = '#fff'; trace(); c.restore();
+    for (let i = 0; i < 7; i++) {
+      const x = ((i / 7 + t * .035) % 1) * (W + 40) - 20, j = i % 2 ? 2 : (i / 2 + 1) % 5 | 0, y = path(j, x), inD = Math.hypot(x - cx, y - cy) < R;
+      dot(c, x, y, m ? 2.2 : 3, inD ? '#fff' : x < cx ? VIOLET : '#2F93DC');
+    }
+
+    // crystallised nodes around each dropped Pin
+    pU.forEach(p => {
+      if (p.life) return;
+      const z = m ? .66 : 1, slots = {};
+      [-60, -31, 31, 60].forEach((dx, q) => {
+        const x = p.x + dx * z, ys = [];
+        for (let k = 0; k < 5; k++) ys.push(path(k, x));
+        BANDS.forEach((bd, b) => { const l = layerOf(b); [bd[0], (bd[0] + bd[1]) / 2, bd[1]].forEach(u => ys.push(warp(x, fan(x, cy - R + u / 24 * R, l), l, b, t, pins))); });
+        [-32, 0, 32].forEach((dy, w) => {                 // the nearest real line to each lattice point, or nothing
+          const goal = p.y + dy * z * (q === 0 || q === 3 ? .62 : 1), y = ys.reduce((m0, v) => Math.abs(v - goal) < Math.abs(m0 - goal) ? v : m0, 1e6);
+          if (Math.abs(y - goal) < 15 * z) slots[q + '-' + w] = [x, y];
+        });
+      });
+      const link = (A, B, d) => { if (!A || !B) return; const e = clamp((p.age - d) / .35, 0, 1); if (!e) return; c.strokeStyle = `rgba(82,56,232,${.5 * e})`; c.lineWidth = 1; c.beginPath(); c.moveTo(A[0], A[1]); c.lineTo(lerp(A[0], B[0], e), lerp(A[1], B[1], e)); c.stroke(); };
+      const o = [p.x, p.y], g2 = (q, w) => slots[q + '-' + w];
+      for (let w = 0; w < 3; w++) { link(o, g2(1, w), .35 + w * .07); link(o, g2(2, w), .35 + w * .07); link(g2(1, w) || o, g2(0, w), .7 + w * .07); link(g2(2, w) || o, g2(3, w), .7 + w * .07); }
+      Object.keys(slots).forEach(k => { const [x, y] = slots[k], e = clamp((p.age - (/^[12]/.test(k) ? .6 : .95)) / .25, 0, 1); if (e) { dot(c, x, y, 4 * e * (m ? .8 : 1), '#fff'); dot(c, x, y, 2.7 * e * (m ? .8 : 1), VIOLET); } });
+    });
+    // ripples
+    pins.forEach(p => { if (p.age < 2.6) { const r = p.age * 150; c.beginPath(); c.ellipse(p.x, p.y, r, r * .62, 0, 0, TAU); c.strokeStyle = `rgba(92,125,246,${.4 * p.w * (1 - p.age / 2.6)})`; c.lineWidth = 1.2; c.stroke(); } });
+
+    // Pins
+    const drop = p => 1 - Math.pow(1 - clamp(p.age / .55, 0, 1), 3);
+    const pinAt = (p, len, r) => { const d = drop(p), fy = p.y - (1 - d) * 70, a = clamp(p.age / .2, 0, 1) * (p.life ? p.e : 1); c.globalAlpha = a; c.strokeStyle = INK; c.lineWidth = 1.3; c.beginPath(); c.moveTo(p.x, fy); c.lineTo(p.x, fy - len); c.stroke(); if (d > .9) pinFoot(c, p.x, p.y, a); c.globalAlpha = a; pinHead(c, p.x, fy - len, r); c.globalAlpha = 1; };
+    pF.forEach((p, i) => {
+      const f = feet[i], len = f.top; pinAt(p, len, m ? 5.5 : 7.5);
+      c.globalAlpha = smooth((p.age - .3) / .4);
+      const right = i === 2, x = p.x + (right ? -1 : 1) * (m ? 12 : 18), y = p.y - len;
+      c.textAlign = right ? 'right' : 'left'; c.textBaseline = 'alphabetic';
+      c.font = `500 ${m ? 11 : 13}px ${MONO}`; c.fillStyle = VIOLET; c.lineJoin = 'round'; c.lineWidth = 5; c.strokeStyle = 'rgba(250,252,255,.88)'; c.strokeText(LABEL[i][0], x, y - (m ? 1 : 2)); c.fillText(LABEL[i][0], x, y - (m ? 1 : 2));
+      c.font = `600 ${m ? 12.5 : 16}px ${SANS}`; c.fillStyle = INK; const second = L(m ? SHORT[i] : LABEL[i][1]); c.strokeText(second, x, y + (m ? 14 : 19)); c.fillText(second, x, y + (m ? 14 : 19)); c.globalAlpha = 1;
+    });
+    const kept = pU.filter(p => !p.life);
+    pU.forEach(p => pinAt(p, p.life ? 26 : m ? 34 : 44, p.life ? 4 : m ? 5.5 : 7));
+    const last = kept[kept.length - 1];
+    if (last) {                                           // only the newest Pin speaks
+      const str = L(last.q), a = smooth((last.age - .35) / .35); c.font = `600 ${m ? 13 : 15.5}px ${SANS}`;
+      const w = c.measureText(str).width + 26, h = m ? 34 : 40, x = clamp(last.x - w / 2, 10, W - w - 10), above = last.y - (m ? 34 : 44) - h - 14, below = last.y + 16;
+      const hits = y => y < (G.stacked ? 6 : 84) || y + h > H - 6 || feet.some((f, i) => { const hx = f.x, hy = f.y - f.top, lw = m ? 118 : 170, x0 = i === 2 ? hx - lw : hx - 12, x1 = i === 2 ? hx + 12 : hx + lw; return x < x1 && x + w > x0 && y < hy + 26 && y + h > hy - 16; });
+      const y = hits(above) && !hits(below) ? below : Math.max(above, 6);
+      c.globalAlpha = a; c.shadowColor = 'rgba(40,40,110,.18)'; c.shadowBlur = 18; c.shadowOffsetY = 5; c.fillStyle = '#fff'; c.beginPath(); c.roundRect(x, y, w, h, 10); c.fill(); c.shadowColor = 'transparent';
+      c.fillStyle = INK; c.textAlign = 'left'; c.textBaseline = 'middle'; c.fillText(str, x + 13, y + h / 2 + 1); c.globalAlpha = 1;
+    }
+    if (ptr && !m) {                                      // preview
+      c.setLineDash([3, 4]); c.strokeStyle = 'rgba(13,17,26,.55)'; c.lineWidth = 1.1; c.beginPath(); c.moveTo(ptr.x, ptr.y); c.lineTo(ptr.x, ptr.y - 44); c.stroke(); c.setLineDash([]); dot(c, ptr.x, ptr.y - 44, 6, '#fff'); c.beginPath(); c.arc(ptr.x, ptr.y - 44, 5, 0, TAU); c.strokeStyle = VIOLET; c.lineWidth = 1.5; c.stroke(); pinFoot(c, ptr.x, ptr.y, .6);
+    }
+  }
+  function dropPin(x, y) {
+    const { W, H } = S, u = l => fan(x, G.cy - G.R + l / 24 * G.R, l > 34 ? 0 : l > 20 ? 1 : 2);
+    x = clamp(x, 16, W - 16); y = clamp(y, G.stacked ? 60 : 130, H - (G.stacked ? 16 : 40));
+    const l = y > u(34.5) ? 0 : y > u(20.5) ? 1 : 2, q = Q[l][qi[l]++ % Q[l].length];
+    user.push({ x, y, fx: x / W, fy: y / H, born: S.t, q });
+    const kept = user.filter(p => !p.life); if (kept.length > 5) user.splice(user.indexOf(kept[0]), 1);
+    cv.dataset.pins = String(user.filter(p => !p.life).length);
+    $('#pinLive').textContent = `${L(NAMES[l])}: ${L(q)}`;
+    if (paused) S.kick();
+  }
+  const at = e => { const r = cv.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
+  cv.addEventListener('click', e => { const p = at(e); dropPin(p.x, p.y); });
+  cv.addEventListener('pointermove', e => {
+    if (e.pointerType === 'touch') return;
+    ptr = at(e);
+    if (paused) { S.kick(); return; }
+    if (!ghostFrom || Math.hypot(ptr.x - ghostFrom.x, ptr.y - ghostFrom.y) > 190) { if (ghostFrom) user.push({ x: ptr.x, y: ptr.y, fx: ptr.x / S.W, fy: ptr.y / S.H, born: S.t, life: 2.4 }); ghostFrom = { ...ptr }; }
+  });
+  cv.addEventListener('pointerleave', () => { ptr = ghostFrom = null; if (paused) S.kick(); });
+  const spots = [[.86, 14], [.57, 27], [.79, 40], [.95, 24], [.18, 40], [.88, 32]]; let si = 0;
+  $('#dropPin').addEventListener('click', () => { const [fx, u] = spots[si++ % spots.length], x = fx * S.W; dropPin(x, fan(x, G.cy - G.R + u / 24 * G.R, u > 34 ? 0 : u > 20 ? 1 : 2)); });
+})();
+
+/* ---------- 01: one Pin through three layers ---------- */
+(function layers() {
+  const cv = $('#layersCanvas'), items = $$('.lay'); let sel = 2, pos = [0, 0, 1], G = {};
+  const NAME = [[['数据', 'Data'], ['记录过去', 'the past']], [['任务与评测', 'Benchmark'], ['判断当下', 'the present']], [['真实任务环境', 'RL Environment'], ['打开未来', 'the future']]];
+  const LANES = [['能力', 'Capability'], ['任务', 'Task'], ['判据', 'Criterion'], ['运营', 'Operations']];
+  function layout(s) { const { W, H } = s, m = W < 460; G = { m, a: W * (m ? .36 : .34), sk: W * (m ? .10 : .12), hh: H * (m ? .083 : .098), cx: W * (m ? .5 : .47), ys: [H * .80, H * .51, H * .225] }; }
+  const P = (i, u, v) => [G.cx + u * G.a - v * G.sk, G.ys[i] + v * G.hh];
+  function plate(c, i) {
+    const pts = [P(i, -1, -1), P(i, 1, -1), P(i, 1, 1), P(i, -1, 1)], o = pos[i];
+    const go = dy => { c.beginPath(); pts.forEach((p, k) => k ? c.lineTo(p[0], p[1] + dy) : c.moveTo(p[0], p[1] + dy)); c.closePath(); };
+    c.save(); c.shadowColor = `rgba(60,60,150,${.08 + .13 * o})`; c.shadowBlur = 26; c.shadowOffsetY = 14; go(7); c.fillStyle = ['#5238E8', '#7C9BFF', '#A5E2FB'][i]; c.globalAlpha = .28 + .72 * o; c.fill(); c.restore();
+    go(0); c.fillStyle = '#FBFCFF'; c.fill(); c.lineWidth = 1; c.strokeStyle = `rgba(82,56,232,${.22 + .5 * o})`; c.stroke();
+  }
+  function draw(s, c) {
+    const { W, H, t } = s, { m } = G; let busy = false;
+    pos = pos.map((p, i) => { const q = s.still() ? +(i === sel) : lerp(p, +(i === sel), .14); if (Math.abs(q - p) > .002) busy = true; return q; });
+    const line = (i, f, n = 60) => { c.beginPath(); for (let k = 0; k <= n; k++) { const u = lerp(-1, 1, k / n), v = f(u), p = P(i, u, v); k ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1]); } c.stroke(); };
+    // feedback return path
+    const r0 = P(2, 1, .1), r1 = P(0, 1, .1), bx = Math.min(W - (m ? 8 : 14), r0[0] + W * .14), bez = u => { const v = 1 - u; return [v * v * v * r0[0] + 3 * v * v * u * bx + 3 * v * u * u * bx + u * u * u * r1[0], v * v * v * r0[1] + 3 * v * v * u * (r0[1] + 10) + 3 * v * u * u * (r1[1] - 10) + u * u * u * r1[1]]; };
+    const pinX = P(1, .12, 0)[0];
+    for (let i = 0; i < 3; i++) {
+      plate(c, i);
+      const a = .66 + .34 * pos[i];
+      if (i === 0) {                                      // records: rows of marks, read one by one
+        const rows = 7, cols = m ? 22 : 34, scan = (t * .16 % 1.3) * 2 - 1.15;
+        for (let r = 0; r < rows; r++) for (let q = 0; q < cols; q++) { const u = lerp(-.93, .93, q / (cols - 1)), v = lerp(-.78, .78, r / (rows - 1)); if ((q * 7 + r * 13) % 11 === 0) continue; const h = Math.exp(-Math.pow((u - scan) * 7, 2)), p = P(0, u, v); dot(c, p[0], p[1], (m ? 1 : 1.5) + h * 1.3, `rgba(82,56,232,${(.42 + .5 * h) * a})`); }
+      } else if (i === 1) {                               // measures: four ruled lanes
+        for (let r = 0; r < 4; r++) {
+          const v = -.72 + r * .48, len = [.62, .34, .78, .5][r] + Math.sin(t * .5 + r * 1.9) * .06; c.lineWidth = 1; c.strokeStyle = `rgba(70,98,225,${.35 * a})`; line(1, () => v, 2);
+          for (let k = 0; k <= 40; k++) { const u = lerp(-.93, .93, k / 40), p = P(1, u, v), h = k % 10 === 0 ? 7 : k % 5 === 0 ? 5 : 3; c.beginPath(); c.moveTo(p[0], p[1]); c.lineTo(p[0], p[1] - h * (m ? .7 : 1)); c.stroke(); }
+          const p0 = P(1, -.93, v), p1 = P(1, -.93 + 1.86 * len, v); c.lineWidth = m ? 2.4 : 3.2; c.lineCap = 'round'; c.strokeStyle = `rgba(92,125,246,${a})`; c.beginPath(); c.moveTo(p0[0], p0[1]); c.lineTo(p1[0], p1[1]); c.stroke(); dot(c, p1[0], p1[1], m ? 3 : 4, '#fff'); dot(c, p1[0], p1[1], m ? 2 : 2.8, VIOLET);
+        }
+      } else {                                            // attempts: most fall short, one arrives, all keep exploring
+        for (let j = 0; j < 8; j++) {
+          const goal = j === 3, stop = goal ? .12 : [.6, -.2, .84, 0, .9, .42, .72, .28][j], v0 = lerp(-.7, .7, j / 7), prog = goal ? 1 : clamp((t * .22 + j * .37) % 1.6, 0, 1), f = u => { const k = (u + .93) / 1.86; return lerp(0, goal ? 0 : v0 * 1.15, smooth(k * 1.7)) + Math.sin(u * 5 + j * 1.4 + t * .35) * .13 * (goal ? Math.max(0, .12 - u) : k + .25); };
+          c.strokeStyle = goal ? VIOLET : `rgba(47,147,220,${.62 * a})`; c.lineWidth = goal ? 2.2 : 1.1; c.beginPath();
+          const e = lerp(-.93, stop, prog); for (let k = 0; k <= 40; k++) { const u = lerp(-.93, e, k / 40), p = P(2, u, clamp(f(u), -.88, .88)); k ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1]); } c.stroke();
+          if (!goal) { const p = P(2, e, clamp(f(e), -.88, .88)); dot(c, p[0], p[1], 3.4, '#fff'); c.beginPath(); c.arc(p[0], p[1], 3, 0, TAU); c.strokeStyle = '#2F93DC'; c.lineWidth = 1.2; c.stroke(); }
+        }
+        const p = P(2, -.93, 0); dot(c, p[0], p[1], 4, INK);
+      }
+      // the Pin, visible between plates
+      const y = P(i, .12, 0)[1], up = i < 2 ? P(i + 1, .12, 1)[1] + 8 : H * .045; c.strokeStyle = INK; c.lineWidth = 1.5; c.beginPath(); c.moveTo(pinX, y); c.lineTo(pinX, up); c.stroke(); pinFoot(c, pinX, y);
+    }
+    pinHead(c, pinX, Math.max(12, H * .045), m ? 7 : 9);
+    c.setLineDash([2, 5]); c.lineCap = 'round'; c.strokeStyle = 'rgba(82,56,232,.75)'; c.lineWidth = 1.6; c.beginPath(); for (let k = 0; k <= 40; k++) { const p = bez(k / 40); k ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1]); } c.stroke(); c.setLineDash([]);
+    const bp = bez(smooth((t * .22) % 1)); dot(c, bp[0], bp[1], 4, VIOLET); dot(c, r1[0], r1[1], 3.4, VIOLET);
+    // labels sit on the open left edge above each plate
+    c.textAlign = 'left'; c.textBaseline = 'alphabetic';
+    for (let i = 0; i < 3; i++) { const p = P(i, -1, -1), x = Math.max(2, p[0] - (m ? 26 : 0)); c.font = `600 ${m ? 13 : 16}px ${SANS}`; c.fillStyle = i === sel ? VIOLET : INK; const n = `0${i + 1}  ${L(NAME[i][0])}`; c.fillText(n, x, p[1] - (m ? 9 : 14)); }
+    c.save(); c.font = `500 ${m ? 12 : 14}px ${SANS}`; c.fillStyle = '#5E677C';
+    const fx = Math.min(W - (m ? 10 : 14), bez(.5)[0] + (m ? 12 : 20)), fy = bez(.5)[1];
+    if (lang === 'zh') {
+      const chars = [...'真实反馈回流'], step = m ? 15 : 18, y0 = fy - (chars.length - 1) * step / 2;
+      c.textAlign = 'center'; c.textBaseline = 'middle';
+      chars.forEach((ch, idx) => c.fillText(ch, fx, y0 + idx * step));
+    } else {
+      c.translate(fx, fy); c.rotate(Math.PI / 2); c.textAlign = 'center'; c.fillText('Real feedback returns', 0, 4);
+    }
+    c.restore();
+    if (busy && s.still()) requestAnimationFrame(() => s.kick());
+  }
+  const S = stage(cv, layout, draw);
+  function pick(i) { sel = i; items.forEach((n, k) => { const on = k === i; n.classList.toggle('on', on); $('button', n).setAttribute('aria-expanded', String(on)); }); cv.dataset.layer = String(i); if (paused) S.kick(); }
+  items.forEach((n, i) => $('button', n).addEventListener('click', () => pick(i)));
+  cv.addEventListener('click', e => { const y = e.clientY - cv.getBoundingClientRect().top; pick(y > (G.ys[0] + G.ys[1]) / 2 ? 0 : y > (G.ys[1] + G.ys[2]) / 2 ? 1 : 2); });
+  pick(2);
+})();
+
+/* ---------- 02: three environments ---------- */
+(function environments() {
+  const ROWS = [
+    ['Agent', [['大模型与智能体', 'Large models and agents'], ['企业员工与智能体', 'Employees and agents'], ['成员与自己的 AI 工具', 'People and their AI tools']]],
+    ['Environment', [['可运行、可重置的专业环境', 'Runnable, resettable professional environments'], ['真实业务系统与受控试验场', 'Real business systems and controlled test sites'], ['真实经营与项目', 'Real operations and projects']]],
+    ['Task', [['可验证的专业能力任务', 'Verifiable tasks in professional domains'], ['明确的业务目标', 'Clear business goals'], ['工作任务与经营专项', 'Daily work and special missions']]],
+    ['Feedback', [['评分器与专家反馈', 'Graders and expert review'], ['业务数据与客户验收', 'Business data and client acceptance'], ['验收、复盘与同行反馈', 'Acceptance, retrospectives and peers']]],
+    ['Iteration', [['模型训练与策略更新', 'Training and policy updates'], ['工作流与人机分工优化', 'Better workflows and human-AI division of work'], ['能力提升与授权调整', 'Growing ability and adjusted authority']]]
+  ];
+  const ZH = ['参与者', '环境', '任务', '反馈', '迭代'];
+  const INFO = [
+    { t: ['在可重置的专业环境里，训练与验证高阶能力。', 'Train and verify advanced capabilities where they can run, reset and try again.'], p: ['我们把真实的专业工作，变成模型可以反复尝试、结果可以可靠判定的任务环境与评测基准。', 'We turn real professional work into task environments and benchmarks that models can attempt repeatedly and graders can judge reliably.'], l: [['RL 环境与任务定制', 'RL environments and custom tasks'], ['Benchmark 与四层 Rubric', 'Benchmarks and four-layer Rubrics'], ['Verifier 与独立回归验证', 'Verifiers and independent regression tests']] },
+    { t: ['在真实业务系统中，持续改善经营结果。', 'Keep improving business results inside the systems you already run.'], p: ['FDE 团队进入业务一线，与企业员工一起，把目标变成可审计的智能工作流，先在受控试验场验证，再进入运营。', 'Our forward deployed engineers work beside your teams, turning goals into auditable workflows that are proven in a controlled setting before they go live.'], l: [['企业数据智能实施', 'Enterprise data intelligence'], ['FDE 前线协同', 'Forward deployed engineering'], ['关键节点人工审批与回滚', 'Human approval and rollback at key points']] },
+    { t: ['在真实任务中，成长为能解决更复杂问题的人。', 'Grow through real tasks into someone who can solve harder problems.'], p: ['真实的经营与项目，就是我们的 AI-Native 成长环境：获得任务，尝试解决，得到反馈，再去承担更大的问题。', 'Live operations and projects are our AI-native growth environment. Take a task, try, get feedback, then take on something bigger.'], l: [['判断者：定义问题与标准', 'Those who judge: define problems and standards'], ['构建者：创造工具与环境', 'Those who build: create tools and environments'], ['经营者：配置资源、承担结果', 'Those who operate: weigh resources, own outcomes']] }
+  ];
+  let sel = 0; const tabs = $$('.env-tab');
+  function render() {
+    markTabs(tabs, sel);
+    $('#envRows').replaceChildren(...ROWS.map(([k, cells], r) => { const tr = el('tr'), th = el('th', '', lang === 'en' ? k : ZH[r]); th.scope = 'row'; tr.append(th, ...cells.map((v, i) => el('td', i === sel ? 'on' : '', L(v)))); return tr; }));
+    const d = INFO[sel]; phrase($('#envTitle'), L(d.t)); $('#envText').textContent = L(d.p); $('#envList').replaceChildren(...d.l.map(v => el('li', '', L(v)))); $('#envPanel').setAttribute('aria-labelledby', 'envT' + sel);
+  }
+  const pick = i => { sel = i; render(); };
+  tabs.forEach((t, i) => t.addEventListener('click', () => pick(i))); tabKeys(tabs, pick); onLang.push(render);
+})();
+
+/* ---------- 02: six-stage loop ---------- */
+(function loop() {
+  const ST = [
+    ['DEFINE', ['问题与目标定义', 'Define the problem'], ['从真实的能力缺口与业务目标出发，明确范围、验收目标与风险约束。', 'Start from a real capability gap or business goal. Agree on scope, acceptance and risk.']],
+    ['BASELINE', ['基线与验收设计', 'Set the baseline'], ['建立失败分类、四层 Rubric 与可量化的停止条件，先知道现在在哪里。', 'Build a failure taxonomy, a four-layer Rubric and measurable stopping rules.']],
+    ['ENGINEER', ['专家与工程方案', 'Build environments'], ['领域专家与工程团队一起，构建可运行的任务环境、规则与工具链。', 'Domain experts and engineers build runnable task environments, rules and tools together.']],
+    ['GOVERN', ['生产与质量治理', 'Produce under governance'], ['在独立隔离空间内分层生产，全程版本溯源，并由多层人工门控把关。', 'Produce in isolated spaces with version lineage and layered human gates.']],
+    ['VERIFY', ['独立效果验证', 'Verify the gains'], ['用独立保留集、双人复核与自动 Verifier，检验能力提升与回归风险。', 'Test gains and regressions with holdout sets, dual review and automated Verifiers.']],
+    ['OPERATE', ['反馈与持续运营', 'Operate and learn'], ['让真实失败信号回流到起点，定义下一轮更难、更好的任务。', 'Send real failures back to the start, where they define the next, harder task.']]
+  ];
+  const cv = $('#loopCanvas'); let sel = 0, ang = 0, lit = 1, nodes = [], G = {};
+  const list = $('#stages'), A = i => -Math.PI / 2 + i * TAU / 6;
+  const items = ST.map((s, i) => { const li = el('li', 'stage'), b = el('button'); b.type = 'button'; b.append(el('span', 'mono', '0' + (i + 1)), el('span', 'ttl'), el('span', 'mono', s[0])); li.append(b, el('p')); b.addEventListener('click', () => pick(i)); return li; });
+  list.append(...items);
+  function layout(s, c) {                                 // ring size is solved from the widest side label, so nothing can clip or collide
+    const { W, H } = s, m = W < 520; c.font = `500 ${m ? 12 : 14}px ${MONO}`; let w = Math.max(...[1, 2, 4, 5].map(i => c.measureText('00 ' + ST[i][0]).width));
+    if (!m) { c.font = `600 17px ${SANS}`; w = Math.max(w, ...[1, 2, 4, 5].map(i => c.measureText(L(ST[i][1])).width)); }
+    const stem = m ? 16 : 26, pad = m ? 12 : 17;
+    G = { m, stem, pad, R: Math.max(54, Math.min((W / 2 - w - pad - 6) / Math.cos(Math.PI / 6) - stem, H / 2 - stem - (m ? 30 : 58))), cx: W / 2, cy: H / 2 };
+  }
+  function draw(s, c) {
+    const { t } = s, { m, R, stem, pad, cx, cy } = G, tgt = sel / 6 * TAU, still = s.still();
+    ang = still ? tgt : lerp(ang, tgt, .1); lit = still ? sel + 1 : lerp(lit, sel + 1, .1);
+    let g = c.createRadialGradient(cx, cy, 0, cx, cy, R * 1.5); g.addColorStop(0, 'rgba(193,241,255,.6)'); g.addColorStop(1, 'rgba(193,241,255,0)'); c.fillStyle = g; c.fillRect(0, 0, s.W, s.H);
+    c.strokeStyle = 'rgba(82,56,232,.25)'; c.lineWidth = 1; for (let k = 0; k < 120; k++) { const a = k / 120 * TAU, h = k % 20 === 0 ? 0 : k % 5 === 0 ? 7 : 4; if (!h) continue; c.beginPath(); c.moveTo(cx + Math.cos(a) * (R - h), cy + Math.sin(a) * (R - h)); c.lineTo(cx + Math.cos(a) * R, cy + Math.sin(a) * R); c.stroke(); }
+    c.beginPath(); c.arc(cx, cy, R, 0, TAU); c.strokeStyle = 'rgba(82,56,232,.3)'; c.lineWidth = 1.2; c.stroke();
+    g = c.createLinearGradient(0, cy - R, 0, cy + R); g.addColorStop(0, '#52BDF0'); g.addColorStop(.5, '#7C9BFF'); g.addColorStop(1, VIOLET);
+    if (ang > .01) { c.beginPath(); c.arc(cx, cy, R, -Math.PI / 2, -Math.PI / 2 + ang); c.strokeStyle = g; c.lineWidth = m ? 3 : 4; c.lineCap = 'round'; c.stroke(); }
+    // each finished stage fills one stratum of the mark; the seventh is the next round
+    const r = R * .52; c.save(); c.beginPath(); c.arc(cx, cy, r, 0, TAU); c.clip(); const fill = dawn(c, cy - r, cy + r);
+    BANDS.forEach((b, i) => { const o = clamp(lit - (6 - i), 0, 1), y = cy - r + b[0] / 24 * r, h = (b[1] - b[0]) / 24 * r; c.fillStyle = '#DDE2F0'; c.globalAlpha = 1; c.fillRect(cx - r, y, r * 2, h); c.fillStyle = fill; c.globalAlpha = o; c.fillRect(cx - r, y, r * 2, h); if (i === 0 && sel === 5) { c.globalAlpha = still ? .5 : .35 + .35 * Math.sin(t * 2.4); c.fillRect(cx - r, y, r * 2, h); } }); c.restore(); c.globalAlpha = 1;
+    const ba = -Math.PI / 2 + (t * .3 % TAU); dot(c, cx + Math.cos(ba) * R, cy + Math.sin(ba) * R, 4, '#fff'); dot(c, cx + Math.cos(ba) * R, cy + Math.sin(ba) * R, 2.8, VIOLET);
+    nodes = ST.map((st, i) => {
+      const a = A(i), co = Math.cos(a), si = Math.sin(a), on = i === sel, hx = cx + co * (R + stem), hy = cy + si * (R + stem);
+      c.strokeStyle = INK; c.lineWidth = 1.3; c.beginPath(); c.moveTo(cx + co * R, cy + si * R); c.lineTo(hx, hy); c.stroke(); dot(c, cx + co * R, cy + si * R, 3, INK);
+      if (on) pinHead(c, hx, hy, m ? 7 : 9); else { dot(c, hx, hy, m ? 5.5 : 7, '#fff'); c.beginPath(); c.arc(hx, hy, m ? 5 : 6.5, 0, TAU); c.strokeStyle = i < sel ? VIOLET : '#8C95AA'; c.lineWidth = 1.5; c.stroke(); }
+      const side = Math.abs(co) < .2 ? 0 : Math.sign(co), x = hx + side * pad; c.textAlign = side ? (side > 0 ? 'left' : 'right') : 'center'; c.textBaseline = 'middle';
+      const code = `0${i + 1} ${st[0]}`, two = !m; let y1 = hy, y2 = 0; if (side) { if (two) { y1 = hy - 11; y2 = hy + 11; } } else if (si < 0) { y1 = hy - (two ? 41 : 19); y2 = hy - 20; } else { y1 = hy + 21; y2 = hy + 42; }
+      c.font = `500 ${m ? 12 : 14}px ${MONO}`; c.fillStyle = on ? VIOLET : '#5E677C'; c.fillText(code, x, y1); if (two) { c.font = `600 17px ${SANS}`; c.fillStyle = on ? VIOLET : INK; c.fillText(L(st[1]), x, y2); }
+      return [hx, hy];
+    });
+  }
+  const S = stage(cv, layout, draw);
+  function pick(i) { sel = i; cv.dataset.stage = String(i); items.forEach((n, k) => { n.classList.toggle('on', k === i); $('button', n).setAttribute('aria-expanded', String(k === i)); }); if (paused) S.kick(); }
+  cv.addEventListener('click', e => { const r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top; let bi = 0, bd = 1e9; nodes.forEach((n, i) => { const d = Math.hypot(n[0] - x, n[1] - y); if (d < bd) { bd = d; bi = i; } }); pick(bi); });
+  onLang.push(() => items.forEach((n, i) => { $('.ttl', n).textContent = L(ST[i][1]); $('p', n).textContent = L(ST[i][2]); }));
+  pick(0);
+})();
+
+/* ---------- 03: Muchen Data ---------- */
+const TRACKS = {
+  rl: {
+    zh:'让 Agent 在可运行环境中完成真实任务', en:'Executable environments where Agents solve real-world tasks',
+    items:[
+      ['Terminal Bench Science','Terminal Bench Science','终端科学计算与命令行任务环境','Terminal science & CLI task environments','CODE / TABLE'],
+      ['JobBench','JobBench','长程工作任务环境与多步轨迹验证数据','Long-horizon job workflows & trajectory verification','AGENT / TEXT'],
+      ['ALE Computer Use Agent','ALE Computer Use Agent','电脑操作与跨应用工作流环境','Desktop GUI & cross-application workflow environments','GUI / WORKFLOW'],
+      ['Coding Agent 全栈数据','Full-Stack Coding Agent Suite','仓库级代码修复、多文件上下文与测试验证','Repo-level repair, multi-file context & unit verification','CODE / TEST'],
+      ['SciCode 科学计算代码数据','SciCode Scientific Computing','复杂科学推理与专家裁决多步代码数据','Multi-step scientific computing & expert adjudication','SCIENCE / CODE'],
+      ['定制任务环境','Custom Task Environments','信息学竞赛、办公与三维设计任务环境定制','Custom Olympiad, office & 3D design task environments','RL / CUSTOM']
+    ]
+  },
+  voice: {
+    zh:'面向实时交互的语音识别、对话与合成数据', en:'Real-time speech recognition, conversational & synthesis data',
+    items:[
+      ['双工全双工语音对话','Full-Duplex Voice Dialogue','自然打断、插话与低延迟实时多轮对话语料','Full-duplex turn-taking, barge-in & low-latency dialogue','AUDIO / DUPLEX'],
+      ['多语种与方言识别语料','Multilingual & Dialect ASR','覆盖重点语种与真实声学场景的高保真语音库','Multilingual & dialect ASR across real acoustic scenes','AUDIO / ASR'],
+      ['高表现力情感合成数据','Expressive Emotional TTS','多音色、韵律、语气与角色演绎 TTS 数据','Expressive prosody, emotion & character TTS datasets','AUDIO / TTS'],
+      ['声学复杂噪声与远场数据','Far-Field & Noisy Acoustics','车载、会议室与开放环境的抗噪语音评测集','Far-field, in-cabin & noisy meeting acoustic evals','AUDIO / EVAL'],
+      ['跨语种影视配音对齐','Cross-Lingual Dubbing Sync','口型时序、情感节奏与多语种翻配平行数据','Lip-sync timing & cross-lingual dubbing alignment','AUDIO / VIDEO'],
+      ['语音 Agent 评测基准','Voice Agent Benchmarks','端到端意图理解、工具调用与响应时延基准','End-to-end voice tool-use & latency benchmarks','VOICE / BENCH']
+    ]
+  },
+  world: {
+    zh:'交互预测、空间理解与操作学习', en:'Interactive prediction, spatial reasoning & manipulation',
+    items:[
+      ['多视角具身操作轨迹','Multi-View Manipulation Trajectories','真机与仿真混合的机械臂抓取、灵巧手与关节状态数据','Real + sim manipulation trajectories, IMU & joint states','ROBOTICS / 3D'],
+      ['物理合理性校验集','Physical Plausibility Verification','重力、碰撞、材质与因果一致性物理评测数据','Gravity, contact, material & causal physics verification','PHYSICS / EVAL'],
+      ['第一视角与多目空间理解','Egocentric & Spatial Memory','Egocentric 视频深度、位姿与长时序空间记忆','Egocentric depth, pose & long-horizon spatial memory','SPATIAL / VIDEO'],
+      ['自动驾驶长尾场景库','Autonomous Driving Corner Cases','复杂交通博弈、极端天气与 Corner Case 标注','Complex traffic interaction & corner-case driving scenes','AD / LIDAR'],
+      ['3D 场景重建与资产标注','3D Scene & Interactable Assets','室内外三维网格、语义分割与可交互物体资产','3D indoor/outdoor meshes & interactable object assets','3D / MESH'],
+      ['世界模型预测评测套件','World Model Rollout Benchmarks','长时序视频生成一致性与动作条件预测基准','Action-conditioned rollout consistency benchmarks','WORLD / BENCH']
+    ]
+  },
+  mmgen: {
+    zh:'高审美、强可控与物理一致的文图/视频生成数据', en:'High-aesthetic, controllable & physically coherent generation data',
+    items:[
+      ['影视级高阶视频描述','Cinematic Video Captions','覆盖镜头语言、光影构图、动作时序与美学维度','Cinematography, lighting, motion & aesthetic video captions','VIDEO / CAPTION'],
+      ['精准可控编辑指令集','Controllable Multi-Turn Editing','多轮图像与视频局部编辑、主体一致性保持数据','Multi-turn local editing & subject-consistency datasets','IMAGE / EDIT'],
+      ['生成质量主观 Rubric 数据','Aesthetic Preference Rubrics','面向美学、流畅度、畸变与指令遵循的专家偏好排序','Expert preference rankings on aesthetics & prompt fidelity','RLHF / RUBRIC'],
+      ['高分辨率排版与文字渲染','High-Res Typography & Rendering','中英文复杂海报、UI 与多字体准确渲染训练数据','Bilingual typography, layout & dense text rendering data','TEXT / DESIGN'],
+      ['音视频同步生成语料','Audio-Video Sync Corpus','环境音效、人声与画面动作毫秒级对齐数据','Millisecond-aligned foley, speech & visual motion pairs','AV / SYNC'],
+      ['生成模型评测基准','Generative Evaluation Suites','覆盖指令跟随、物理一致性与美学维度的综合评测','Composite prompt-following & visual quality benchmarks','GEN / BENCH']
+    ]
+  },
+  mmund: {
+    zh:'复杂文档、长视频与跨模态深度推理数据', en:'Complex documents, long-video & deep cross-modal reasoning',
+    items:[
+      ['超长视频时序理解','Long-Horizon Video Understanding','小时级视频事件定位、因果问答与细粒度检索','Hour-scale event localization & causal video QA','VIDEO / LONG'],
+      ['复杂图表与科学文献解析','Scientific Plots & Documents','论文公式、跨页表格、工程图纸与多图联合推理','Scientific plots, equations, CAD & multi-page tables','DOC / SCIENCE'],
+      ['GUI 视觉定位与屏幕理解','GUI Grounding & Screen Parsing','桌面、Web 与移动端细粒度控件定位与状态判断','Fine-grained desktop, web & mobile UI grounding','GUI / VISION'],
+      ['多图对比与空间推理','Multi-Image Spatial Reasoning','多视角关联、差异检测与几何空间逻辑问答','Multi-image comparison & geometric spatial reasoning','VISION / LOGIC'],
+      ['高难 OCR 与多语种文档','Hard-Case & Multilingual OCR','手写体、印章遮挡、古籍与小语种版面结构解析','Handwriting, degraded scans & multilingual layout OCR','OCR / MULTI'],
+      ['多模态深度评测集','Multimodal Hallucination Evals','防污染独立保留集与跨模态幻觉诊断基准','Contamination-controlled hallucination & reasoning evals','MM / BENCH']
+    ]
+  }
+};
+const TRACK_NAME = { rl: ['强化学习环境', 'RL Environments'], voice: ['语音智能体', 'Voice Agents'], world: ['世界模型与具身智能', 'World Models & Embodied AI'], mmgen: ['多模态生成', 'Multimodal Generation'], mmund: ['多模态理解', 'Multimodal Understanding'] };
+let track = 'rl'; const keys = Object.keys(TRACKS);
+const catTabs = keys.map(k => { const b = el('button', 'cat-tab'); b.type = 'button'; b.id = 'cat-' + k; b.setAttribute('role', 'tab'); b.setAttribute('aria-controls', 'catPanel'); b.addEventListener('click', () => setTrack(k)); return b; });
+$('#catTabs').append(...catTabs); tabKeys(catTabs, i => setTrack(keys[i]));
+function setTrack(k) {
+  track = k; const d = TRACKS[k], e = lang === 'en' ? 1 : 0; markTabs(catTabs, keys.indexOf(k)); catTabs.forEach((b, i) => { b.textContent = L(TRACK_NAME[keys[i]]); });
+  $('#catPanel').setAttribute('aria-labelledby', 'cat-' + k); $('#catLead').textContent = e ? d.en : d.zh;
+  $('#catList').replaceChildren(...d.items.map(v => { const n = el('div', 'cat-item'); n.append(el('h4', '', v[e]), el('p', '', v[2 + e]), el('span', 'mono', v[4])); return n; }));
+}
+$$('[data-track]').forEach(a => a.addEventListener('click', () => setTrack(a.dataset.track)));
+onLang.push(() => setTrack(track));
+
+const rng = ['rDomains', 'rCycles', 'rGate'].map(i => $('#' + i)); let locked = null;
+const GATES = [['L1 标准授权', 'L1 Standard'], ['L2 最小权限', 'L2 Least privilege'], ['L3 独立空间', 'L3 Isolated space'], ['L4 全程人工门控', 'L4 Full human gates']];
+const pl = (n, w) => `${n} ${w}${n > 1 ? 's' : ''}`;
+const scopeText = ([d, c, g]) => L([`${c >= 3 ? '长期运营' : '试点验证'}，${d} 个能力域，${c} 轮迭代，${GATES[g - 1][0]}`, `${c >= 3 ? 'Long-term operation' : 'Pilot and verify'}, ${pl(d, 'domain')}, ${pl(c, 'cycle')}, ${GATES[g - 1][1]}`]);
+function scope() {
+  const v = rng.map(r => +r.value); rng.forEach(r => r.style.setProperty('--p', (r.value - r.min) / (r.max - r.min) * 100 + '%'));
+  const val = [L([v[0] + ' 个', pl(v[0], 'domain')]), L([v[1] + ' 轮', pl(v[1], 'cycle')]), L(GATES[v[2] - 1])];
+  ['vDomains', 'vCycles', 'vGate'].forEach((i, k) => { $('#' + i).textContent = val[k]; rng[k].setAttribute('aria-valuetext', val[k]); });
+  $('#scopeSum').textContent = scopeText(v);
+  $('#lockedNote').hidden = !locked; if (locked) $('#lockedText').textContent = L(['已带入方案：', 'Attached scope: ']) + scopeText(locked);
+}
+rng.forEach(r => r.addEventListener('input', scope)); onLang.push(scope);
+$('#lockBrief').addEventListener('click', () => { locked = rng.map(r => +r.value); scope(); setTab('biz'); $('#contact').scrollIntoView(); $('#bizForm').elements.company.focus({ preventScroll: true }); });
+
+/* ---------- 04: gates and FAQ ---------- */
+const CHECKS = [
+  [['目标与范围', 'Goal and scope'], '2111'], [['风险约束', 'Risk limits'], '1111'], [['数据授权', 'Data authorization'], '2111'], [['最小权限', 'Least privilege'], '1111'],
+  [['Rubric 与判据', 'Rubric and criteria'], '1211'], [['停止条件', 'Stopping rules'], '1111'], [['独立隔离空间', 'Isolated space'], '0111'], [['版本溯源', 'Version lineage'], '0111'],
+  [['双人复核', 'Dual review'], '0120'], [['独立保留集', 'Holdout set'], '0011'], [['回滚路径', 'Rollback path'], '0112'], [['成果复用与公开', 'Reuse and publication'], '0022']];
+const GSTATE = [['g n', ['不涉及', 'Not at this gate']], ['g', ['必检', 'Required']], ['g h', ['人工签核', 'Human sign-off']]];
+onLang.push(() => $('#gateRows').replaceChildren(...CHECKS.map(([n, s]) => { const tr = el('tr'), th = el('th', '', L(n)); th.scope = 'row'; tr.append(th, ...[...s].map(k => { const td = el('td'), i = el('i', GSTATE[k][0]); i.setAttribute('aria-hidden', 'true'); td.append(i, el('span', 'vh', L(GSTATE[k][1]))); return td; })); return tr; })));
+const FAQ = [
+  [['为什么说沐晨构建的是「持续学习环境」？', 'What do you mean by “continuous learning environments”?'], ['因为数据、评测与环境解决的是同一件事：让智能在真实问题中不断进步。数据记录过去，评测判断当下，环境让能力通过实践与反馈继续提升。模型、企业与人，都需要这样的环境。', 'Data, evaluation and environments serve one purpose: helping intelligence improve on real problems. Data records the past, evaluation judges the present, and environments let ability keep growing through practice and feedback. Models, enterprises and people all need them.']],
+  [['沐晨如何理解 AI-Native 人才？', 'What does AI-native talent mean at Muchen?'], ['我们看重三类贡献：判断、构建与经营，同一个人可以在不同任务里承担不同角色。岗位是起点，真实任务中的表现是证据。我们也期待成员质疑任务、改进标准，参与改造自己所在的环境。', 'We value three kinds of contribution: judging, building and operating. One person can play different roles in different tasks. A job title is a starting point; work on real tasks is the evidence. We also want people to question tasks, improve standards and reshape the environment they work in.']],
+  [['三种环境用的是同一套强化学习吗？', 'Is it all reinforcement learning?'], ['不是。面向模型的 RL 环境是严格意义上的强化学习。企业与人才环境借鉴的是任务、反馈与迭代的设计方法，目标和评价方式各自独立。', 'No. RL environments for models are reinforcement learning in the strict sense. Enterprise and people environments borrow the design of tasks, feedback and iteration, with their own goals and their own ways of judging success.']],
+  [['四层 Rubric 和普通评分表有什么不同？', 'How is a four-layer Rubric different from a scorecard?'], ['它把复杂能力拆解为能力、任务、判据与运营四层，并与自动 Verifier、失败分类和停止条件绑定。评测结果因此可以直接指导下一轮训练与回归验收。', 'It breaks a complex capability into capability, task, criterion and operations, then ties them to automated Verifiers, failure types and stopping rules. Results can directly guide the next round of training and regression tests.']],
+  [['客户数据与知识产权如何保护？', 'How are client data and IP protected?'], ['按客户与项目建立独立数据空间，执行最小权限访问与全程版本溯源。数据和成果能否复用，完全以合同约定与实际授权为准。', 'Each client and project has a separate data space, least-privilege access and full version lineage. Whether data or results can be reused depends entirely on the contract and actual authorization.']],
+  [['FDE 如何进入企业现有的业务系统？', 'How does FDE fit into our existing systems?'], ['FDE（Forward Deployed Engineering）团队直接在业务一线工作，沿用既有权限体系构建可审计的智能工作流，并在关键节点保留人工审批与回滚路径。', 'Forward Deployed Engineering teams work on site with your business. They build auditable workflows within your existing permissions, and keep human approval and rollback at key points.']]
+];
+const faqItems = FAQ.map((_, i) => { const d = el('div', 'faq-i'), b = el('button'), p = el('p'); b.type = 'button'; p.id = 'faq' + i; b.setAttribute('aria-controls', p.id); b.setAttribute('aria-expanded', String(i === 0)); p.hidden = i > 0; b.addEventListener('click', () => { p.hidden = !p.hidden; b.setAttribute('aria-expanded', String(!p.hidden)); }); d.append(b, p); return d; });
+$('#faq').append(...faqItems); onLang.push(() => faqItems.forEach((d, i) => { d.firstChild.textContent = L(FAQ[i][0]); d.lastChild.textContent = L(FAQ[i][1]); }));
+
+/* ---------- 05: business and careers ---------- */
+const cTabs = $$('.c-tab');
+function setTab(k) { markTabs(cTabs, k === 'biz' ? 0 : 1); $('#panelBiz').hidden = k !== 'biz'; $('#panelCareers').hidden = k === 'biz'; }
+cTabs.forEach(t => t.addEventListener('click', () => setTab(t.dataset.ctab))); tabKeys(cTabs, i => setTab(cTabs[i].dataset.ctab));
+$$('[data-open]').forEach(a => a.addEventListener('click', () => setTab(a.dataset.open)));
+
+const JOBS = {
+  social: [
+    { id:'ai4sci-arch', ch:'social', t:'AI4Sci 数据架构师', et:'AI4Sci Data Architect', m:'社招 · 博士', em:'Experienced · PhD', d:'将科学问题转化为可计算、可生产、可评测、可持续迭代的数据系统。', ed:'Translate scientific problems into computable, verifiable, continuously iterable data systems.' },
+    { id:'ai4sci-bio', ch:'social', t:'AI4Sci 科学数据研究员（生命科学方向）', et:'AI4Sci Research Scientist (Life Sciences)', m:'社招 · 生命科学', em:'Experienced · Life Sciences', d:'建立可信、可追溯、可复现的科学数据结构与任务定义，支撑模型评测。', ed:'Design traceable, reproducible scientific data structures powering frontier model evaluation.' },
+    { id:'eval-sci', ch:'social', t:'评测科学与测量方法研究员', et:'Evaluation Science Researcher', m:'社招 · 评测体系', em:'Experienced · Evaluation', d:'设计模型能力基准、四层 Rubric 判定系统、偏差测量与回归验证方法。', ed:'Architect model benchmarks, 4-layer Rubric systems, and regression verification.' },
+    { id:'eval-eng', ch:'social', t:'通用模型评测工程师', et:'General Model Evaluation Engineer', m:'社招 · 评测工程', em:'Experienced · Eval Eng', d:'构建通用与垂直模型评测任务环境、难例样本集、自动 Verifier 与独立评价闭环。', ed:'Build evaluation sandboxes, hard-case suites, automated Verifiers, and independent eval loops.' },
+    { id:'code-train', ch:'social', t:'代码推理训练工程师', et:'Code Reasoning Training Engineer', m:'社招 · 代码/推理', em:'Experienced · Code / RL', d:'构建函数级、仓库级多文件上下文、测试用例与调试轨迹等代码训练与评测数据。', ed:'Construct repo-level multi-file tasks, unit test suites, and debugging trajectories.' },
+    { id:'multi-lang', ch:'social', t:'小语种 AI 训练工程师', et:'Multilingual AI Training Engineer', m:'社招 · 多语种', em:'Experienced · Multilingual', d:'建设多语种 Caption、平行语料、Pretrain 语料、翻配与多语种评测基准。', ed:'Develop multilingual captions, parallel corpora, dubbing alignment, and cross-lingual evals.' },
+    { id:'video-train', ch:'social', t:'影视数据训练工程师', et:'Film & Video Data Training Engineer', m:'社招 · 多模态视频', em:'Experienced · Video / MM', d:'构建高阶影视与视频主观质量数据（美学、连贯性、动作自然度与镜头语言）。', ed:'Curate high-bar film and video datasets covering cinematography and temporal continuity.' },
+    { id:'embodied-eng', ch:'social', t:'物理智能数据构建工程师（具身/智驾）', et:'Physical AI Data Engineer (Embodied / AD)', m:'社招 · 具身/智驾', em:'Experienced · Embodied / AD', d:'建设多视角视频、IMU、关节状态与动作轨迹数据，开展真机+仿真混合校验。', ed:'Build multi-view video, IMU, joint-state, and trajectory datasets across real + sim pipelines.' },
+    { id:'pmo-lead', ch:'social', t:'PMO 负责人', et:'Head of PMO', m:'社招 · 项目治理', em:'Experienced · Delivery Ops', d:'统筹大型 AI 数据与评测项目管理流程，建立 PMO 体系与交付复盘机制。', ed:'Lead program governance for large-scale AI data and evaluation operations.' }
+  ],
+  campus: [
+    { id:'mt-star', ch:'campus', t:'管培生 · 晨星计划', et:'Management Trainee · Morning Star', m:'2027 校招 · 硕士 · 重庆/成都', em:'2027 Campus · Master\'s · CQ/CD', d:'面向 2027 届硕士应届生（专业不限），6–12 个月培养期，走进真实大模型项目成长为负责人。', ed:'For Class of 2027 Master\'s graduates (all majors). 6–12 month ramp on live frontier AI programs.' },
+    { id:'ai-trainer', ch:'campus', t:'AI 训练与评测师', et:'AI Training & Evaluation Specialist', m:'2027 校招 · 本科+ · 重庆/成都', em:'2027 Campus · Bachelor\'s+ · CQ/CD', d:'面向 2027 届本科及以上应届生（专业不限），参与大模型训练数据与评测体系建设。', ed:'For Class of 2027 Bachelor\'s+ graduates applying domain judgment to training data & eval.' },
+    { id:'intern-5', ch:'intern', t:'实习生（可转全职 · 5 大技术方向）', et:'Technical Intern (Return Offer · 5 Tracks)', m:'实习 · 重庆/成都 · 本科+在读', em:'Intern · CQ/CD · Undergrad+', d:'含通用模型评测 / 代码推理训练 / 小语种 AI 训练 / 影视数据训练 / 物理智能数据构建 5 个专岗；每周至少出勤 3 天、连续实习 2 个月。', ed:'5 tracks: General Eval, Code Reasoning, Multilingual AI, Film/Video, Physical AI. Min 3 days/wk, 2+ mos.' }
+  ]
+};
+let jg = 'social', job = null; const role = $('#jobRole'), chan = $('#jobChannel');
+function renderJobs(focus) {
+  $$('[data-jg]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.jg === jg)));
+  $('#jobs').replaceChildren(...JOBS[jg].map(j => {
+    const on = job === j, d = el('div', 'job' + (on ? ' on' : '')), b = el('button'); b.type = 'button'; b.setAttribute('aria-pressed', String(on));
+    b.append(el('span', '', L([j.t, j.et])), el('small', '', L([j.m, j.em])));
+    b.addEventListener('click', () => { job = j; role.value = L([j.t, j.et]); chan.value = j.ch; renderJobs(true); });
+    d.append(b); if (on) d.append(el('p', '', L([j.d, j.ed]))); if (on && focus) requestAnimationFrame(() => b.focus({ preventScroll: true })); return d;
+  }));
+}
+$$('[data-jg]').forEach(b => b.addEventListener('click', () => { jg = b.dataset.jg; renderJobs(); }));
+onLang.push(() => { if (job && (role.value === job.t || role.value === job.et)) role.value = L([job.t, job.et]); renderJobs(); });
+
+async function copy(text) {
+  try { await navigator.clipboard.writeText(text); return true; } catch (e) { /* fall through to the selection method */ }
+  const ta = el('textarea'); ta.value = text; ta.style.cssText = 'position:fixed;left:-9999px'; document.body.append(ta); ta.select(); let ok = false; try { ok = document.execCommand('copy'); } catch (e) { ok = false; } ta.remove(); return ok;
+}
+function wire(form, fields, build) {
+  const st = $('.status', form), say = (m, err) => { st.className = 'status' + (err ? ' err' : ''); st.textContent = m; };
+  function check() {
+    fields.forEach(f => form.elements[f].removeAttribute('aria-invalid'));
+    const miss = fields.find(f => !form.elements[f].value.trim()), mail = form.elements.email;
+    const bad = miss ? form.elements[miss] : (!mail.checkValidity() || !/^\S+@\S+\.\S{2,}$/.test(mail.value.trim())) ? mail : null;
+    if (!bad) return build(f => form.elements[f].value.trim(), f => form.elements[f].selectedOptions[0].textContent);
+    bad.setAttribute('aria-invalid', 'true'); bad.focus();
+    say(miss ? L(['还差一项：', 'One more thing: ']) + bad.closest('label').firstElementChild.textContent : L(['邮箱格式不正确，请检查后再试，例如 name@company.com', 'That email address doesn’t look right. Try the format name@company.com']), true); return null;
+  }
+  form.addEventListener('input', e => { if (e.target.hasAttribute('aria-invalid')) { e.target.removeAttribute('aria-invalid'); say(''); } });
+  form.addEventListener('submit', e => {
+    e.preventDefault(); const d = check(); if (!d) return;
+    const a = el('a', '', d.to); a.href = `mailto:${d.to}?subject=${encodeURIComponent(d.subject)}&body=${encodeURIComponent(d.body)}`;
+    st.className = 'status'; st.replaceChildren(L(['草稿已生成，正在打开你的邮件客户端。没有反应？点击 ', 'Draft ready. Opening your mail app. Nothing happened? Use ']), a, L(['，或直接复制内容。填写的信息会保留。', ' or copy the brief. Your entries are kept.'])); a.click();
+  });
+  $('.copy', form).addEventListener('click', async () => { const d = check(); if (!d) return; const ok = await copy(`To: ${d.to}\nSubject: ${d.subject}\n\n${d.body}`); say(ok ? L(['已复制，可直接粘贴到邮件发送至 ', 'Copied. Paste it into an email to ']) + d.to : L(['浏览器阻止了复制，请使用「生成邮件草稿」。', 'Your browser blocked copying. Please open the email draft instead.']), !ok); });
+  onLang.push(() => { fields.forEach(f => form.elements[f].removeAttribute('aria-invalid')); say(''); });
+}
+wire($('#bizForm'), ['company', 'email', 'brief'], (v, o) => ({ to: 'snowman@muchenai.cn', subject: L([`项目合作：${o('topic')}，${v('company')}`, `Project inquiry: ${o('topic')}, ${v('company')}`]),
+  body: L([`公司或团队：${v('company')}\n工作邮箱：${v('email')}\n合作方向：${o('topic')}\n方案规划：${locked ? scopeText(locked) : '未锁定'}\n\n${v('brief')}`, `Company: ${v('company')}\nEmail: ${v('email')}\nTopic: ${o('topic')}\nScope: ${locked ? scopeText(locked) : 'Not locked'}\n\n${v('brief')}`]) }));
+wire($('#jobForm'), ['name', 'email', 'role', 'profile'], (v, o) => ({ to: 'peter@muchenai.cn', subject: `${v('role')}+${v('name')}`,
+  body: L([`应聘岗位：${v('role')}\n投递通道：${o('channel')}\n姓名：${v('name')}\n联系邮箱：${v('email')}\n\n${v('profile')}\n\n（请附上简历 PDF）`, `Role: ${v('role')}\nChannel: ${o('channel')}\nName: ${v('name')}\nEmail: ${v('email')}\n\n${v('profile')}\n\n(Please attach your resume as a PDF.)`]) }));
+
+setLang(firstLang()); setTab('biz'); onScroll();
+if (location.hash === '#careers') { setTab('careers'); $('#contact').scrollIntoView(); }
+})();
+</script>
+</body>
+</html>
