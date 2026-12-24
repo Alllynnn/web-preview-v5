@@ -222,6 +222,9 @@ input[type=range]::-moz-range-thumb{width:15px;height:15px;border-radius:50%;bac
 
 /* 01 about muchen & 06 culture */
 #about{border-top:1px solid var(--line)}
+#about .split{grid-template-columns:minmax(0,5.6fr) minmax(0,6.4fr);align-items:start}
+#about h2{font-size:clamp(30px,3.6vw,52px)}
+#about .lead{font-size:16.5px;line-height:1.85;max-width:none;text-wrap:pretty}
 .about-chains{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:clamp(36px,4.4vw,56px)}
 .about-chain{background:#fff;border:1px solid var(--line);border-radius:16px;padding:24px 26px;display:flex;flex-direction:column;gap:10px}
 .about-map{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:12px;color:var(--violet);font-weight:600}
@@ -258,6 +261,10 @@ select.field{appearance:none;-webkit-appearance:none;padding-right:40px;backgrou
 .field::placeholder{color:#6B7489}.field:focus{outline:none;border-color:var(--violet);box-shadow:0 0 0 3px rgba(106,75,255,.16)}
 .field[aria-invalid="true"]{border-color:#C22A3E}
 .f-act{display:flex;flex-wrap:wrap;gap:12px}
+.f-act .btn{white-space:normal;text-align:center;padding:10px 20px;line-height:1.35}
+.f-hint{font-size:13.5px;line-height:1.65;color:var(--ink-3);margin-top:-6px}
+.f-hint a{color:var(--violet);font-weight:500;text-underline-offset:3px}
+.f-hint a:hover{text-decoration:underline}
 .status{font-size:15px;line-height:1.65;color:var(--ink-2);border-radius:10px}
 .status:not(:empty){background:#fff;padding:14px 16px;box-shadow:inset 0 0 0 1px var(--line)}
 .status.err{color:#A81F33;box-shadow:inset 0 0 0 1px rgba(194,42,62,.4)}
@@ -320,7 +327,7 @@ html[lang="en"] .quote{line-height:1.3;letter-spacing:-.02em;text-wrap:balance}
   h1,html[lang="en"] h1{font-size:clamp(31px,7.2vw,56px)}.hero-sub{max-width:36em;font-size:17px}
 }
 @media (max-width:960px){
-  .split,.split.wide,.layers,.loop-grid,.gov,.join,.values,.cat{grid-template-columns:minmax(0,1fr)}
+  .split,.split.wide,#about .split,.layers,.loop-grid,.gov,.join,.values,.cat{grid-template-columns:minmax(0,1fr)}
   .layers{gap:20px}#layersCanvas{height:480px}#loopCanvas{height:460px}.loop-grid>canvas{order:-1}
   .offices{position:static}.gov>*{min-width:0}
   .cat-tabs{flex-direction:row;overflow-x:auto;margin:0 calc(var(--gut)*-1);padding:0 var(--gut) 8px;gap:8px;scrollbar-width:none}
@@ -425,7 +432,7 @@ html[lang="en"] .quote{line-height:1.3;letter-spacing:-.02em;text-wrap:balance}
       <p class="tag" data-en="01 About Muchen AI">01 关于沐晨</p>
       <div class="split">
         <h2><span data-en="Data intelligence. ">让数据智能，</span><br class="zh-br"><span data-en="Real-world AI value.">在真实世界创造价值。</span></h2>
-        <p class="lead" data-en="Muchen AI is the brand of Chongqing Muchen AI Technology Co., Ltd. — a data intelligence company providing long-horizon data engineering, capability evaluation and real-world task environments for complex AI systems.">沐晨AI（Muchen AI）是重庆沐晨人工智能科技有限公司的对外品牌，是一家面向复杂 AI 系统提供长周期数据工程、评测运营与真实任务环境的数据智能服务公司。</p>
+        <p class="lead" data-en="Founded in February 2024 and headquartered in Chongqing Liangjiang New Area with global service capabilities, Muchen AI is a National High-Tech Enterprise serving model labs and enterprise clients. Grounded in our in-house engineering delivery team, domain specialist network and internal delivery system (MDOS), we turn complex AI requirements into definable, verifiable and continuously iterable delivery loops — anchored in engineering-grade data delivery and extending along model capability definition &amp; evaluation and enterprise data intelligence implementation.">沐晨AI（Muchen AI）成立于 2024 年 2 月，总部位于重庆两江新区，具备全球服务能力，是国家高新技术企业，是一家面向模型厂商与企业客户的数据智能服务公司。我们以自建工程化交付团队、领域专家网络与内部交付系统（MDOS）为底座，将复杂 AI 需求转化为可定义、可复核、可持续迭代的交付闭环——以工程化数据交付为经营根基，向模型能力定义与评测、企业数据智能实施两条增长链持续延伸。</p>
       </div>
       <div class="about-chains" aria-label="一个根基，两条增长链" data-en-aria="One foundation and two growth chains">
         <article class="about-chain">
@@ -528,7 +535,7 @@ html[lang="en"] .quote{line-height:1.3;letter-spacing:-.02em;text-wrap:balance}
         <div>
           <h2><span class="vh">61 </span><span data-en="data and environment assets, ">项数据与环境资产，</span><br class="zh-br"><span data-en="built for real tasks.">为真实任务而建。</span></h2>
           <div class="scale-side">
-            <div><span class="mono">1,000+</span><p data-en="Specialists, as of August 2026. A National High-Tech Enterprise.">专业团队规模，截至 2026 年 8 月。国家高新技术企业。</p></div>
+            <div><span class="mono">1,000+</span><p data-en="Employee headcount (as of August 2026). National High-Tech Enterprise.">员工规模（截至 2026 年 8 月）。国家高新技术企业。</p></div>
             <div><span class="mono">06</span><p data-en="Closed-loop stages, from problem definition to continuous operation.">阶段工程闭环，从问题定义走向持续运营。</p></div>
           </div>
         </div>
@@ -538,7 +545,7 @@ html[lang="en"] .quote{line-height:1.3;letter-spacing:-.02em;text-wrap:balance}
         <div role="tabpanel" id="catPanel" aria-labelledby="cat-rl">
           <div class="cat-head"><h3 id="catLead"></h3><a class="link" href="https://data.muchenai.com" target="_blank" rel="noopener">data.muchenai.com ↗</a></div>
           <div id="catList"></div>
-          <p class="cat-note" data-en="Six representative items per track. The catalog includes 14 multimodal and 11 benchmark collections, ready-made or built to order.">每个方向展示 6 项代表资产。完整目录含 14 项多模态专题与 11 项 Benchmark 专题，支持成品交付与端到端定制。</p>
+          <p class="cat-note" data-en="Six representative items per track. The catalog includes 14 multimodal and 11 benchmark collections, supporting public sample reference and end-to-end customization for real tasks.">每个方向展示 6 项代表资产。完整目录含 14 项多模态专题与 11 项 Benchmark 专题，支持公开样题参考与按真实任务端到端定制。</p>
         </div>
       </div>
       <div class="scope" id="scope">
@@ -569,7 +576,7 @@ html[lang="en"] .quote{line-height:1.3;letter-spacing:-.02em;text-wrap:balance}
       <div class="gov">
         <div>
           <h3 data-en="Release and audit gates">验收与授权门控</h3>
-          <p class="cap" data-en="Twelve checks across four gates. An indicative matrix; actual gates follow each project contract.">四道门，十二项检查。此为示意矩阵，具体门控以项目合同为准。</p>
+          <p class="cap" data-en="Twelve checks across four gates. Our standard delivery gate framework; specific acceptance and authorization terms follow each project contract.">四道门，十二项检查。标准交付门控框架，具体验收与授权条款按项目合同约定执行。</p>
           <table class="gates">
             <thead><tr><th><span class="vh" data-en="Check">检查项</span></th><th scope="col">DEFINE</th><th scope="col">PILOT</th><th scope="col">VERIFY</th><th scope="col">OPERATE</th></tr></thead>
             <tbody id="gateRows"></tbody>
@@ -589,7 +596,7 @@ html[lang="en"] .quote{line-height:1.3;letter-spacing:-.02em;text-wrap:balance}
       <p class="tag" data-en="06 Culture, business &amp; careers">06 文化、合作与加入</p>
       <div class="split">
         <h2><span data-en="Pin together ">带来真实的问题，</span><br class="zh-br"><span data-en="what comes next.">一起 Pin 出可能。</span></h2>
-        <p class="lead" data-ph data-en="Whether bringing a capability to verify, a business outcome to improve, or joining as a peer — we work by the same values and candid commitment.">一项待验证的模型能力，一个待改善的经营结果，或者作为同行者加入沐晨——我们以同样的价值观与坦诚契约共事。</p>
+        <p class="lead" data-ph data-en="A model capability to verify, a business outcome to improve, or a journey side by side.">一项待验证的模型能力，一个待改善的经营结果，或是一次并肩同行。</p>
       </div>
 
       <h3 class="about-subhead" data-en="Values">四大价值观</h3>
@@ -638,7 +645,8 @@ html[lang="en"] .quote{line-height:1.3;letter-spacing:-.02em;text-wrap:balance}
                   <option data-en="Partnership or expert network">生态合作与专家网络</option>
                 </select></label>
               <label><span data-en="The problem and your timeline">真实问题与期望周期</span><textarea class="field" name="brief" placeholder="希望改善的模型能力或业务结果、当前阶段与预期时间" data-en-ph="The capability or outcome to improve, current stage and timing"></textarea></label>
-              <div class="f-act"><button type="submit" class="btn btn-1" data-en="Open email draft">生成邮件草稿</button><button type="button" class="btn btn-2 copy" data-en="Copy brief">复制内容</button></div>
+              <div class="f-act"><button type="button" class="btn btn-1 copy" data-en="Copy brief for snowman@muchenai.cn">复制内容，发送至 snowman@muchenai.cn</button><button type="submit" class="btn btn-2" data-en="Or open mail app">或打开邮件客户端</button></div>
+              <p class="f-hint"><span data-en="Recommended: copy with one click and send to ">推荐一键复制后在常用邮箱中发送至 </span><a href="mailto:snowman@muchenai.cn">snowman@muchenai.cn</a><span data-en="; or open your local mail client directly.">；若已配置本地邮件客户端，也可直接打开草稿。</span></p>
               <div class="status" role="status" aria-live="polite"></div>
             </form>
           </div>
@@ -674,7 +682,8 @@ html[lang="en"] .quote{line-height:1.3;letter-spacing:-.02em;text-wrap:balance}
                   <option value="social" data-en="Experienced hire">社会招聘</option><option value="campus" data-en="2027 campus">2027 届校园招聘</option><option value="intern" data-en="Internship">实习招聘（可转全职）</option></select></label>
               </div>
               <label><span data-en="A real problem you have worked on">你解决过的真实问题</span><textarea class="field" name="profile" placeholder="研究方向、代表项目，或一次让你成长的失败" data-en-ph="Research focus, a representative project, or a failure that taught you something"></textarea></label>
-              <div class="f-act"><button type="submit" class="btn btn-1" data-en="Open application draft">生成投递草稿</button><button type="button" class="btn btn-2 copy" data-en="Copy brief">复制内容</button></div>
+              <div class="f-act"><button type="button" class="btn btn-1 copy" data-en="Copy application for peter@muchenai.cn">复制内容，发送至 peter@muchenai.cn</button><button type="submit" class="btn btn-2" data-en="Or open mail app">或打开邮件客户端</button></div>
+              <p class="f-hint"><span data-en="Recommended: copy with one click and email with your resume PDF to ">推荐一键复制后在常用邮箱中附上简历 PDF 发送至 </span><a href="mailto:peter@muchenai.cn">peter@muchenai.cn</a><span data-en="; or open your local mail client directly.">；若已配置本地邮件客户端，也可直接打开草稿。</span></p>
               <div class="status" role="status" aria-live="polite"></div>
             </form>
           </div>
@@ -1136,7 +1145,7 @@ function pinFoot(c, x, y, a = 1) { c.globalAlpha = a; c.beginPath(); c.ellipse(x
   const INFO = [
     { t: ['在可重置的专业环境里，训练与验证高阶能力。', 'Train and verify advanced capabilities where they can run, reset and try again.'], p: ['我们把真实的专业工作，变成模型可以反复尝试、结果可以可靠判定的任务环境与评测基准。', 'We turn real professional work into task environments and benchmarks that models can attempt repeatedly and graders can judge reliably.'], l: [['RL 环境与任务定制', 'RL environments and custom tasks'], ['Benchmark 与四层 Rubric', 'Benchmarks and four-layer Rubrics'], ['Verifier 与独立回归验证', 'Verifiers and independent regression tests']] },
     { t: ['在真实业务系统中，持续改善经营结果。', 'Keep improving business results inside the systems you already run.'], p: ['FDE 团队进入业务一线，与企业员工一起，把目标变成可审计的智能工作流，先在受控试验场验证，再进入运营。', 'Our forward deployed engineers work beside your teams, turning goals into auditable workflows that are proven in a controlled setting before they go live.'], l: [['企业数据智能实施', 'Enterprise data intelligence'], ['FDE 前线协同', 'Forward deployed engineering'], ['关键节点人工审批与回滚', 'Human approval and rollback at key points']] },
-    { t: ['在真实任务中，成长为能解决更复杂问题的人。', 'Grow through real tasks into someone who can solve harder problems.'], p: ['真实的经营与项目，就是我们的 AI-Native 成长环境：获得任务，尝试解决，得到反馈，再去承担更大的问题。', 'Live operations and projects are our AI-native growth environment. Take a task, try, get feedback, then take on something bigger.'], l: [['判断者：定义问题与标准', 'Those who judge: define problems and standards'], ['构建者：创造工具与环境', 'Those who build: create tools and environments'], ['经营者：配置资源、承担结果', 'Those who operate: weigh resources, own outcomes']] }
+    { t: ['在真实任务中，成长为能解决更复杂问题的人。', 'Grow through real tasks into someone who can solve harder problems.'], p: ['真实的经营与项目，就是我们的 AI Native 成长环境：获得任务，尝试解决，得到反馈，再去承担更大的问题。', 'Live operations and projects are our AI Native growth environment. Take a task, try, get feedback, then take on something bigger.'], l: [['判断者：定义问题与标准', 'Those who judge: define problems and standards'], ['构建者：创造工具与环境', 'Those who build: create tools and environments'], ['经营者：配置资源、承担结果', 'Those who operate: weigh resources, own outcomes']] }
   ];
   let sel = 0; const tabs = $$('.env-tab');
   function render() {
@@ -1290,7 +1299,7 @@ const GSTATE = [['g n', ['不涉及', 'Not at this gate']], ['g', ['必检', 'Re
 onLang.push(() => $('#gateRows').replaceChildren(...CHECKS.map(([n, s]) => { const tr = el('tr'), th = el('th', '', L(n)); th.scope = 'row'; tr.append(th, ...[...s].map(k => { const td = el('td'), i = el('i', GSTATE[k][0]); i.setAttribute('aria-hidden', 'true'); td.append(i, el('span', 'vh', L(GSTATE[k][1]))); return td; })); return tr; })));
 const FAQ = [
   [['为什么说沐晨构建的是「持续学习环境」？', 'What do you mean by “continuous learning environments”?'], ['因为数据、评测与环境解决的是同一件事：让智能在真实问题中不断进步。数据记录过去，评测判断当下，环境让能力通过实践与反馈继续提升。模型、企业与人，都需要这样的环境。', 'Data, evaluation and environments serve one purpose: helping intelligence improve on real problems. Data records the past, evaluation judges the present, and environments let ability keep growing through practice and feedback. Models, enterprises and people all need them.']],
-  [['沐晨如何理解 AI-Native 人才？', 'What does AI-native talent mean at Muchen?'], ['我们看重三类贡献：判断、构建与经营，同一个人可以在不同任务里承担不同角色。岗位是起点，真实任务中的表现是证据。我们也期待成员质疑任务、改进标准，参与改造自己所在的环境。', 'We value three kinds of contribution: judging, building and operating. One person can play different roles in different tasks. A job title is a starting point; work on real tasks is the evidence. We also want people to question tasks, improve standards and reshape the environment they work in.']],
+  [['沐晨如何理解 AI Native 人才？', 'What does AI Native talent mean at Muchen?'], ['我们看重三类贡献：判断、构建与经营，同一个人可以在不同任务里承担不同角色。岗位是起点，真实任务中的表现是证据。我们也期待成员质疑任务、改进标准，参与改造自己所在的环境。', 'We value three kinds of contribution: judging, building and operating. One person can play different roles in different tasks. A job title is a starting point; work on real tasks is the evidence. We also want people to question tasks, improve standards and reshape the environment they work in.']],
   [['三种环境用的是同一套强化学习吗？', 'Is it all reinforcement learning?'], ['不是。面向模型的 RL 环境是严格意义上的强化学习。企业与人才环境借鉴的是任务、反馈与迭代的设计方法，目标和评价方式各自独立。', 'No. RL environments for models are reinforcement learning in the strict sense. Enterprise and people environments borrow the design of tasks, feedback and iteration, with their own goals and their own ways of judging success.']],
   [['四层 Rubric 和普通评分表有什么不同？', 'How is a four-layer Rubric different from a scorecard?'], ['它把复杂能力拆解为能力、任务、判据与运营四层，并与自动 Verifier、失败分类和停止条件绑定。评测结果因此可以直接指导下一轮训练与回归验收。', 'It breaks a complex capability into capability, task, criterion and operations, then ties them to automated Verifiers, failure types and stopping rules. Results can directly guide the next round of training and regression tests.']],
   [['客户数据与知识产权如何保护？', 'How are client data and IP protected?'], ['按客户与项目建立独立数据空间，执行最小权限访问与全程版本溯源。数据和成果能否复用，完全以合同约定与实际授权为准。', 'Each client and project has a separate data space, least-privilege access and full version lineage. Whether data or results can be reused depends entirely on the contract and actual authorization.']],
@@ -1360,7 +1369,11 @@ function wire(form, fields, build) {
     const a = el('a', '', d.to); a.href = `mailto:${d.to}?subject=${encodeURIComponent(d.subject)}&body=${encodeURIComponent(d.body)}`;
     st.className = 'status'; st.replaceChildren(L(['草稿已生成，正在打开你的邮件客户端。没有反应？点击 ', 'Draft ready. Opening your mail app. Nothing happened? Use ']), a, L(['，或直接复制内容。填写的信息会保留。', ' or copy the brief. Your entries are kept.'])); a.click();
   });
-  $('.copy', form).addEventListener('click', async () => { const d = check(); if (!d) return; const ok = await copy(`To: ${d.to}\nSubject: ${d.subject}\n\n${d.body}`); say(ok ? L(['已复制，可直接粘贴到邮件发送至 ', 'Copied. Paste it into an email to ']) + d.to : L(['浏览器阻止了复制，请使用「生成邮件草稿」。', 'Your browser blocked copying. Please open the email draft instead.']), !ok); });
+  $('.copy', form).addEventListener('click', async () => {
+    const d = check(); if (!d) return;
+    const ok = await copy(`To: ${d.to}\nSubject: ${d.subject}\n\n${d.body}`);
+    say(ok ? L([`已复制全部内容，请直接粘贴到邮件发送至 ${d.to}（填写内容已保留）。`, `Copied! Paste directly into an email to ${d.to} (your entries are kept).`]) : L([`浏览器阻止了复制，请点右侧「或打开邮件客户端」或手动发送至 ${d.to}。`, `Your browser blocked copying. Click "Or open mail app" or email ${d.to} directly.`]), !ok);
+  });
   onLang.push(() => { fields.forEach(f => form.elements[f].removeAttribute('aria-invalid')); say(''); });
 }
 wire($('#bizForm'), ['company', 'email', 'brief'], (v, o) => ({ to: 'snowman@muchenai.cn', subject: L([`项目合作：${o('topic')}，${v('company')}`, `Project inquiry: ${o('topic')}, ${v('company')}`]),
