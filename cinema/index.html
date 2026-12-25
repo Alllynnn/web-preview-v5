@@ -1,0 +1,1093 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="沐晨是一家为人与人工智能构建持续学习环境的公司，为模型厂商和企业提供专业任务环境、能力验证与数据智能实施服务。">
+<meta name="theme-color" content="#050508">
+<link rel="icon" type="image/svg+xml" href="./assets/muchen-icon.svg">
+<link rel="preload" href="./assets/fonts/geist-latin.woff2" as="font" type="font/woff2" crossorigin>
+<title>沐晨AI · 为人与人工智能构建持续学习环境</title>
+<style>
+@font-face{font-family:"Geist";src:url("./assets/fonts/geist-latin.woff2") format("woff2");font-weight:100 900;font-display:swap;unicode-range:U+0000-00FF,U+2013-2014,U+2018-201D,U+2022,U+2026,U+2190-2193,U+2197,U+2212}
+@font-face{font-family:"Geist Mono";src:url("./assets/fonts/geist-mono-latin.woff2") format("woff2");font-weight:100 900;font-display:swap;unicode-range:U+0000-00FF,U+2013-2014}
+:root{
+  --white:#FFFFFF; --mist:#F7F8FC; --black:#050508; --char:#0B0B10;
+  --ink:#16151C; --ink-2:#474B5C; --ink-3:#646A7D; --line:rgba(22,21,28,.13); --line-2:rgba(22,21,28,.26);
+  --ice:#C1F1FF; --peri:#969EFF; --violet:#6A4BFF; --violet-d:#5638E8;
+  --dawn-x:linear-gradient(90deg,#C1F1FF,#969EFF 55%,#6A4BFF);
+  --sans:"Geist","PingFang SC","Noto Sans SC","HarmonyOS Sans SC","MiSans","Microsoft YaHei","Noto Sans CJK SC",system-ui,sans-serif;
+  --mono:"Geist Mono",ui-monospace,"SF Mono",Menlo,Consolas,"PingFang SC","Noto Sans SC","Microsoft YaHei","Noto Sans CJK SC",monospace;
+  --nav:72px; --gut:clamp(20px,5vw,96px); --sec:clamp(84px,10.5vw,160px); --r:4px;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;scroll-padding-top:calc(var(--nav) + 16px)}
+body{margin:0;background:var(--white);color:var(--ink);font:400 16px/1.75 var(--sans);-webkit-font-smoothing:antialiased;line-break:strict;overflow-wrap:break-word}
+html:lang(en) body{line-height:1.6}
+h1,h2,h3,h4,p,ol,ul,dl,dd,figure,blockquote{margin:0;padding:0}
+h1,h2,h3,h4{font-weight:600;text-wrap:balance}
+ol,ul{list-style:none} a{color:inherit;text-decoration:none} button,input,select,textarea{font:inherit;color:inherit}
+button{background:none;border:0;padding:0;cursor:pointer;text-align:inherit} svg,video{display:block}
+[hidden]{display:none!important}
+:focus-visible{outline:2px solid var(--violet);outline-offset:3px;border-radius:2px}
+.dark :focus-visible,.hero :focus-visible,.nav:not(.solid) :focus-visible,.footer :focus-visible{outline-color:var(--ice)}
+::selection{background:#D9D3FF;color:var(--ink)}
+.wrap{width:100%;max-width:calc(1280px + var(--gut)*2);margin:0 auto;padding:0 var(--gut)}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.ph{display:inline-block}
+.mono{font-family:var(--mono);font-weight:400;letter-spacing:.02em}
+html:lang(en) .zh-br{display:none}
+.skip{position:fixed;left:16px;top:-80px;z-index:100;background:#fff;color:var(--ink);padding:10px 16px}
+.skip:focus{top:12px}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 24px;border:1px solid transparent;border-radius:var(--r);font-size:15px;font-weight:500;line-height:1.3;white-space:nowrap;transition:background-color .2s,color .2s,border-color .2s}
+.b-ink{background:var(--ink);color:#fff}.b-ink:hover{background:var(--violet)}
+.b-line{border-color:var(--line-2)}.b-line:hover{border-color:var(--ink)}
+.b-white{background:#fff;color:var(--ink)}.b-white:hover{background:var(--ice)}
+.b-ghost{border-color:rgba(255,255,255,.42);color:#fff}.b-ghost:hover{border-color:#fff;background:rgba(255,255,255,.08)}
+.link{text-decoration:underline;text-decoration-color:var(--line-2);text-decoration-thickness:1px;text-underline-offset:5px;transition:color .2s}
+.link:hover{color:var(--violet);text-decoration-color:currentColor}
+.motion{display:inline-flex;align-items:center;gap:10px;min-height:44px;font-size:13px;color:inherit;opacity:.78;transition:opacity .2s}
+.motion:hover{opacity:1}
+.motion i{width:9px;height:10px;border:solid currentColor;border-width:0 2px}
+.motion[aria-pressed=true] i{width:0;border-width:5px 0 5px 9px;border-color:transparent transparent transparent currentColor}
+
+/* header */
+.nav{position:fixed;inset:0 0 auto;z-index:40;height:var(--nav);color:#fff;border-bottom:1px solid rgba(255,255,255,0);transition:background-color .35s,color .35s,border-color .35s}
+.nav.solid{background:rgba(255,255,255,.92);color:var(--ink);border-color:var(--line);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
+.nav .wrap{height:100%;display:flex;align-items:center;justify-content:space-between;gap:28px}
+.brand{flex:none}.brand-lockup{height:28px;width:auto}
+.nav-links{display:flex;gap:clamp(18px,2.2vw,34px);font-size:14.5px;white-space:nowrap}
+.nav-links a{position:relative;padding:10px 0}
+.nav-links a::after{content:"";position:absolute;left:0;right:0;bottom:5px;height:1px;background:currentColor;transform:scaleX(0);transform-origin:left;transition:transform .25s}
+.nav-links a:hover::after,.nav-links a.current::after{transform:scaleX(1)}
+.nav-right{display:flex;align-items:center;gap:18px;flex:none}
+.lang{min-height:44px;font-size:13.5px;display:flex;align-items:center;gap:6px;white-space:nowrap}
+.lang span{opacity:.62}.lang .on{opacity:1;font-weight:600}.lang i{width:1px;height:11px;background:currentColor;opacity:.4}
+.nav .btn{min-height:40px;padding:0 18px;font-size:14px;background:#fff;color:var(--ink)}
+.nav .btn:hover{background:var(--ice)}
+.nav.solid .btn{background:var(--ink);color:#fff}.nav.solid .btn:hover{background:var(--violet)}
+.menu-btn{display:none;min-height:44px;font-size:14.5px;font-weight:500}
+.drawer{position:fixed;inset:0;z-index:60;background:var(--black);color:#fff;padding:0 var(--gut) 32px;display:flex;flex-direction:column;overflow:auto;visibility:hidden;opacity:0;transition:opacity .25s,visibility .25s}
+.drawer.open{visibility:visible;opacity:1}
+.drawer-head{min-height:var(--nav);display:flex;align-items:center;justify-content:space-between;font-weight:600}
+.drawer .menu-btn{display:block}
+.drawer ol{margin-top:20px;border-top:1px solid rgba(255,255,255,.16)}
+.drawer li a{display:block;padding:15px 0;font-size:22px;border-bottom:1px solid rgba(255,255,255,.16)}
+.drawer-foot{margin-top:auto;padding-top:32px;font-size:13px;color:rgba(255,255,255,.62)}
+.modal-open{overflow:hidden}
+
+/* hero */
+.hero{position:relative;min-height:100vh;min-height:100svh;display:flex;flex-direction:column;justify-content:flex-end;color:#fff;overflow:hidden;isolation:isolate;
+  background:radial-gradient(90% 80% at 76% 22%,#2B2A52 0%,rgba(27,26,48,.55) 42%,transparent 74%),linear-gradient(180deg,#0E0E18,#050508)}
+.hero-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
+.scrim{position:absolute;inset:0;z-index:-1;background:
+  linear-gradient(180deg,rgba(5,5,8,.62) 0,rgba(5,5,8,.12) 22%,rgba(5,5,8,.18) 40%,rgba(5,5,8,.78) 78%,#050508 100%),
+  linear-gradient(90deg,rgba(5,5,8,.6) 0,rgba(5,5,8,.28) 46%,rgba(5,5,8,0) 76%)}
+.cues{position:absolute;inset:0;z-index:-1;pointer-events:none;font:400 11px/1.4 var(--mono);letter-spacing:.06em;color:rgba(255,255,255,.72)}
+.cues svg.run{position:absolute;inset:0;width:100%;height:100%}
+.cue{position:absolute;left:var(--x);top:var(--y);transform:translate(-50%,-50%)}
+.cue svg{width:var(--s,84px);height:var(--s,84px);opacity:.62}
+.cue span{position:absolute;left:0;top:calc(100% + 10px);white-space:nowrap}.cue.up span{top:auto;bottom:calc(100% + 10px)}.cue.end span{left:auto;right:0}
+.hero-in{padding-top:calc(var(--nav) + 40px)}
+.hero h1{font-size:clamp(33px,10.2vw,42px);line-height:1.18;letter-spacing:-.022em}
+html:lang(zh-CN) .hero h1 span{display:inline-block}
+html:lang(en) .hero h1{font-size:clamp(33px,9.4vw,40px);line-height:1.08;letter-spacing:-.036em}
+.hero h1 br{display:none}
+.hero-sub{margin-top:22px;font-size:16px;color:rgba(255,255,255,.84)}
+.hero-act{margin-top:32px;display:flex;flex-wrap:wrap;gap:12px}
+.hero-foot{margin-top:clamp(36px,6vh,72px);min-height:64px;border-top:1px solid rgba(255,255,255,.18);display:flex;align-items:center;justify-content:space-between;color:rgba(255,255,255,.9)}
+.scroll-cue{display:inline-flex;align-items:center;gap:12px;font-size:13px;min-height:44px;opacity:.78}.scroll-cue:hover{opacity:1}
+.scroll-cue i{position:relative;width:1px;height:26px;background:rgba(255,255,255,.28);overflow:hidden}
+.scroll-cue i::after{content:"";position:absolute;inset:0;background:#fff;animation:drop 2.6s cubic-bezier(.6,0,.2,1) infinite}
+@keyframes drop{0%{transform:translateY(-100%)}60%,100%{transform:translateY(100%)}}
+@media (min-width:761px){
+  .hero h1{font-size:clamp(44px,5.2vw,76px)}.hero h1 br.d{display:inline}
+  html:lang(en) .hero h1{font-size:clamp(40px,4.5vw,70px);max-width:17.5em}
+  .hero-sub{font-size:17px}
+}
+@media (max-height:620px),(max-width:760px) and (max-height:760px){.cues{display:none}}
+
+/* sections */
+.sec{position:relative;padding:var(--sec) 0}
+.mist{background:var(--mist)}
+.dark{color:#fff;--ink-2:rgba(255,255,255,.72);--ink-3:rgba(255,255,255,.6);--line:rgba(255,255,255,.15);--line-2:rgba(255,255,255,.32)}
+.blk{background:var(--black)}.char{background:var(--char)}
+.tag{font-size:14px;color:var(--ink-3);padding-top:16px;border-top:1px solid var(--line);margin-bottom:clamp(40px,5vw,72px)}
+h2{font-size:clamp(33px,4.3vw,60px);line-height:1.2;letter-spacing:-.022em}
+html:lang(en) h2{line-height:1.08;letter-spacing:-.036em}
+h3{font-size:clamp(20px,1.75vw,24px);line-height:1.4;letter-spacing:-.01em}
+.h-sub{font-size:clamp(27px,3vw,40px);line-height:1.25;letter-spacing:-.02em}
+html:lang(en) .h-sub{line-height:1.14;letter-spacing:-.03em}
+.lead{font-size:17px;color:var(--ink-2);max-width:42em}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px clamp(32px,6vw,104px);align-items:start}
+.lum{background:linear-gradient(100deg,#FFFFFF 8%,#C1F1FF 48%,#969EFF 92%);-webkit-background-clip:text;background-clip:text;color:transparent}
+
+/* 01 */
+.ledger{margin-top:clamp(56px,7vw,104px);border-bottom:1px solid var(--line)}
+.ledger>div{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,4fr) minmax(0,5fr);gap:10px clamp(24px,4vw,64px);padding:clamp(26px,2.8vw,40px) 0;border-top:1px solid var(--line);align-items:baseline}
+.ledger .k{font-size:14px;color:var(--ink-3)}
+.ledger p:not(.k){color:var(--ink-2)}
+.ledger h3{font-size:clamp(22px,2.1vw,29px);letter-spacing:-.018em}
+html:lang(en) .ledger h3{font-size:clamp(20px,1.62vw,23px);line-height:1.35;text-wrap:pretty}
+.ledger .fde p:last-child{grid-column:2/-1;color:var(--ink);font-size:clamp(17px,1.45vw,20px)}
+
+/* 02 */
+.arch-head{text-align:center;max-width:1040px;margin:0 auto}
+.arch-head .lead{margin:28px auto 0;text-wrap:balance}
+.arch{position:relative;margin-top:clamp(24px,3vw,48px)}
+.arch svg{width:100%;height:auto;overflow:visible}
+.arch svg *{vector-effect:non-scaling-stroke}
+.arch svg text{font:400 11px var(--mono);letter-spacing:.08em;fill:rgba(255,255,255,.62)}
+.pl,.fl{transition:opacity .45s}
+.pl{opacity:.42}.pl.on{opacity:1}
+.fl{opacity:.6}.fl.on{opacity:1}
+.edge{stroke:rgba(255,255,255,.55);stroke-width:.75;transition:stroke .4s}
+.pl.on .edge{stroke:url(#gx);stroke-width:1.25}
+.leader{stroke:rgba(255,255,255,.22);stroke-width:.75;transition:stroke .4s}.leader.on{stroke:rgba(255,255,255,.72)}
+.pulse{stroke-dasharray:9 91;stroke-dashoffset:100;animation:flow var(--d,5s) linear infinite;animation-delay:var(--w,0s)}
+@keyframes flow{to{stroke-dashoffset:0}}
+.hit{fill:transparent;cursor:pointer}
+.lay>button{display:block;width:100%;color:var(--ink-3);transition:color .3s}
+.lay>button:hover,.lay.on>button{color:#fff}
+.lay .n{display:block;font-size:12px;letter-spacing:.05em;color:var(--ink-3)}
+.lay strong{display:block;margin-top:5px;font-size:18px;font-weight:500;line-height:1.35}
+.lay-more em{display:block;font-style:normal;font-weight:500;font-size:15px;line-height:1.5}
+.lay-more p{margin-top:8px;font-size:14px;line-height:1.7;color:var(--ink-2)}
+html:lang(en) .lay-more p{line-height:1.55}
+.lay-more ul{margin-top:14px;font-size:13px;line-height:1.5}
+.lay-more li{padding:6px 0;border-top:1px solid var(--line)}
+@media (min-width:1081px){
+  .lay>button{position:absolute;left:0;top:var(--at);width:20.5%;transform:translateY(-50%);padding:14px 0}
+  .lay-more{position:absolute;left:82.2%;right:0;top:var(--at);transform:translateY(-50%);opacity:0;visibility:hidden;transition:opacity .35s,visibility .35s}
+  .lay.on .lay-more{opacity:1;visibility:visible}
+}
+.arch-tools{display:flex;justify-content:center;margin-top:12px}
+.yields{margin-top:clamp(56px,7vw,104px)}
+.yields>p{margin-top:12px;color:var(--ink-3);font-size:14.5px}
+.cols4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-top:36px;border-top:1px solid var(--line)}
+.cols4>div{padding:24px clamp(16px,2vw,32px) 4px;border-left:1px solid var(--line)}
+.cols4>div:first-child{padding-left:0;border-left:0}
+.cols4 dt,.cols4 h3{font-size:18px;font-weight:600;line-height:1.4;letter-spacing:0}
+.cols4 dt b{font-weight:inherit}
+.cols4 dd,.cols4 p{margin-top:8px;font-size:15px;line-height:1.7;color:var(--ink-2)}
+.cols4 dt span{display:block;margin-top:2px;font:400 11.5px var(--mono);letter-spacing:.05em;color:var(--ink-3)}
+
+/* 03 */
+.media{margin-top:clamp(48px,6vw,88px);display:grid;grid-template-columns:1fr 1fr;gap:clamp(16px,1.8vw,28px)}
+.frame{aspect-ratio:16/10;overflow:hidden;background:radial-gradient(80% 90% at 70% 20%,#34345E,transparent 70%),linear-gradient(160deg,#191926,#07070B)}
+.media figure+figure .frame{background:radial-gradient(80% 90% at 28% 24%,#2B4658,transparent 70%),linear-gradient(200deg,#181B26,#07070B)}
+.frame video{width:100%;height:100%;object-fit:cover}
+.media figcaption{display:flex;justify-content:space-between;gap:16px;padding:12px 0;border-bottom:1px solid var(--line);font-size:14px;color:var(--ink-2)}
+.media figcaption span:last-child{color:var(--ink-3);white-space:nowrap}
+.media-tools{display:flex;justify-content:flex-end;color:var(--ink-2)}
+.env{margin-top:clamp(28px,3vw,48px)}
+.env-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-bottom:1px solid var(--line)}
+.env-tab{position:relative;display:flex;flex-direction:column;justify-content:flex-start;padding:20px 16px 20px 0;color:var(--ink-3);transition:color .2s}
+.env-tab+.env-tab{padding-left:clamp(12px,2vw,28px)}
+.env-tab b{display:block;font-size:clamp(18px,2vw,26px);font-weight:600;line-height:1.35;letter-spacing:-.015em}
+.env-tab span{font-size:14px}
+.env-tab::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--dawn-x);transform:scaleX(0);transform-origin:left;transition:transform .35s}
+.env-tab:hover,.env-tab[aria-selected=true]{color:var(--ink)}.env-tab[aria-selected=true]::after{transform:scaleX(1)}
+.env-panel{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:28px clamp(32px,6vw,104px);padding:clamp(32px,3.6vw,52px) 0}
+.env-panel h3{font-size:clamp(23px,2.3vw,32px);line-height:1.35;letter-spacing:-.02em}
+html:lang(en) .env-panel h3{line-height:1.2}
+.env-panel p{margin-top:14px;color:var(--ink-2);max-width:38em}
+.env-panel li{padding:13px 0;border-top:1px solid var(--line)}.env-panel li:last-child{border-bottom:1px solid var(--line)}
+.env table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:15px;line-height:1.55}
+.env th{width:16%;text-align:left;font-weight:500;color:var(--ink-3)}
+.env th,.env td{padding:15px 16px 15px 0;border-top:1px solid var(--line);vertical-align:top}
+.env td{color:var(--ink-3);transition:color .25s}.env td.on{color:var(--ink);font-weight:500}
+.nuance{display:grid;grid-template-columns:1fr 1fr;gap:28px clamp(32px,6vw,104px);padding-top:36px;border-top:1px solid var(--line)}
+.nuance h4{font-size:17px}.nuance p{margin-top:8px;font-size:15px;color:var(--ink-2)}
+.loop{margin-top:clamp(80px,9vw,136px)}
+.rail{position:relative;margin-top:clamp(44px,5vw,72px);padding:0 22px 34px}
+.rail::before{content:"";position:absolute;inset:7px 0 0;border:1px solid var(--line-2);border-radius:28px}
+.rail ol{position:relative;display:grid;grid-template-columns:repeat(6,minmax(0,1fr))}
+.rail ol::before{content:"";position:absolute;left:0;top:7px;height:2px;width:calc(var(--p,0)*100%/6 + 8px);background:var(--dawn-x);transition:width .45s cubic-bezier(.3,.7,.2,1)}
+.stage{position:relative;padding:36px 10px 30px 0;color:var(--ink-3);transition:color .2s;width:100%}
+.stage::before{content:"";position:absolute;left:0;top:0;width:15px;height:15px;border-radius:50%;background:#fff;border:1px solid var(--line-2);transition:background-color .3s,border-color .3s}
+.stage.done::before{border-color:var(--violet)}
+.stage[aria-selected=true]::before{background:var(--violet);border-color:var(--violet);box-shadow:inset 0 0 0 3px #fff}
+.stage:hover,.stage[aria-selected=true]{color:var(--ink)}
+.stage .mono{display:block;font-size:12px}
+.stage b{display:block;margin-top:2px;font-size:clamp(20px,2vw,27px);font-weight:600;line-height:1.35;letter-spacing:-.015em}
+html:lang(en) .stage b{font-size:clamp(18px,1.6vw,22px)}
+.return{position:absolute;left:50%;bottom:0;transform:translate(-50%,50%);background:#fff;padding:0 18px;font-size:14px;color:var(--ink-2);white-space:nowrap}
+.return::before{content:"←";margin-right:10px;color:var(--violet)}
+.stage-panel{margin-top:clamp(40px,4.4vw,64px);display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr) auto;gap:16px clamp(28px,4vw,64px);align-items:center;min-height:96px}
+.stage-panel p{font-size:17px;color:var(--ink-2)}
+
+/* 04 */
+.metrics{margin-top:clamp(48px,6vw,88px);display:grid;grid-template-columns:1fr 1fr;border:solid var(--line);border-width:1px 0}
+.metrics>div{padding:clamp(28px,3.4vw,48px) clamp(20px,3.4vw,56px) clamp(28px,3.4vw,48px) 0}
+.metrics>div+div{padding-left:clamp(20px,3.4vw,56px);padding-right:0;border-left:1px solid var(--line);display:flex;align-items:center}
+.metrics b{display:block;font-size:clamp(56px,7.4vw,108px);font-weight:500;line-height:1;letter-spacing:-.055em;font-variant-numeric:tabular-nums}
+.metrics p{margin-top:16px;color:var(--ink-2)}
+.metrics>div+div p{margin:0;font-size:clamp(21px,2.3vw,32px);line-height:1.4;letter-spacing:-.018em;color:var(--ink);font-weight:500;text-wrap:balance}
+html:lang(en) .metrics>div+div p{line-height:1.25}
+.cat{margin-top:clamp(64px,7vw,104px)}
+.cat-tabs{display:flex;gap:clamp(20px,2.8vw,40px);overflow-x:auto;scrollbar-width:none;border-bottom:1px solid var(--line)}
+.cat-tabs::-webkit-scrollbar{display:none}
+.cat-tab{flex:none;padding:14px 0;font-size:16px;color:var(--ink-3);border-bottom:2px solid transparent;transition:color .2s}
+.cat-tab:focus-visible{outline-offset:-3px}
+.cat-tab:hover{color:var(--ink)}.cat-tab[aria-selected=true]{color:var(--ink);font-weight:600;border-color:var(--violet)}
+.cat-head{display:flex;flex-wrap:wrap;gap:10px 32px;justify-content:space-between;align-items:baseline;padding:32px 0 26px}
+.cat-item{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,6fr) minmax(0,2fr);gap:4px 28px;padding:18px 0;border-top:1px solid var(--line);align-items:baseline}
+.cat-item h4{font-size:17px;line-height:1.45}.cat-item p{font-size:15px;color:var(--ink-2)}
+.cat-item span{font-size:12px;color:var(--ink-3);text-align:right}
+.cat-note{padding-top:20px;border-top:1px solid var(--line);font-size:14.5px;color:var(--ink-3)}
+.scope{margin-top:clamp(64px,7vw,104px);display:grid;grid-template-columns:minmax(0,4fr) minmax(0,6fr);gap:36px clamp(32px,6vw,104px);align-items:start}
+.scope output{display:block;margin:14px 0 28px;color:var(--ink-2)}
+.sliders>div{display:grid;grid-template-columns:1fr auto;gap:2px 16px;padding:18px 0 14px;border-top:1px solid var(--line)}
+.sliders>div:last-child{border-bottom:1px solid var(--line)}
+.sliders b{font-weight:600}
+input[type=range]{grid-column:1/-1;-webkit-appearance:none;appearance:none;width:100%;height:32px;margin:0;background:transparent;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:2px;background:linear-gradient(90deg,var(--violet) var(--p),var(--line-2) var(--p))}
+input[type=range]::-moz-range-track{height:2px;background:linear-gradient(90deg,var(--violet) var(--p),var(--line-2) var(--p))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;margin-top:-8px;border-radius:50%;background:#fff;border:2px solid var(--violet)}
+input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:#fff;border:2px solid var(--violet)}
+
+/* 05 */
+.mdos{margin-top:clamp(56px,7vw,96px)}
+.gov{margin-top:clamp(72px,8vw,120px);display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:64px clamp(40px,6vw,104px);align-items:start}
+.cap{margin-top:10px;font-size:15px;color:var(--ink-2)}
+.gates{width:100%;margin-top:28px;border-collapse:collapse;font-size:15px}
+.gates thead th{padding:0 0 12px;font:400 11.5px var(--mono);letter-spacing:.03em;color:var(--ink-3)}
+.gates tbody th{text-align:left;font-weight:400;padding:11px 10px 11px 0}
+.gates tbody tr{border-top:1px solid var(--line);transition:background-color .2s}.gates tbody tr:last-child{border-bottom:1px solid var(--line)}
+.gates tbody tr:hover{background:rgba(255,255,255,.04)}
+.gates td{width:15%;text-align:center}
+.g{display:inline-block;vertical-align:middle;width:10px;height:10px;border:1px solid var(--ice)}
+.g.h{background:linear-gradient(180deg,#C1F1FF,#6A4BFF);border-color:transparent}
+.g.n{height:1px;border:0;background:rgba(255,255,255,.28)}
+.legend{display:flex;flex-wrap:wrap;gap:8px 26px;margin-top:18px;font-size:13.5px;color:var(--ink-2)}.legend .g{margin-right:9px}
+.faq{margin-top:28px;border-bottom:1px solid var(--line)}
+.faq-i{border-top:1px solid var(--line)}
+.faq-i button{position:relative;width:100%;padding:17px 36px 17px 0;font-size:16px;font-weight:500;line-height:1.5}
+.faq-i button::before,.faq-i button::after{content:"";position:absolute;right:4px;top:50%;width:12px;height:1px;background:currentColor;transition:transform .25s}
+.faq-i button[aria-expanded=false]::after{transform:rotate(90deg)}
+.faq-i p{padding:0 36px 22px 0;font-size:15px;color:var(--ink-2)}
+
+/* 06 */
+.block{margin-top:clamp(56px,6.6vw,96px)}
+.two-way{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:28px clamp(32px,6vw,104px)}
+.two-way .pair{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:28px clamp(28px,4vw,64px)}
+.pair h4{font-size:17px;padding-top:14px;border-top:1px solid var(--ink)}.pair p{margin-top:8px;color:var(--ink-2);font-size:15.5px}
+.join{margin-top:clamp(72px,8vw,120px);padding-top:clamp(40px,4.4vw,64px);border-top:1px solid var(--ink);display:grid;grid-template-columns:minmax(0,8fr) minmax(0,4fr);gap:64px clamp(40px,6vw,104px);align-items:start}
+.c-tabs{display:flex;gap:32px;border-bottom:1px solid var(--line)}
+.c-tab{padding:0 0 14px;font-size:clamp(21px,2vw,26px);font-weight:600;color:var(--ink-3);border-bottom:2px solid transparent}
+.c-tab:hover,.c-tab[aria-selected=true]{color:var(--ink)}.c-tab[aria-selected=true]{border-color:var(--violet)}
+.panel{padding-top:36px}
+form{display:grid;gap:24px}
+.f2{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+form label>span{display:block;font-size:14px;font-weight:500}
+.field{width:100%;min-height:48px;padding:10px 0;background:transparent;border:0;border-bottom:1px solid var(--line-2);border-radius:0;font-size:16px;transition:border-color .2s}
+.field::placeholder{color:#737889;opacity:1}.field:hover{border-color:var(--ink)}
+.field:focus{outline:0;border-color:var(--violet);box-shadow:0 1px 0 var(--violet)}
+.field[aria-invalid=true]{border-color:#C22B45;box-shadow:0 1px 0 #C22B45}
+textarea.field{min-height:116px;resize:vertical;line-height:1.6}
+select.field{-webkit-appearance:none;appearance:none;padding-right:28px;background:linear-gradient(45deg,transparent 50%,var(--ink) 50%) right 11px center/6px 6px no-repeat,linear-gradient(-45deg,transparent 50%,var(--ink) 50%) right 5px center/6px 6px no-repeat}
+.locked{padding:12px 16px;border-left:2px solid var(--violet);background:#F3F1FF;font-size:14.5px}
+.f-act{display:flex;flex-wrap:wrap;gap:12px;align-items:stretch;margin-top:8px}
+.copy{flex:1 1 340px;flex-direction:column;align-items:flex-start;min-height:76px;padding:12px 24px;white-space:normal}
+.copy strong{font-size:18px;font-weight:600}.copy small{margin-top:3px;font-size:13.5px;font-weight:400;opacity:.84}
+.f-act .b-line{color:var(--ink-2)}
+.status{min-height:26px;font-size:14.5px;color:var(--violet-d)}.status.err{color:#B3223B}.status a{text-decoration:underline}
+.quote{font-size:clamp(21px,2vw,27px);line-height:1.5;font-weight:500;letter-spacing:-.015em}
+html:lang(en) .quote{line-height:1.3}
+.roles3{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:36px}
+.roles3>div{padding-top:14px;border-top:1px solid var(--line-2)}
+.roles3 dt{font-size:18px;font-weight:600}.roles3 dd{margin-top:4px;font-size:15px;color:var(--ink-2)}
+.panel h4.sub{margin-top:48px;font-size:18px}
+.abil{margin-top:14px;display:grid;grid-template-columns:1fr 1fr;column-gap:32px}
+.abil li{padding:14px 0;border-top:1px solid var(--line);font-size:15px;line-height:1.6}
+.j-filter{display:flex;flex-wrap:wrap;gap:8px 28px;margin-top:48px}
+.j-filter button{min-height:44px;font-size:16px;color:var(--ink-3)}
+.j-filter [aria-pressed=true]{color:var(--ink);font-weight:600;box-shadow:inset 0 -2px var(--violet)}
+.jobs{margin:14px 0 48px;border-bottom:1px solid var(--line)}
+.job{border-top:1px solid var(--line)}
+.job button{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:2px 20px;width:100%;padding:14px 0;font-weight:500;line-height:1.5;transition:color .2s}
+.job button:hover,.job.on button{color:var(--violet-d)}
+.job small{font-size:13.5px;font-weight:400;color:var(--ink-3)}
+.job p{padding:0 0 18px;font-size:15px;color:var(--ink-2);max-width:44em}
+.offices h3{font-size:18px}
+.offices li{padding:15px 0;border-top:1px solid var(--line)}.offices ul{margin-top:18px;border-bottom:1px solid var(--line)}
+.offices h4{font-size:15px;line-height:1.5}.offices li p{font-size:14px;line-height:1.6;color:var(--ink-3)}
+.mails{margin-top:28px;display:grid;gap:14px;font-size:15px}.mails span{display:block;font-size:13.5px;color:var(--ink-3)}
+
+/* footer */
+.footer{background:var(--black);color:#fff;padding:clamp(56px,6vw,88px) 0 32px}
+.foot{display:flex;flex-wrap:wrap;gap:32px 64px;justify-content:space-between;align-items:flex-start}
+.foot p{margin-top:16px;font-size:15px;color:rgba(255,255,255,.7)}
+.foot ul{display:flex;flex-wrap:wrap;gap:6px 28px;font-size:14.5px;color:rgba(255,255,255,.8);max-width:560px}
+.foot li a{display:block;padding:6px 0}.foot a:hover{color:var(--ice)}
+.legal{margin-top:clamp(48px,5vw,80px);padding-top:22px;border-top:1px solid rgba(255,255,255,.16);display:flex;flex-wrap:wrap;gap:6px 32px;justify-content:space-between;font-size:13px;color:rgba(255,255,255,.62)}
+
+/* responsive */
+@media (max-width:1180px){.nav-links{display:none}.menu-btn{display:block}}
+@media (max-width:1080px){
+  .arch svg{max-width:720px;margin:0 auto}.leader{display:none}
+  .arch ol{margin-top:24px;border-bottom:1px solid var(--line)}
+  .lay{border-top:1px solid var(--line)}.lay>button{padding:18px 0}
+  .lay-more{display:none;padding-bottom:24px}.lay.on .lay-more{display:block}
+  .gov,.join{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:900px){
+  .split,.env-panel,.scope,.two-way{grid-template-columns:minmax(0,1fr)}
+  .ledger>div{grid-template-columns:minmax(0,1fr)}html:lang(en) .ledger h3{font-size:clamp(20px,1.62vw,23px);line-height:1.35;text-wrap:pretty}
+.ledger .fde p:last-child{grid-column:auto}
+  .cols4{grid-template-columns:1fr 1fr}.cols4>div{padding:22px 20px 22px;border-bottom:1px solid var(--line)}.cols4>div:nth-child(odd){padding-left:0;border-left:0}
+  .cat-item{grid-template-columns:minmax(0,1fr)}.cat-item span{text-align:left;margin-top:4px}
+  .rail{padding:0 0 26px 0}.rail::before{inset:22px auto 0 7px;width:40px;border-right:0;border-radius:0 0 0 24px;border-top:0}
+  .rail ol{grid-template-columns:minmax(0,1fr)}
+  .rail ol::before{left:7px;top:22px;width:2px;height:calc(var(--p,0)*100%/6);background:linear-gradient(180deg,#C1F1FF,#6A4BFF);transition:height .45s}
+  .stage{display:flex;align-items:baseline;gap:14px;padding:11px 0 11px 34px}.stage::before{top:21px}
+  .stage b{margin:0}.return{left:48px;transform:translateY(50%);padding:0 0 0 10px}
+  .stage-panel{grid-template-columns:minmax(0,1fr);justify-items:start}
+}
+@media (max-width:760px){
+  :root{--nav:64px}
+  .brand-lockup{height:24px}.nav .wrap{gap:12px}.nav-right{gap:14px}.nav .btn{display:none}
+  .cues{inset:0;top:calc(var(--nav) + 28px);bottom:auto;padding:0 var(--gut);display:grid;gap:12px;justify-items:start}
+  .cues svg.run{display:none}.cue{position:static;transform:none;display:flex;align-items:center;gap:12px}.cue svg{width:22px;height:22px}.cue span,.cue.up span{position:static}
+  .hero-act .btn{flex:1 1 140px;padding:0 16px}
+  .media,.metrics,.nuance,.f2,.two-way .pair{grid-template-columns:minmax(0,1fr)}
+  .metrics>div+div{border-left:0;border-top:1px solid var(--line);padding-left:0}
+  .env td:not(.on){display:none}.env th{width:30%}
+  .env-tab{padding:14px 8px 14px 0}.env-tab+.env-tab{padding-left:10px}.env-tab b{font-size:16px}.env-tab span{display:block;font-size:12.5px;line-height:1.4}
+  .roles3,.abil{grid-template-columns:minmax(0,1fr)}.roles3{gap:16px}
+  .gates thead th{font-size:11px;letter-spacing:-.02em}.gates{font-size:14px}.gates td{width:17%}
+  .f-act .btn{flex-basis:100%}.f-act .b-line{min-height:52px}.copy{flex-basis:auto}
+  .arch svg text{font-size:20px}
+}
+@media (max-width:460px){.cols4{grid-template-columns:minmax(0,1fr)}.cols4>div{padding:18px 0;border-left:0}}
+
+/* motion: one switch pauses video, SVG flow and cues; offscreen artwork rests */
+.paused .pulse,.paused .scroll-cue i::after,.arch:not(.live) .pulse{animation-play-state:paused}
+.paused .pulse{animation:none;stroke-dashoffset:var(--rest,50)}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<a class="skip" id="skip" href="#main" data-en="Skip to main content">跳到主要内容</a>
+
+<header class="nav" id="nav">
+  <div class="wrap">
+    <a class="brand" href="#hero" aria-label="Muchen AI 沐晨AI 首页" data-en-aria="Muchen AI home"><svg class="brand-lockup" viewBox="0 0 348 64" fill="none" aria-hidden="true"><g clip-path="url(#mcClipNav)"><path d="M44.3187 51C45.002 51 45.3437 51 45.4894 51.1425C45.6103 51.2608 45.6655 51.4525 45.626 51.6168C45.5783 51.8151 45.2993 51.9903 44.7412 52.3407C41.0489 54.6588 36.6814 56 32 56C27.3186 56 22.9511 54.6588 19.2588 52.3407C18.7007 51.9903 18.4217 51.8151 18.374 51.6168C18.3345 51.4525 18.3897 51.2608 18.5106 51.1425C18.6563 51 18.998 51 19.6813 51H44.3187ZM51.4011 44C51.8507 44 52.0755 44 52.2091 44.1007C52.3223 44.1861 52.3981 44.3268 52.4071 44.4682C52.4178 44.6352 52.2982 44.8168 52.0591 45.1798C51.4702 46.074 50.8231 46.9264 50.1232 47.7318C50.0393 47.8284 49.9974 47.8766 49.9441 47.913C49.8977 47.9447 49.8435 47.9694 49.7892 47.9836C49.7268 48 49.6609 48 49.5291 48H14.4709C14.3391 48 14.2732 48 14.2108 47.9836C14.1565 47.9694 14.1023 47.9447 14.0559 47.913C14.0026 47.8766 13.9607 47.8284 13.8768 47.7318C13.1769 46.9264 12.5298 46.074 11.9409 45.1798C11.7018 44.8168 11.5822 44.6352 11.5929 44.4682C11.6019 44.3268 11.6777 44.1861 11.7909 44.1007C11.9245 44 12.1493 44 12.5989 44H51.4011ZM54.4902 37C54.8266 37 54.9948 37 55.1145 37.0728C55.217 37.1351 55.298 37.2395 55.333 37.3542C55.3739 37.4882 55.3335 37.6459 55.2528 37.9613C55.0315 38.8267 54.7631 39.6731 54.4506 40.498C54.3837 40.6745 54.3502 40.7628 54.2895 40.8315C54.2368 40.8909 54.1668 40.9393 54.0925 40.9675C54.0068 41 53.9094 41 53.7147 41H10.2853C10.0906 41 9.9932 41 9.9075 40.9675C9.83322 40.9393 9.76319 40.8909 9.71052 40.8315C9.64975 40.7628 9.61631 40.6745 9.54941 40.498C9.23694 39.6731 8.96848 38.8267 8.74716 37.9613C8.66648 37.6459 8.62614 37.4882 8.667 37.3542C8.70198 37.2395 8.78302 37.1351 8.88547 37.0728C9.00517 37 9.17337 37 9.50977 37H54.4902ZM55.1793 30C55.4388 30 55.5686 30 55.6726 30.0509C55.7624 30.0949 55.8408 30.1693 55.8895 30.2566C55.9459 30.3578 55.9526 30.4835 55.966 30.735C55.9883 31.1539 56 31.5756 56 32C56 32.4244 55.9883 32.8461 55.966 33.265C55.9526 33.5165 55.9459 33.6422 55.8895 33.7434C55.8408 33.8307 55.7624 33.9051 55.6726 33.9491C55.5686 34 55.4388 34 55.1793 34H8.8207C8.56118 34 8.43142 34 8.32738 33.9491C8.2376 33.9051 8.15917 33.8307 8.1105 33.7434C8.05411 33.6422 8.04742 33.5165 8.03403 33.265C8.01174 32.8461 8 32.4244 8 32C8 31.5756 8.01174 31.1539 8.03403 30.735C8.04742 30.4835 8.05411 30.3578 8.1105 30.2566C8.15917 30.1693 8.2376 30.0949 8.32738 30.0509C8.43142 30 8.56118 30 8.8207 30H55.1793ZM53.7147 23C53.9094 23 54.0068 23 54.0925 23.0325C54.1668 23.0607 54.2368 23.1091 54.2895 23.1685C54.3502 23.2372 54.3837 23.3255 54.4506 23.502C54.7631 24.3269 55.0315 25.1733 55.2528 26.0387C55.3335 26.3541 55.3739 26.5118 55.333 26.6458C55.298 26.7605 55.217 26.8649 55.1145 26.9272C54.9948 27 54.8266 27 54.4902 27H9.50977C9.17337 27 9.00517 27 8.88547 26.9272C8.78302 26.8649 8.70198 26.7605 8.667 26.6458C8.62614 26.5118 8.66648 26.3541 8.74716 26.0387C8.96848 25.1733 9.23694 24.3269 9.54941 23.502C9.61631 23.3255 9.64975 23.2372 9.71052 23.1685C9.76319 23.1091 9.83322 23.0607 9.9075 23.0325C9.9932 23 10.0906 23 10.2853 23H53.7147ZM49.5291 16C49.6609 16 49.7268 16 49.7892 16.0164C49.8435 16.0306 49.8977 16.0553 49.9441 16.087C49.9974 16.1234 50.0393 16.1716 50.1232 16.2682C50.8231 17.0736 51.4702 17.926 52.0591 18.8202C52.2982 19.1832 52.4178 19.3648 52.4071 19.5318C52.3981 19.6732 52.3223 19.8139 52.2091 19.8993C52.0755 20 51.8507 20 51.4011 20H12.5989C12.1493 20 11.9245 20 11.7909 19.8993C11.6777 19.8139 11.6019 19.6732 11.5929 19.5318C11.5822 19.3648 11.7018 19.1832 11.9409 18.8202C12.5298 17.926 13.1769 17.0736 13.8768 16.2682C13.9607 16.1716 14.0026 16.1234 14.0559 16.087C14.1023 16.0553 14.1565 16.0306 14.2108 16.0164C14.2732 16 14.3391 16 14.4709 16H49.5291ZM32 8C36.6814 8 41.0489 9.34124 44.7412 11.6593C45.2993 12.0097 45.5783 12.1849 45.626 12.3832C45.6655 12.5475 45.6103 12.7392 45.4894 12.8575C45.3437 13 45.002 13 44.3187 13H19.6813C18.998 13 18.6563 13 18.5106 12.8575C18.3897 12.7392 18.3345 12.5475 18.374 12.3832C18.4217 12.1849 18.7007 12.0097 19.2588 11.6593C22.9511 9.34124 27.3186 8 32 8Z" fill="url(#mcLogoNav)"/><path d="M306.719 13C306.13 13 305.603 13.3695 305.403 13.924L292.678 49.1241C292.348 50.0367 293.024 51 293.995 51H298.579C299.177 51 299.709 50.6199 299.903 50.054L302.186 43.396C302.38 42.8301 302.912 42.45 303.51 42.45H316.446C317.045 42.45 317.578 42.8312 317.771 43.3983L320.039 50.0517C320.232 50.6188 320.765 51 321.364 51H326.005C326.976 51 327.652 50.0367 327.322 49.1241L314.597 13.924C314.397 13.3695 313.87 13 313.281 13H306.719ZM306.731 36C305.776 36 305.101 35.0642 305.403 34.1577L308.631 24.4626C309.055 23.1884 310.856 23.1847 311.286 24.4572L314.558 34.1523C314.864 35.0598 314.189 36 313.231 36H306.731Z" fill="currentColor"/><path d="M333.4 51C332.627 51 332 50.3732 332 49.6V14.4C332 13.6268 332.627 13 333.4 13H338.6C339.373 13 340 13.6268 340 14.4V49.6C340 50.3732 339.373 51 338.6 51H333.4Z" fill="currentColor"/><path d="M251.4 51C250.627 51 250 50.3732 250 49.6V14.4C250 13.6268 250.627 13 251.4 13H256.776C257.23 13 257.656 13.2202 257.918 13.5906L272.458 34.1117C273.247 35.2252 275 34.667 275 33.3023V14.4C275 13.6268 275.627 13 276.4 13H280.6C281.373 13 282 13.6268 282 14.4V49.6C282 50.3732 281.373 51 280.6 51H275.24C274.777 51 274.344 50.7713 274.083 50.389L259.556 29.0971C258.78 27.9592 257 28.5087 257 29.8861V49.6C257 50.3732 256.373 51 255.6 51H251.4Z" fill="currentColor"/><path d="M187.4 51C186.627 51 186 50.3732 186 49.6V14.4C186 13.6268 186.627 13 187.4 13H192.1C192.873 13 193.5 13.6268 193.5 14.4V28.6C193.5 29.3732 194.127 30 194.9 30H209.1C209.873 30 210.5 29.3732 210.5 28.6V14.4C210.5 13.6268 211.127 13 211.9 13H216.6C217.373 13 218 13.6268 218 14.4V49.6C218 50.3732 217.373 51 216.6 51H211.9C211.127 51 210.5 50.3732 210.5 49.6V37.4C210.5 36.6268 209.873 36 209.1 36H194.9C194.127 36 193.5 36.6268 193.5 37.4V49.6C193.5 50.3732 192.873 51 192.1 51H187.4Z" fill="currentColor"/><path d="M167.048 51C164.386 51 161.894 50.5257 159.572 49.577C157.251 48.5932 155.22 47.2404 153.479 45.5187C151.772 43.797 150.424 41.7943 149.434 39.5104C148.478 37.1914 148 34.6967 148 32.0264C148 29.3208 148.478 26.8262 149.434 24.5423C150.424 22.2233 151.789 20.203 153.53 18.4813C155.271 16.7596 157.285 15.4244 159.572 14.4757C161.894 13.4919 164.386 13 167.048 13C169.028 13 170.94 13.2811 172.783 13.8433C174.627 14.4055 176.333 15.196 177.904 16.215C179.149 17.0056 180.25 17.9232 181.207 18.9678C181.681 19.4857 181.632 20.279 181.14 20.7804L178.098 23.8797C177.506 24.4825 176.524 24.4223 175.935 23.8169C174.894 22.7473 173.741 21.8999 172.476 21.2746C170.803 20.4313 168.994 20.0097 167.048 20.0097C165.444 20.0097 163.942 20.3259 162.542 20.9584C161.143 21.5557 159.931 22.399 158.907 23.4882C157.883 24.5423 157.08 25.8072 156.5 27.2829C155.92 28.7235 155.63 30.3047 155.63 32.0264C155.63 33.7129 155.92 35.2765 156.5 36.7171C157.114 38.1576 157.934 39.4226 158.958 40.5118C160.016 41.601 161.262 42.4443 162.696 43.0416C164.13 43.6389 165.666 43.9376 167.304 43.9376C169.182 43.9376 170.94 43.5335 172.578 42.7254C173.772 42.1367 174.857 41.3615 175.833 40.3998C176.426 39.8159 177.391 39.7619 177.977 40.3525L180.915 43.3143C181.417 43.8195 181.464 44.6253 180.978 45.1455C180.033 46.1571 178.957 47.0545 177.75 47.8377C176.18 48.8567 174.473 49.6472 172.63 50.2094C170.82 50.7365 168.96 51 167.048 51Z" fill="currentColor"/><path d="M128.976 51C125.916 51 123.259 50.3221 121.005 48.9662C118.783 47.6103 117.06 45.6836 115.836 43.1859C114.612 40.6526 114 37.6911 114 34.3014V14.4C114 13.6268 114.627 13 115.4 13H119.631C120.404 13 121.031 13.6268 121.031 14.4V34.3014C121.031 36.2282 121.327 37.9052 121.971 39.3324C122.647 40.7596 123.581 41.8657 124.773 42.6507C125.997 43.4357 127.39 43.875 129 43.875C130.61 43.875 132.035 43.4357 133.227 42.6507C134.419 41.8657 135.337 40.7596 135.981 39.3324C136.625 37.9052 136.969 36.2282 136.969 34.3014V14.4C136.969 13.6268 137.596 13 138.369 13H142.6C143.373 13 144 13.6268 144 14.4V34.3014C144 37.6554 143.372 40.5991 142.116 43.1324C140.892 45.63 139.153 47.5746 136.899 48.9662C134.676 50.3221 132.035 51 128.976 51Z" fill="currentColor"/><path d="M77.7115 39.3696C78.0261 39.3112 78.3521 39.3707 78.6221 39.5424C78.7683 39.6353 78.9139 39.7336 79.0531 39.8371C79.3539 40.0607 79.5 40.4232 79.5 40.7979C79.5 42.2791 79.5 46.3034 79.5 49.601C79.5 50.3742 78.8732 51 78.1 51H73.4C72.6268 51 72 50.3732 72 49.6V42.6144C72 42.2083 72.1731 41.8179 72.4961 41.5717C74.0039 40.422 75.779 39.7283 77.7115 39.3696ZM110 49.6C110 50.3732 109.373 51 108.6 51H103.9C103.127 51 102.5 50.3732 102.5 49.6V33.9907C102.5 33.7543 102.56 33.5217 102.674 33.3147L107.374 24.7916C108.073 23.5245 110 24.0207 110 25.4676V49.6ZM88.745 26.6247C88.996 27.0157 89.0391 27.5069 88.8433 27.9282C87.9989 29.7444 86.763 31.8347 85.2661 33.2528C84.6645 33.8227 83.7334 33.5585 83.3703 32.8136L82.1584 30.3279C81.5077 28.9931 79.5 29.4564 79.5 30.9414V34.3071C79.5 34.914 79.1107 35.4618 78.517 35.5873C76.6525 35.9813 74.6917 35.826 72.8501 35.1845C72.3257 35.0018 72 34.4915 72 33.9363V14.4C72 13.6268 72.6268 13 73.4 13H79.235C79.7117 13 80.1557 13.2426 80.4132 13.6438L88.745 26.6247Z" fill="currentColor"/><path d="M107.621 13C108.688 13 109.363 14.1466 108.845 15.0797L101.738 27.8776L93.7781 41.5C93.7781 41.5 92.8537 43.4 90.5366 43.4C88.2195 43.4 87.7561 41.5 87.7561 41.5L86.8741 38.3092C86.767 37.9219 86.8315 37.5073 87.0512 37.1708L91.6831 30.0761L101.253 13.6938C101.504 13.2641 101.964 13 102.462 13H107.621Z" fill="currentColor"/><path d="M244.6 45C245.373 45 246 45.6272 246 46.4004V49.5996C246 50.3728 245.373 51 244.6 51H223.4C222.627 51 222 50.3728 222 49.5996V46.4004C222 45.6272 222.627 45 223.4 45H244.6ZM241.6 29.5C242.373 29.5 243 30.1272 243 30.9004V34.5996C243 35.3728 242.373 36 241.6 36H223.4C222.627 36 222 35.3728 222 34.5996V30.9004C222 30.1272 222.627 29.5 223.4 29.5H241.6ZM244.6 13C245.373 13 246 13.6272 246 14.4004V18.0996C246 18.8728 245.373 19.5 244.6 19.5H223.4C222.627 19.5 222 18.8728 222 18.0996V14.4004C222 13.6272 222.627 13 223.4 13H244.6Z" fill="currentColor"/></g><defs><linearGradient id="mcLogoNav" x1="32" y1="8" x2="32" y2="56" gradientUnits="userSpaceOnUse"><stop stop-color="#C1F1FF"/><stop offset="1" stop-color="#6A4BFF"/></linearGradient><clipPath id="mcClipNav"><rect width="348" height="64" fill="white"/></clipPath></defs></svg></a>
+    <nav class="nav-links" aria-label="主导航" data-en-aria="Primary navigation">
+      <a href="#about" data-spy="about" data-en="About">关于沐晨</a>
+      <a href="#layers" data-spy="layers" data-en="Three Layers">三层架构</a>
+      <a href="#environments" data-spy="environments" data-en="Environments">三种环境</a>
+      <a href="#data" data-spy="data" data-en="Data Assets">数据资产</a>
+      <a href="#evidence" data-spy="evidence" data-en="Evidence">证据与治理</a>
+      <a href="#join" data-spy="contact" data-open="careers" data-en="Careers">加入我们</a>
+    </nav>
+    <div class="nav-right">
+      <button type="button" class="lang" id="langBtn"><span id="langEn">EN</span><i aria-hidden="true"></i><span id="langZh">中文</span></button>
+      <a class="btn" href="#join" data-open="biz" data-en="Work with us">发起合作</a>
+      <button type="button" class="menu-btn" id="menuOpen" aria-controls="drawer" aria-expanded="false" data-en="Menu">菜单</button>
+    </div>
+  </div>
+</header>
+
+<aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-label="全站导航" data-en-aria="Site navigation" inert>
+  <div class="drawer-head"><span>Muchen AI</span><button type="button" class="menu-btn" id="menuClose" data-en="Close">关闭</button></div>
+  <ol>
+    <li><a href="#about" data-en="About">关于沐晨</a></li>
+    <li><a href="#layers" data-en="Three Layers">三层架构</a></li>
+    <li><a href="#environments" data-en="Environments">三种环境</a></li>
+    <li><a href="#data" data-en="Data Assets">数据资产</a></li>
+    <li><a href="#evidence" data-en="Evidence">证据与治理</a></li>
+    <li><a href="#join" data-open="careers" data-en="Careers">加入我们</a></li>
+    <li><a href="#join" data-open="biz" data-en="Work with us">发起合作</a></li>
+  </ol>
+  <p class="drawer-foot" data-en="Chongqing Muchen AI Technology Co., Ltd.">重庆沐晨人工智能科技有限公司</p>
+</aside>
+
+<main id="main" tabindex="-1">
+  <section class="hero" id="hero">
+    <video class="hero-video" autoplay muted loop playsinline preload="metadata" poster="./assets/media/hero-poster.jpg" aria-hidden="true" tabindex="-1"><source src="./assets/media/hero-ambient.mp4" type="video/mp4"></video>
+    <div class="scrim" aria-hidden="true"></div>
+    <div class="cues" aria-hidden="true">
+      <svg class="run" viewBox="0 0 100 100" preserveAspectRatio="none" fill="none"><path d="M61 27L76 40L90 24" stroke="rgba(255,255,255,.26)" stroke-width=".75" vector-effect="non-scaling-stroke"/></svg>
+      <div class="cue up" style="--x:61%;--y:27%"><svg viewBox="0 0 84 84" fill="none" stroke="#fff" stroke-width=".75"><path d="M1 13V1H13M71 1H83V13M83 71V83H71M13 83H1V71M42 38V46M38 42H46"/></svg><span>01 DATA · REAL-WORLD</span></div>
+      <div class="cue" style="--x:76%;--y:40%;--s:104px"><svg viewBox="0 0 84 84" fill="none" stroke="#fff" stroke-width=".65"><path d="M1 13V1H13M71 1H83V13M83 71V83H71M13 83H1V71M42 38V46M38 42H46"/></svg><span>02 BENCHMARK · VERIFY</span></div>
+      <div class="cue up end" style="--x:90%;--y:24%;--s:68px"><svg viewBox="0 0 84 84" fill="none" stroke="#fff" stroke-width=".9"><path d="M1 13V1H13M71 1H83V13M83 71V83H71M13 83H1V71M42 38V46M38 42H46"/></svg><span>03 RL ENV · CONTINUOUS</span></div>
+    </div>
+    <div class="wrap hero-in">
+      <h1><span data-en="Muchen AI builds ">沐晨是一家</span><span data-en="continuous learning environments ">为人与人工智能</span><br class="d zh-br"><span data-en="for humans and ">构建持续学习环境</span><span data-en="artificial intelligence.">的公司。</span></h1>
+      <p class="hero-sub" data-en="We provide professional task environments, capability verification and data intelligence implementation for model labs and enterprises.">为模型厂商和企业，提供专业任务环境、能力验证与数据智能实施服务。</p>
+      <div class="hero-act">
+        <a class="btn b-white" href="#join" data-open="biz" data-en="Start a project">发起项目合作</a>
+        <a class="btn b-ghost" href="#layers" data-en="Explore the three layers">探索三层架构</a>
+      </div>
+      <div class="hero-foot">
+        <a class="scroll-cue" href="#about"><i aria-hidden="true"></i><span data-en="Scroll to explore">向下浏览</span></a>
+        <button type="button" class="motion" data-motion aria-pressed="false"><i aria-hidden="true"></i><span></span></button>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="about">
+    <div class="wrap">
+      <p class="tag" data-en="01 About Muchen AI">01 关于沐晨</p>
+      <div class="split">
+        <h2><span data-en="Data intelligence. ">让数据智能，</span><br class="zh-br"><span data-en="Real-world AI value.">在真实世界创造价值。</span></h2>
+        <p class="lead" data-en="Founded in February 2024 and headquartered in Chongqing Liangjiang New Area with global service capabilities, Muchen AI is a National High-Tech Enterprise serving model labs and enterprise clients. Grounded in our in-house engineering delivery team, domain specialist network and internal delivery system (MDOS), we turn complex AI requirements into definable, verifiable and continuously iterable delivery loops — anchored in engineering-grade data delivery and extending along model capability definition &amp; evaluation and enterprise data intelligence implementation.">沐晨AI（Muchen AI）成立于 2024 年 2 月，总部位于重庆两江新区，具备全球服务能力，是国家高新技术企业，致力于面向模型厂商与企业客户提供数据智能服务。我们以自建工程化交付团队、领域专家网络与内部交付系统（MDOS）为底座，将复杂 AI 需求转化为可定义、可复核、可持续迭代的交付闭环——以工程化数据交付为经营根基，向模型能力定义与评测、企业数据智能实施两条增长链持续延伸。</p>
+      </div>
+      <div class="ledger">
+        <div><p class="k" data-en="Foundation">一个根基</p><h3 data-en="Engineering-grade data delivery">工程化数据交付</h3><p data-en="Engineering-grade data delivery is our current operating and capability foundation — turning domain rules, expert production and quality gates into traceable assets.">工程化数据交付是当前经营和能力根基，把领域规则、专家生产与质量门控沉淀为可追溯的数据底座。</p></div>
+        <div><p class="k" data-en="Growth chain 01">增长链 01</p><h3 data-en="Model capability definition &amp; evaluation">模型能力定义与评测</h3><p data-en="Focused on higher-value model bottlenecks — translating ambiguous capability gaps into Benchmarks, four-layer Rubrics and automated Verifiers.">面向更高价值的模型问题，将复杂能力缺口转化为可复现的 Benchmark、四层 Rubric 与自动 Verifier。</p></div>
+        <div><p class="k" data-en="Growth chain 02">增长链 02</p><h3 data-en="Enterprise data intelligence implementation">企业数据智能实施</h3><p data-en="Built for real business workflows and sustained adoption — turning enterprise systems into continuously improving intelligent working environments.">面向真实业务流程与长期采用，在客户真实业务系统中构建可持续进化的智能工作环境。</p></div>
+        <div class="fde"><p class="k" data-en="FDE implementation note">FDE 实施方式说明</p><p data-en="Forward Deployed Engineering (FDE) is how we enter real client scenarios — not a separate business line.">FDE（前线工程协同）是进入客户场景的实施方式，不是另一条业务线。</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec dark blk" id="layers">
+    <div class="wrap">
+      <p class="tag" data-en="02 A three-layer evolving architecture">02 三层演进架构</p>
+      <div class="arch-head">
+        <h2 class="lum"><span class="ph" data-en="Data records the past. ">数据记录过去，</span><span class="ph" data-en="Evaluation judges the present. ">评测判断当下，</span><span class="ph" data-en="Environments decide the future.">环境决定未来。</span></h2>
+        <p class="lead" data-en="From our data-delivery foundation, we move up through evaluation into real-world task environments — uniting real problems, practice, feedback and iteration into one runnable system.">从工程化数据根基出发，经由任务与评测走向真实任务环境——把真实的问题、充分的实践、可靠的反馈和持续的迭代，放进同一个可以运行、可以验证、可以持续改进的系统。</p>
+      </div>
+      <div class="arch" id="arch">
+        <svg id="stack" viewBox="0 0 1200 780" fill="none" role="img" aria-label="三层等距线框架构：数据在底层，评测基准居中，真实任务持续学习环境在顶层；数据流逐层向上，反馈从顶层回流到底层" data-en-aria="Three-layer isometric wireframe: data at the base, benchmark in the middle, RL environment on top. Data flows upward and feedback returns from the top layer to the base."></svg>
+        <ol id="layList">
+          <li class="lay on" style="--at:24.36%" data-layer="2"><button type="button" aria-expanded="true" aria-controls="lay2"><span class="n mono">03 / RL ENVIRONMENT</span><strong data-en="Continuous learning environments for real tasks">真实任务持续学习环境</strong></button>
+            <div class="lay-more" id="lay2"><em data-en="Decides what can be learned next">决定未来有机会学会什么</em><p data-en="Runnable, resettable environments where agents act, fail, receive real feedback and try again. The Pin fixes the task and its boundary. What grows inside that boundary stays open.">在可运行、可重置的 RL 环境里，智能体行动、失败、获得真实反馈，然后再来一次。Pin 住的是任务与边界，边界之内，可能性始终开放。</p></div></li>
+          <li class="lay" style="--at:49.49%" data-layer="1"><button type="button" aria-expanded="false" aria-controls="lay1"><span class="n mono">02 / BENCHMARK</span><strong data-en="Capability definition and evaluation benchmarks">能力定义与评测基准</strong></button>
+            <div class="lay-more" id="lay1"><em data-en="Judges what is possible today">判断当前能做到什么</em><p data-en="Benchmarks and a four-layer Rubric (capability, task, criterion, operations) define what a capability is and how to judge it. We take on the Last Question: the problems nobody yet knows how to grade.">用 Benchmark 与四层 Rubric（能力、任务、判据、运营）定义什么是能力、如何判断能力，并直面 Last Question：那些还没有人知道该如何评判的难题。</p></div></li>
+          <li class="lay" style="--at:74.62%" data-layer="0"><button type="button" aria-expanded="false" aria-controls="lay0"><span class="n mono">01 / DATA</span><strong data-en="Engineering-grade data delivery">工程化数据交付</strong></button>
+            <div class="lay-more" id="lay0"><em data-en="Records what has already happened">记录过去发生了什么</em><p data-en="Domain specialists, task rules, layered quality gates and version lineage turn existing knowledge and experience into data that can be delivered, traced and reused.">领域专家、任务规则、多层质量门控与版本溯源，把已有的知识与经验，变成可交付、可追溯、可复用的工程化数据。</p></div></li>
+        </ol>
+      </div>
+      <div class="arch-tools"><button type="button" class="motion" data-motion aria-pressed="false"><i aria-hidden="true"></i><span></span></button></div>
+      <div class="yields">
+        <h3 class="h-sub" data-ph data-en="Every real delivery can create four kinds of value.">每一次真实交付，都有机会产生四类价值。</h3>
+        <p data-en="Client data, intellectual property and any reuse of results always depend on actual client authorization.">客户数据、知识产权与成果复用，始终以客户的实际授权为前提。</p>
+        <dl class="cols4">
+          <div><dt data-en="Business">经营价值</dt><dd data-en="Complete the delivery and solve the problem at hand.">完成客户交付，解决眼前的真实问题。</dd></div>
+          <div><dt data-en="Data">数据价值</dt><dd data-en="Learn from authorized tasks, processes and failures.">获得经过授权的专业任务、过程与失败案例。</dd></div>
+          <div><dt data-en="Technology">技术价值</dt><dd data-en="Build reusable tools, environments and verification methods.">形成可以复用的工具、环境与验证方法。</dd></div>
+          <div><dt data-en="Talent">人才价值</dt><dd data-en="Develop people who can take on harder problems.">培养能够处理更复杂问题的人。</dd></div>
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="environments">
+    <div class="wrap">
+      <p class="tag" data-en="03 Three environments and a six-stage loop">03 三种环境与六阶段闭环</p>
+      <div class="split">
+        <h2><span data-en="Three environments, ">三种环境，</span><br class="zh-br"><span data-en="one shared logic.">同一套底层逻辑。</span></h2>
+        <p class="lead" data-en="A model, a team and a person all learn the same way: take on a task, act, receive feedback, try again. Choose one to see how the five elements change.">模型、团队与个人，都在任务、行动、反馈与迭代中获得解决问题的能力。选择一种环境，看五个要素如何变化。</p>
+      </div>
+      <div class="media">
+        <figure><div class="frame"><video muted loop playsinline preload="metadata" poster="./assets/media/env-robotics-poster.jpg" aria-hidden="true" tabindex="-1"><source src="./assets/media/env-robotics.mp4" type="video/mp4"></video></div><figcaption><span data-en="Robotics and embodied task environments">机器人与具身任务环境</span><span data-en="Concept film">概念影像</span></figcaption></figure>
+        <figure><div class="frame"><video muted loop playsinline preload="metadata" poster="./assets/media/env-workspace-poster.jpg" aria-hidden="true" tabindex="-1"><source src="./assets/media/env-workspace.mp4" type="video/mp4"></video></div><figcaption><span data-en="Collaborative AI research workspace">人机协作的研究工作环境</span><span data-en="Concept film">概念影像</span></figcaption></figure>
+      </div>
+      <div class="media-tools"><button type="button" class="motion" data-motion aria-pressed="false"><i aria-hidden="true"></i><span></span></button></div>
+      <div class="env" id="env">
+        <div class="env-tabs" role="tablist" aria-label="三种环境" data-en-aria="Three environments">
+          <button type="button" class="env-tab" role="tab" id="envT0" aria-controls="envPanel" aria-selected="true"><b data-en="Model labs">模型厂商</b><span data-en="RL environments">RL 环境</span></button>
+          <button type="button" class="env-tab" role="tab" id="envT1" aria-controls="envPanel" aria-selected="false" tabindex="-1"><b data-en="Enterprises">企业客户</b><span data-en="Working environments">智能工作环境</span></button>
+          <button type="button" class="env-tab" role="tab" id="envT2" aria-controls="envPanel" aria-selected="false" tabindex="-1"><b data-en="Our people">沐晨成员</b><span data-en="Growth environments">成长环境</span></button>
+        </div>
+        <div id="envPanel" role="tabpanel" aria-labelledby="envT0" tabindex="0">
+          <div class="env-panel"><div><h3 id="envTitle"></h3><p id="envText"></p></div><ul id="envList"></ul></div>
+          <table><caption class="vh" data-en="Five elements compared across three environments">三种环境的五要素对照</caption><tbody id="envRows"></tbody></table>
+        </div>
+        <div class="nuance">
+          <div><h4 data-en="Shared method, separate rewards">方法可以共享，奖励函数不能</h4><p data-en="For models, RL means reinforcement learning in the strict sense. Enterprise and people environments borrow its principles of environment design. They never share one reward function.">面向模型的 RL，是严格意义上的强化学习；企业与人的环境，借鉴的是它的环境设计思想。三者不共用同一套奖励函数。</p></div>
+          <div><h4 data-en="People can reshape the environment">人，可以反过来改造环境</h4><p data-en="People have their own will, judgment and goals. They can point out that a task is wrong or a standard is unfair, and help change the rules they work within.">人有自主意愿、价值判断和创造目标的能力。参与者可以指出任务本身是错的、标准是不合理的，并参与改写自己所处的规则。</p></div>
+        </div>
+      </div>
+      <div class="loop" id="loop">
+        <div class="split">
+          <h3 class="h-sub"><span data-en="A six-stage loop that makes ">六阶段闭环，</span><br class="zh-br"><span data-en="the next delivery better.">让下一次交付变得更好。</span></h3>
+          <p class="lead" data-en="All three environments run on the same engineering loop. Failures come back as harder, better tasks.">三种环境运行在同一个工程闭环上。每一次失败，都会回到起点，成为下一轮更好的任务。</p>
+        </div>
+        <div class="rail"><ol id="stages" role="tablist" aria-label="六阶段闭环" data-en-aria="Six-stage loop"></ol><span class="return" data-en="Real failures return to the start">真实失败信号回流到起点</span></div>
+        <div class="stage-panel" id="stagePanel" role="tabpanel" tabindex="0"><h3 class="h-sub" id="stageTitle"></h3><p id="stageText"></p><button type="button" class="btn b-line" id="stageNext" data-en="Next stage">下一阶段</button></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec mist" id="data">
+    <div class="wrap">
+      <p class="tag" data-en="04 Data assets and evaluation samples">04 数据资产与评测样题</p>
+      <h2><span data-en="61 data and environment assets, ">61 项数据与环境资产，</span><br class="zh-br"><span data-en="built for real tasks.">为真实任务而建。</span></h2>
+      <div class="metrics">
+        <div><b>1,500+</b><p data-en="Employee headcount (as of December 2026). National High-Tech Enterprise.">员工规模（截至 2026 年 12 月）。国家高新技术企业。</p></div>
+        <div><p data-en="Public sample tasks for reference, plus end-to-end customization around real tasks.">支持公开样题参考与按真实任务端到端定制</p></div>
+      </div>
+      <div class="cat" id="catalog">
+        <div class="cat-tabs" role="tablist" aria-label="五个产品方向" data-en-aria="Five product tracks" id="catTabs"></div>
+        <div role="tabpanel" id="catPanel" aria-labelledby="cat-rl" tabindex="0">
+          <div class="cat-head"><h3 id="catLead"></h3><a class="link" href="https://data.muchenai.com" target="_blank" rel="noopener">data.muchenai.com ↗</a></div>
+          <div id="catList"></div>
+          <p class="cat-note" data-en="Six representative items per track. The catalog includes 14 multimodal and 11 benchmark collections.">每个方向展示 6 项代表资产。完整目录含 14 项多模态专题与 11 项 Benchmark 专题。</p>
+        </div>
+      </div>
+      <div class="scope" id="scope">
+        <div><h3 class="h-sub" data-en="Scope your project">初步规划你的项目</h3><output id="scopeSum" for="rDomains rCycles rGate"></output><button type="button" class="btn b-ink" id="lockBrief" data-en="Lock brief">锁定方案，带入咨询</button></div>
+        <div class="sliders">
+          <div><label for="rDomains" data-en="Capability domains">涉及能力域</label><b id="vDomains"></b><input type="range" id="rDomains" min="1" max="5" value="2"></div>
+          <div><label for="rCycles" data-en="Iteration cycles">迭代轮次</label><b id="vCycles"></b><input type="range" id="rCycles" min="1" max="8" value="3"></div>
+          <div><label for="rGate" data-en="Isolation level">隔离与门控</label><b id="vGate"></b><input type="range" id="rGate" min="1" max="4" value="3"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec dark char" id="evidence">
+    <div class="wrap">
+      <p class="tag" data-en="05 Evidence and governance">05 证据与治理</p>
+      <div class="split">
+        <h2><span data-en="Evidence first. ">先有证据，</span><br class="zh-br"><span data-en="Then scale.">再谈规模。</span></h2>
+        <p class="lead" data-en="An environment is only as good as its feedback. We publish a case only after the client has authorized it and the scope, results and IP boundaries are confirmed.">环境的价值，取决于反馈是否真实、标准是否可靠。公开案例只在客户授权、结果口径与知识产权边界逐项确认后发布。</p>
+      </div>
+      <div class="mdos">
+        <h3 data-en="MDOS engineering governance principles">MDOS 工程治理原则</h3>
+        <div class="cols4">
+          <div><h3 data-en="Client data isolation">客户数据隔离</h3><p data-en="Separate data spaces for each client and project, with least-privilege access.">按客户与项目建立独立数据空间，执行最小权限访问。</p></div>
+          <div><h3 data-en="Authorization boundary">授权边界</h3><p data-en="What may be used, reused or published is written into the contract first.">能否使用、复用与公开，先写进合同，再进入流程。</p></div>
+          <div><h3 data-en="Independent verification">独立验证</h3><p data-en="Holdout sets, dual review and automated Verifiers test each result together.">独立保留集、双人复核与自动 Verifier 共同检验结果。</p></div>
+          <div><h3 data-en="Judgment above metrics">人的判断高于指标</h3><p data-en="When a metric starts to reward the wrong behavior, we change the metric.">当指标开始奖励错误的行为，先改的应该是指标。</p></div>
+        </div>
+      </div>
+      <div class="gov">
+        <div>
+          <h3 data-en="Release and audit gates">验收与授权门控</h3>
+          <p class="cap" data-en="Our standard delivery gate framework; specific acceptance and authorization terms follow each project contract.">标准交付门控框架，具体验收与授权条款按项目合同约定执行。</p>
+          <table class="gates">
+            <thead><tr><th><span class="vh" data-en="Check">检查项</span></th><th scope="col">DEFINE</th><th scope="col">PILOT</th><th scope="col">VERIFY</th><th scope="col">OPERATE</th></tr></thead>
+            <tbody id="gateRows"></tbody>
+          </table>
+          <div class="legend"><span><i class="g h"></i><span data-en="Human sign-off">人工签核</span></span><span><i class="g"></i><span data-en="Required check">必检</span></span><span><i class="g n"></i><span data-en="Not at this gate">本阶段不涉及</span></span></div>
+        </div>
+        <div><h3 data-en="Common questions">常见问题</h3><div class="faq" id="faq"></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="contact">
+    <div class="wrap">
+      <p class="tag" data-en="06 Culture, business &amp; careers">06 文化、合作与加入</p>
+      <div class="split">
+        <h2><span data-en="Pin together ">带来真实的问题，</span><br class="zh-br"><span data-en="what comes next.">一起 Pin 出可能。</span></h2>
+        <p class="lead" data-ph data-en="A model capability to verify, a business outcome to improve, or a journey side by side.">一项待验证的模型能力，一个待改善的经营结果，或是一次并肩同行。</p>
+      </div>
+      <div class="block">
+        <h3 data-en="Values">四大价值观</h3>
+        <dl class="cols4">
+          <div><dt><b data-en="Quality">质量</b><span class="zh-br">QUALITY</span></dt><dd data-en="Every result must stand up to independent review.">结果必须经得起复核。</dd></div>
+          <div><dt><b data-en="Fairness">平等</b><span class="zh-br">FAIRNESS</span></dt><dd data-en="Respect facts, shared rules and every person's independent judgment.">尊重事实、规则与每个人的独立判断。</dd></div>
+          <div><dt><b data-en="Growth">成长</b><span class="zh-br">GROWTH</span></dt><dd data-en="Let individual capability and organizational assets grow together.">让个人能力与组织资产共同增长。</dd></div>
+          <div><dt><b data-en="Innovation">革新</b><span class="zh-br">INNOVATION</span></dt><dd data-en="Use new methods to solve real problems, not to chase form.">用新方法解决真实问题，而不是追逐形式。</dd></div>
+        </dl>
+      </div>
+      <div class="block two-way">
+        <div><h3 data-en="Two-way commitment">双向文化要求</h3><p class="cap" data-en="High-trust environments stay healthy only when rights and responsibilities are equally clear.">高信任的成长环境，建立在权责对等与坦诚契约之上。</p></div>
+        <div class="pair">
+          <div><h4 data-en="What Muchen pursues">沐晨追求的回报与空间</h4><p data-en="Muchen pursues high reward, high growth and high authority for people who take on hard problems.">沐晨追求高回报、高成长和高授权。</p></div>
+          <div><h4 data-en="What we expect in return">我们共同坚守的底线</h4><p data-en="In return, we expect high ownership, high standards and constructive contribution. We do not ask for gratitude, nor do we accept consuming the organization without creating outcomes. When the fit is no longer right, we part ways candidly and with respect.">同时要求高责任、高标准和建设性贡献。公司不要求感恩，但拒绝长期只消费组织、不创造结果；双方不匹配时，坦诚、尊重地结束合作。</p></div>
+        </div>
+      </div>
+      <div class="join" id="join">
+        <div>
+          <div class="c-tabs" role="tablist" aria-label="商务合作与加入我们" data-en-aria="Business and careers">
+            <button type="button" class="c-tab" role="tab" id="tabBiz" aria-controls="panelBiz" aria-selected="true" data-ctab="biz" data-en="Business">商务合作</button>
+            <button type="button" class="c-tab" role="tab" id="tabCareers" aria-controls="panelCareers" aria-selected="false" tabindex="-1" data-ctab="careers" data-en="Careers">加入我们</button>
+          </div>
+          <div class="panel" id="panelBiz" role="tabpanel" aria-labelledby="tabBiz">
+            <form id="bizForm" novalidate>
+              <div class="locked" id="lockedNote" hidden><span id="lockedText"></span></div>
+              <div class="f2">
+                <label><span data-en="Company or team">公司或团队</span><input class="field" name="company" autocomplete="organization" placeholder="公司或团队名称" data-en-ph="Organization name"></label>
+                <label><span data-en="Work email">工作邮箱</span><input class="field" name="email" type="email" autocomplete="email" placeholder="name@company.com"></label>
+              </div>
+              <label><span data-en="What do you need?">合作方向</span>
+                <select class="field" name="topic">
+                  <option data-en="RL environments and Benchmark">RL 环境与 Benchmark</option>
+                  <option data-en="Data delivery and long-term operations">工程化数据交付与长期运营</option>
+                  <option data-en="Enterprise data intelligence and FDE">企业数据智能实施与 FDE 协同</option>
+                  <option data-en="Partnership or expert network">生态合作与专家网络</option>
+                </select></label>
+              <label><span data-en="The problem and your timeline">真实问题与期望周期</span><textarea class="field" name="brief" placeholder="希望改善的模型能力或业务结果、当前阶段与预期时间" data-en-ph="The capability or outcome to improve, current stage and timing"></textarea></label>
+              <div class="f-act"><button type="button" class="btn b-ink copy"><strong data-en="Copy in one click">一键复制内容</strong><small data-en="Copy and send to snowman@muchenai.cn">复制内容发送至 snowman@muchenai.cn</small></button><button type="submit" class="btn b-line" data-en="Or open mail app">或打开邮件客户端</button></div>
+              <div class="status" role="status" aria-live="polite"></div>
+            </form>
+          </div>
+          <div class="panel" id="panelCareers" role="tabpanel" aria-labelledby="tabCareers" hidden>
+            <blockquote class="quote" data-ph data-en="At Muchen, a job title describes the responsibility you hold today. Real tasks open up what you can become.">在沐晨，岗位描述一个人当下承担的责任，真实任务为一个人打开未来的可能。</blockquote>
+            <dl class="roles3">
+              <div><dt data-en="Those who judge">判断者</dt><dd data-ph data-en="Define real problems and what good looks like.">定义真实问题，判断什么是好的结果。</dd></div>
+              <div><dt data-en="Those who build">构建者</dt><dd data-ph data-en="Turn methods into tools, tasks and environments with AI.">用 AI 把方法变成工具、任务与环境。</dd></div>
+              <div><dt data-en="Those who operate">经营者</dt><dd data-ph data-en="Weigh resources and own the outcome.">配置资源，权衡取舍，对结果负责。</dd></div>
+            </dl>
+            <h4 class="sub" data-en="Four abilities we value">我们重视的 4 项能力</h4>
+            <ol class="abil">
+              <li data-en="Turn ambiguous problems into structure, standards and action.">能够把模糊问题转化为结构、标准和行动。</li>
+              <li data-en="Use AI to elevate your work without outsourcing judgment.">能够使用 AI 提升工作，但不把判断责任外包给 AI。</li>
+              <li data-en="Step into frontline scenarios and move teams with facts and results.">能够进入一线场景，用事实和结果推动协作。</li>
+              <li data-en="Build reusable assets instead of only completing individual tasks.">能够形成可复用资产，而不是只完成个人任务。</li>
+            </ol>
+            <div class="j-filter" role="group" aria-label="招聘类型" data-en-aria="Role type">
+              <button type="button" data-jg="social" aria-pressed="true" data-en="Experienced (9)">社会招聘 (9)</button>
+              <button type="button" data-jg="campus" aria-pressed="false" data-en="2027 campus, interns (3+)">2027 校招与实习 (3+)</button>
+            </div>
+            <div class="jobs" id="jobs"></div>
+            <form id="jobForm" novalidate>
+              <div class="f2">
+                <label><span data-en="Name">姓名</span><input class="field" name="name" autocomplete="name" placeholder="你的姓名" data-en-ph="Your name"></label>
+                <label><span data-en="Email">联系邮箱</span><input class="field" name="email" type="email" autocomplete="email" placeholder="常用邮箱" data-en-ph="Personal or school email"></label>
+              </div>
+              <div class="f2">
+                <label><span data-en="Target role">应聘岗位</span><input class="field" name="role" id="jobRole" placeholder="点选上方岗位或直接填写" data-en-ph="Pick a role above or type one"></label>
+                <label><span data-en="Channel">投递通道</span><select class="field" name="channel" id="jobChannel">
+                  <option value="social" data-en="Experienced hire">社会招聘</option><option value="campus" data-en="2027 campus">2027 届校园招聘</option><option value="intern" data-en="Internship">实习招聘（可转全职）</option></select></label>
+              </div>
+              <label><span data-en="A real problem you have worked on">你解决过的真实问题</span><textarea class="field" name="profile" placeholder="研究方向、代表项目，或一次让你成长的失败" data-en-ph="Research focus, a representative project, or a failure that taught you something"></textarea></label>
+              <div class="f-act"><button type="button" class="btn b-ink copy"><strong data-en="Copy in one click">一键复制内容</strong><small data-en="Copy and send to peter@muchenai.cn">复制内容发送至 peter@muchenai.cn</small></button><button type="submit" class="btn b-line" data-en="Or open mail app">或打开邮件客户端</button></div>
+              <div class="status" role="status" aria-live="polite"></div>
+            </form>
+          </div>
+        </div>
+        <aside class="offices" aria-labelledby="offH">
+          <h3 id="offH" data-en="Five offices in Chongqing and Chengdu">川渝五个办公地点</h3>
+          <ul>
+            <li><h4 data-en="Chongqing · Hanguo Center HQ">重庆 · 汉国中心总部 HQ</h4><p data-en="22F, Tower A, Hanguo Center, 85 Jinyu Avenue, Liangjiang New Area">两江新区金渝大道 85 号汉国中心 A 栋 22 层</p></li>
+            <li><h4 data-en="Chongqing · Jinshan Center">重庆 · 金山中心</h4><p data-en="Multimodal data engineering and project operations">多模态数据工程与项目运营</p></li>
+            <li><h4 data-en="Chongqing · Tiaohuachang Base">重庆 · 挑花厂基地</h4><p data-en="Dedicated delivery with domain specialists">专项交付与领域专家协作</p></li>
+            <li><h4 data-en="Chongqing · Yuzhong Office">重庆 · 渝中职场</h4><p data-en="Project collaboration and client meetings">项目协作与客户交流</p></li>
+            <li><h4 data-en="Chengdu · Taipingyang Office">成都 · 太平洋职场</h4><p data-en="Campus hiring, internships and cross-city projects">校园招聘、实习与跨城项目协同</p></li>
+          </ul>
+          <div class="mails">
+            <div><span data-en="Business">商务合作</span><a class="link" href="mailto:snowman@muchenai.cn">snowman@muchenai.cn</a></div>
+            <div><span data-en="Careers">招聘投递</span><a class="link" href="mailto:peter@muchenai.cn">peter@muchenai.cn</a></div>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer" id="footer">
+  <div class="wrap">
+    <div class="foot">
+      <div><svg class="brand-lockup" viewBox="0 0 348 64" fill="none" aria-hidden="true"><g clip-path="url(#mcClipFoot)"><path d="M44.3187 51C45.002 51 45.3437 51 45.4894 51.1425C45.6103 51.2608 45.6655 51.4525 45.626 51.6168C45.5783 51.8151 45.2993 51.9903 44.7412 52.3407C41.0489 54.6588 36.6814 56 32 56C27.3186 56 22.9511 54.6588 19.2588 52.3407C18.7007 51.9903 18.4217 51.8151 18.374 51.6168C18.3345 51.4525 18.3897 51.2608 18.5106 51.1425C18.6563 51 18.998 51 19.6813 51H44.3187ZM51.4011 44C51.8507 44 52.0755 44 52.2091 44.1007C52.3223 44.1861 52.3981 44.3268 52.4071 44.4682C52.4178 44.6352 52.2982 44.8168 52.0591 45.1798C51.4702 46.074 50.8231 46.9264 50.1232 47.7318C50.0393 47.8284 49.9974 47.8766 49.9441 47.913C49.8977 47.9447 49.8435 47.9694 49.7892 47.9836C49.7268 48 49.6609 48 49.5291 48H14.4709C14.3391 48 14.2732 48 14.2108 47.9836C14.1565 47.9694 14.1023 47.9447 14.0559 47.913C14.0026 47.8766 13.9607 47.8284 13.8768 47.7318C13.1769 46.9264 12.5298 46.074 11.9409 45.1798C11.7018 44.8168 11.5822 44.6352 11.5929 44.4682C11.6019 44.3268 11.6777 44.1861 11.7909 44.1007C11.9245 44 12.1493 44 12.5989 44H51.4011ZM54.4902 37C54.8266 37 54.9948 37 55.1145 37.0728C55.217 37.1351 55.298 37.2395 55.333 37.3542C55.3739 37.4882 55.3335 37.6459 55.2528 37.9613C55.0315 38.8267 54.7631 39.6731 54.4506 40.498C54.3837 40.6745 54.3502 40.7628 54.2895 40.8315C54.2368 40.8909 54.1668 40.9393 54.0925 40.9675C54.0068 41 53.9094 41 53.7147 41H10.2853C10.0906 41 9.9932 41 9.9075 40.9675C9.83322 40.9393 9.76319 40.8909 9.71052 40.8315C9.64975 40.7628 9.61631 40.6745 9.54941 40.498C9.23694 39.6731 8.96848 38.8267 8.74716 37.9613C8.66648 37.6459 8.62614 37.4882 8.667 37.3542C8.70198 37.2395 8.78302 37.1351 8.88547 37.0728C9.00517 37 9.17337 37 9.50977 37H54.4902ZM55.1793 30C55.4388 30 55.5686 30 55.6726 30.0509C55.7624 30.0949 55.8408 30.1693 55.8895 30.2566C55.9459 30.3578 55.9526 30.4835 55.966 30.735C55.9883 31.1539 56 31.5756 56 32C56 32.4244 55.9883 32.8461 55.966 33.265C55.9526 33.5165 55.9459 33.6422 55.8895 33.7434C55.8408 33.8307 55.7624 33.9051 55.6726 33.9491C55.5686 34 55.4388 34 55.1793 34H8.8207C8.56118 34 8.43142 34 8.32738 33.9491C8.2376 33.9051 8.15917 33.8307 8.1105 33.7434C8.05411 33.6422 8.04742 33.5165 8.03403 33.265C8.01174 32.8461 8 32.4244 8 32C8 31.5756 8.01174 31.1539 8.03403 30.735C8.04742 30.4835 8.05411 30.3578 8.1105 30.2566C8.15917 30.1693 8.2376 30.0949 8.32738 30.0509C8.43142 30 8.56118 30 8.8207 30H55.1793ZM53.7147 23C53.9094 23 54.0068 23 54.0925 23.0325C54.1668 23.0607 54.2368 23.1091 54.2895 23.1685C54.3502 23.2372 54.3837 23.3255 54.4506 23.502C54.7631 24.3269 55.0315 25.1733 55.2528 26.0387C55.3335 26.3541 55.3739 26.5118 55.333 26.6458C55.298 26.7605 55.217 26.8649 55.1145 26.9272C54.9948 27 54.8266 27 54.4902 27H9.50977C9.17337 27 9.00517 27 8.88547 26.9272C8.78302 26.8649 8.70198 26.7605 8.667 26.6458C8.62614 26.5118 8.66648 26.3541 8.74716 26.0387C8.96848 25.1733 9.23694 24.3269 9.54941 23.502C9.61631 23.3255 9.64975 23.2372 9.71052 23.1685C9.76319 23.1091 9.83322 23.0607 9.9075 23.0325C9.9932 23 10.0906 23 10.2853 23H53.7147ZM49.5291 16C49.6609 16 49.7268 16 49.7892 16.0164C49.8435 16.0306 49.8977 16.0553 49.9441 16.087C49.9974 16.1234 50.0393 16.1716 50.1232 16.2682C50.8231 17.0736 51.4702 17.926 52.0591 18.8202C52.2982 19.1832 52.4178 19.3648 52.4071 19.5318C52.3981 19.6732 52.3223 19.8139 52.2091 19.8993C52.0755 20 51.8507 20 51.4011 20H12.5989C12.1493 20 11.9245 20 11.7909 19.8993C11.6777 19.8139 11.6019 19.6732 11.5929 19.5318C11.5822 19.3648 11.7018 19.1832 11.9409 18.8202C12.5298 17.926 13.1769 17.0736 13.8768 16.2682C13.9607 16.1716 14.0026 16.1234 14.0559 16.087C14.1023 16.0553 14.1565 16.0306 14.2108 16.0164C14.2732 16 14.3391 16 14.4709 16H49.5291ZM32 8C36.6814 8 41.0489 9.34124 44.7412 11.6593C45.2993 12.0097 45.5783 12.1849 45.626 12.3832C45.6655 12.5475 45.6103 12.7392 45.4894 12.8575C45.3437 13 45.002 13 44.3187 13H19.6813C18.998 13 18.6563 13 18.5106 12.8575C18.3897 12.7392 18.3345 12.5475 18.374 12.3832C18.4217 12.1849 18.7007 12.0097 19.2588 11.6593C22.9511 9.34124 27.3186 8 32 8Z" fill="url(#mcLogoFoot)"/><path d="M306.719 13C306.13 13 305.603 13.3695 305.403 13.924L292.678 49.1241C292.348 50.0367 293.024 51 293.995 51H298.579C299.177 51 299.709 50.6199 299.903 50.054L302.186 43.396C302.38 42.8301 302.912 42.45 303.51 42.45H316.446C317.045 42.45 317.578 42.8312 317.771 43.3983L320.039 50.0517C320.232 50.6188 320.765 51 321.364 51H326.005C326.976 51 327.652 50.0367 327.322 49.1241L314.597 13.924C314.397 13.3695 313.87 13 313.281 13H306.719ZM306.731 36C305.776 36 305.101 35.0642 305.403 34.1577L308.631 24.4626C309.055 23.1884 310.856 23.1847 311.286 24.4572L314.558 34.1523C314.864 35.0598 314.189 36 313.231 36H306.731Z" fill="currentColor"/><path d="M333.4 51C332.627 51 332 50.3732 332 49.6V14.4C332 13.6268 332.627 13 333.4 13H338.6C339.373 13 340 13.6268 340 14.4V49.6C340 50.3732 339.373 51 338.6 51H333.4Z" fill="currentColor"/><path d="M251.4 51C250.627 51 250 50.3732 250 49.6V14.4C250 13.6268 250.627 13 251.4 13H256.776C257.23 13 257.656 13.2202 257.918 13.5906L272.458 34.1117C273.247 35.2252 275 34.667 275 33.3023V14.4C275 13.6268 275.627 13 276.4 13H280.6C281.373 13 282 13.6268 282 14.4V49.6C282 50.3732 281.373 51 280.6 51H275.24C274.777 51 274.344 50.7713 274.083 50.389L259.556 29.0971C258.78 27.9592 257 28.5087 257 29.8861V49.6C257 50.3732 256.373 51 255.6 51H251.4Z" fill="currentColor"/><path d="M187.4 51C186.627 51 186 50.3732 186 49.6V14.4C186 13.6268 186.627 13 187.4 13H192.1C192.873 13 193.5 13.6268 193.5 14.4V28.6C193.5 29.3732 194.127 30 194.9 30H209.1C209.873 30 210.5 29.3732 210.5 28.6V14.4C210.5 13.6268 211.127 13 211.9 13H216.6C217.373 13 218 13.6268 218 14.4V49.6C218 50.3732 217.373 51 216.6 51H211.9C211.127 51 210.5 50.3732 210.5 49.6V37.4C210.5 36.6268 209.873 36 209.1 36H194.9C194.127 36 193.5 36.6268 193.5 37.4V49.6C193.5 50.3732 192.873 51 192.1 51H187.4Z" fill="currentColor"/><path d="M167.048 51C164.386 51 161.894 50.5257 159.572 49.577C157.251 48.5932 155.22 47.2404 153.479 45.5187C151.772 43.797 150.424 41.7943 149.434 39.5104C148.478 37.1914 148 34.6967 148 32.0264C148 29.3208 148.478 26.8262 149.434 24.5423C150.424 22.2233 151.789 20.203 153.53 18.4813C155.271 16.7596 157.285 15.4244 159.572 14.4757C161.894 13.4919 164.386 13 167.048 13C169.028 13 170.94 13.2811 172.783 13.8433C174.627 14.4055 176.333 15.196 177.904 16.215C179.149 17.0056 180.25 17.9232 181.207 18.9678C181.681 19.4857 181.632 20.279 181.14 20.7804L178.098 23.8797C177.506 24.4825 176.524 24.4223 175.935 23.8169C174.894 22.7473 173.741 21.8999 172.476 21.2746C170.803 20.4313 168.994 20.0097 167.048 20.0097C165.444 20.0097 163.942 20.3259 162.542 20.9584C161.143 21.5557 159.931 22.399 158.907 23.4882C157.883 24.5423 157.08 25.8072 156.5 27.2829C155.92 28.7235 155.63 30.3047 155.63 32.0264C155.63 33.7129 155.92 35.2765 156.5 36.7171C157.114 38.1576 157.934 39.4226 158.958 40.5118C160.016 41.601 161.262 42.4443 162.696 43.0416C164.13 43.6389 165.666 43.9376 167.304 43.9376C169.182 43.9376 170.94 43.5335 172.578 42.7254C173.772 42.1367 174.857 41.3615 175.833 40.3998C176.426 39.8159 177.391 39.7619 177.977 40.3525L180.915 43.3143C181.417 43.8195 181.464 44.6253 180.978 45.1455C180.033 46.1571 178.957 47.0545 177.75 47.8377C176.18 48.8567 174.473 49.6472 172.63 50.2094C170.82 50.7365 168.96 51 167.048 51Z" fill="currentColor"/><path d="M128.976 51C125.916 51 123.259 50.3221 121.005 48.9662C118.783 47.6103 117.06 45.6836 115.836 43.1859C114.612 40.6526 114 37.6911 114 34.3014V14.4C114 13.6268 114.627 13 115.4 13H119.631C120.404 13 121.031 13.6268 121.031 14.4V34.3014C121.031 36.2282 121.327 37.9052 121.971 39.3324C122.647 40.7596 123.581 41.8657 124.773 42.6507C125.997 43.4357 127.39 43.875 129 43.875C130.61 43.875 132.035 43.4357 133.227 42.6507C134.419 41.8657 135.337 40.7596 135.981 39.3324C136.625 37.9052 136.969 36.2282 136.969 34.3014V14.4C136.969 13.6268 137.596 13 138.369 13H142.6C143.373 13 144 13.6268 144 14.4V34.3014C144 37.6554 143.372 40.5991 142.116 43.1324C140.892 45.63 139.153 47.5746 136.899 48.9662C134.676 50.3221 132.035 51 128.976 51Z" fill="currentColor"/><path d="M77.7115 39.3696C78.0261 39.3112 78.3521 39.3707 78.6221 39.5424C78.7683 39.6353 78.9139 39.7336 79.0531 39.8371C79.3539 40.0607 79.5 40.4232 79.5 40.7979C79.5 42.2791 79.5 46.3034 79.5 49.601C79.5 50.3742 78.8732 51 78.1 51H73.4C72.6268 51 72 50.3732 72 49.6V42.6144C72 42.2083 72.1731 41.8179 72.4961 41.5717C74.0039 40.422 75.779 39.7283 77.7115 39.3696ZM110 49.6C110 50.3732 109.373 51 108.6 51H103.9C103.127 51 102.5 50.3732 102.5 49.6V33.9907C102.5 33.7543 102.56 33.5217 102.674 33.3147L107.374 24.7916C108.073 23.5245 110 24.0207 110 25.4676V49.6ZM88.745 26.6247C88.996 27.0157 89.0391 27.5069 88.8433 27.9282C87.9989 29.7444 86.763 31.8347 85.2661 33.2528C84.6645 33.8227 83.7334 33.5585 83.3703 32.8136L82.1584 30.3279C81.5077 28.9931 79.5 29.4564 79.5 30.9414V34.3071C79.5 34.914 79.1107 35.4618 78.517 35.5873C76.6525 35.9813 74.6917 35.826 72.8501 35.1845C72.3257 35.0018 72 34.4915 72 33.9363V14.4C72 13.6268 72.6268 13 73.4 13H79.235C79.7117 13 80.1557 13.2426 80.4132 13.6438L88.745 26.6247Z" fill="currentColor"/><path d="M107.621 13C108.688 13 109.363 14.1466 108.845 15.0797L101.738 27.8776L93.7781 41.5C93.7781 41.5 92.8537 43.4 90.5366 43.4C88.2195 43.4 87.7561 41.5 87.7561 41.5L86.8741 38.3092C86.767 37.9219 86.8315 37.5073 87.0512 37.1708L91.6831 30.0761L101.253 13.6938C101.504 13.2641 101.964 13 102.462 13H107.621Z" fill="currentColor"/><path d="M244.6 45C245.373 45 246 45.6272 246 46.4004V49.5996C246 50.3728 245.373 51 244.6 51H223.4C222.627 51 222 50.3728 222 49.5996V46.4004C222 45.6272 222.627 45 223.4 45H244.6ZM241.6 29.5C242.373 29.5 243 30.1272 243 30.9004V34.5996C243 35.3728 242.373 36 241.6 36H223.4C222.627 36 222 35.3728 222 34.5996V30.9004C222 30.1272 222.627 29.5 223.4 29.5H241.6ZM244.6 13C245.373 13 246 13.6272 246 14.4004V18.0996C246 18.8728 245.373 19.5 244.6 19.5H223.4C222.627 19.5 222 18.8728 222 18.0996V14.4004C222 13.6272 222.627 13 223.4 13H244.6Z" fill="currentColor"/></g><defs><linearGradient id="mcLogoFoot" x1="32" y1="8" x2="32" y2="56" gradientUnits="userSpaceOnUse"><stop stop-color="#C1F1FF"/><stop offset="1" stop-color="#6A4BFF"/></linearGradient><clipPath id="mcClipFoot"><rect width="348" height="64" fill="white"/></clipPath></defs></svg><p data-en="Building continuous learning environments for humans and artificial intelligence.">为人与人工智能，构建持续学习环境。</p></div>
+      <ul>
+        <li><a href="#about" data-en="About">关于沐晨</a></li><li><a href="#layers" data-en="Three Layers">三层架构</a></li><li><a href="#environments" data-en="Environments">三种环境</a></li><li><a href="#data" data-en="Data Assets">数据资产</a></li><li><a href="#evidence" data-en="Evidence">证据与治理</a></li><li><a href="#join" data-open="careers" data-en="Careers">加入我们</a></li><li><a href="#join" data-open="biz" data-en="Work with us">发起合作</a></li><li><a href="https://data.muchenai.com" target="_blank" rel="noopener">data.muchenai.com ↗</a></li>
+      </ul>
+    </div>
+    <div class="legal"><span data-en="© 2024–2026 Chongqing Muchen AI Technology Co., Ltd.">© 2024–2026 重庆沐晨人工智能科技有限公司</span><span>渝ICP备2025064557号</span></div>
+  </div>
+</footer>
+
+<script>
+(() => {
+'use strict';
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const el = (tag, cls, txt) => { const n = document.createElement(tag); if (cls) n.className = cls; if (txt !== undefined) n.textContent = txt; return n; };
+/* keep Chinese clauses whole when a line wraps */
+const phrase = (n, str) => n.replaceChildren(...(/[，]/.test(str) ? str.match(/[^，]+，?/g).map(t => el('span', 'ph', t)) : [str]));
+
+/* ---------- language: Chinese lives in the markup, English in data-en ---------- */
+let lang = 'zh';
+const L = pair => pair[lang === 'en' ? 1 : 0];
+const onLang = [];
+const TITLE = ['沐晨AI · 为人与人工智能构建持续学习环境', 'Muchen AI · Continuous learning environments for humans and AI'];
+const DESC = ['沐晨是一家为人与人工智能构建持续学习环境的公司，为模型厂商和企业提供专业任务环境、能力验证与数据智能实施服务。', 'Muchen AI builds continuous learning environments for humans and artificial intelligence, serving model labs and enterprises.'];
+const txt = $$('[data-en]').map(n => [n, n.textContent, n.dataset.en]);
+const aria = $$('[data-en-aria]').map(n => [n, n.getAttribute('aria-label'), n.dataset.enAria]);
+const phs = $$('[data-en-ph]').map(n => [n, n.placeholder, n.dataset.enPh]);
+const langBtn = $('#langBtn');
+function setLang(next, save) {
+  lang = next;
+  const i = lang === 'en' ? 2 : 1;
+  document.documentElement.lang = lang === 'en' ? 'en' : 'zh-CN';
+  document.title = L(TITLE); $('meta[name=description]').content = L(DESC);
+  txt.forEach(t => { if (t[0].hasAttribute('data-ph')) phrase(t[0], t[i]); else t[0].textContent = t[i]; });
+  aria.forEach(t => t[0].setAttribute('aria-label', t[i]));
+  phs.forEach(t => { t[0].placeholder = t[i]; });
+  $('#langEn').classList.toggle('on', lang === 'en'); $('#langZh').classList.toggle('on', lang === 'zh');
+  $('#langZh').textContent = L(['中文', 'ZH']);            // the English page shows no Chinese characters
+  langBtn.setAttribute('aria-label', L(['EN 中文，切换到英文', 'EN ZH, switch to Chinese']));
+  onLang.forEach(f => f());
+  if (save) {
+    try { localStorage.setItem('muchen_lang', lang); } catch (e) { /* storage unavailable */ }
+    const u = new URL(location.href); u.searchParams.set('lang', lang);
+    try { history.replaceState(null, '', u); } catch (e) { /* file:// */ }
+  }
+}
+function firstLang() {
+  const q = new URLSearchParams(location.search).get('lang');
+  if (q === 'zh' || q === 'en') return q;
+  try { const s = localStorage.getItem('muchen_lang'); if (s === 'zh' || s === 'en') return s; } catch (e) { /* storage unavailable */ }
+  return (navigator.language || 'zh').toLowerCase().startsWith('zh') ? 'zh' : 'en';
+}
+langBtn.addEventListener('click', () => setLang(lang === 'en' ? 'zh' : 'en', true));
+
+/* ---------- tabs with arrow keys ---------- */
+function tabKeys(list, pick) {
+  list.forEach((t, i) => t.addEventListener('keydown', e => {
+    const d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
+    const n = d ? (i + d + list.length) % list.length : e.key === 'Home' ? 0 : e.key === 'End' ? list.length - 1 : -1;
+    if (n < 0) return;
+    e.preventDefault(); pick(n); list[n].focus();
+  }));
+}
+const markTabs = (list, k) => list.forEach((t, i) => { t.setAttribute('aria-selected', String(i === k)); t.tabIndex = i === k ? 0 : -1; });
+
+/* ---------- header and drawer ---------- */
+const nav = $('#nav'), secs = $$('.sec'), spies = $$('[data-spy]');
+function onScroll() {
+  nav.classList.toggle('solid', scrollY > 24);
+  let cur = '';
+  secs.forEach(s => { if (s.getBoundingClientRect().top < innerHeight * .45) cur = s.id; });
+  spies.forEach(a => { const on = a.dataset.spy === cur; a.classList.toggle('current', on); if (on) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
+}
+addEventListener('scroll', onScroll, { passive: true }); addEventListener('resize', onScroll);
+const drawer = $('#drawer'), menuOpen = $('#menuOpen'), behind = [nav, $('#main'), $('#footer'), $('#skip')];
+function setDrawer(open, refocus = true) {
+  drawer.inert = !open; drawer.classList.toggle('open', open);
+  behind.forEach(n => { n.inert = open; });
+  document.documentElement.classList.toggle('modal-open', open);
+  menuOpen.setAttribute('aria-expanded', String(open));
+  if (open) $('#menuClose').focus(); else if (refocus) menuOpen.focus();
+}
+menuOpen.addEventListener('click', () => setDrawer(true));
+$('#menuClose').addEventListener('click', () => setDrawer(false));
+drawer.addEventListener('click', e => { if (e.target.closest('a')) setDrawer(false, false); });
+addEventListener('keydown', e => { if (e.key === 'Escape' && drawer.classList.contains('open')) setDrawer(false); });
+matchMedia('(min-width:1181px)').addEventListener('change', e => { if (e.matches && drawer.classList.contains('open')) setDrawer(false, false); });
+
+/* ---------- one motion switch for every video and drawn animation ---------- */
+const rm = matchMedia('(prefers-reduced-motion: reduce)');
+let paused = rm.matches;
+const videos = $$('video'), inView = new Set();
+function syncVideo(v) {
+  if (!paused && !document.hidden && inView.has(v)) { const p = v.play(); if (p) p.catch(() => { /* autoplay refused or file missing: the poster stays */ }); }
+  else v.pause();
+}
+const motionBtns = $$('[data-motion]');
+function motionLabel() { motionBtns.forEach(b => { b.lastElementChild.textContent = L(paused ? ['播放动效', 'Play motion'] : ['暂停动效', 'Pause motion']); b.setAttribute('aria-pressed', String(paused)); }); }
+function setPaused(p) { paused = p; document.documentElement.classList.toggle('paused', p); motionLabel(); videos.forEach(syncVideo); }
+motionBtns.forEach(b => b.addEventListener('click', () => setPaused(!paused)));
+rm.addEventListener('change', e => setPaused(e.matches));
+document.addEventListener('visibilitychange', () => videos.forEach(syncVideo));
+onLang.push(motionLabel);
+const vio = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) inView.add(e.target); else inView.delete(e.target); syncVideo(e.target); }), { rootMargin: '120px' });
+videos.forEach(v => { v.muted = true; vio.observe(v); });
+setPaused(paused);
+
+/* ---------- 02: isometric three-layer stack ---------- */
+(function stack() {
+  const NS = 'http://www.w3.org/2000/svg', svg = $('#stack'), CX = 600, HW = 310, HH = 140, Y = [582, 386, 190];
+  const S = (tag, at, kids = []) => { const n = document.createElementNS(NS, tag); for (const k in at) n.setAttribute(k, at[k]); n.append(...kids); return n; };
+  const P = (k, u, v, h = 0) => [CX + (u - v) * HW / 2, Y[k] + (u + v) * HH / 2 - h];   // plane coordinates run from -1 to 1
+  const D = (pts, close) => 'M' + pts.map(p => p.map(n => n.toFixed(1)).join(' ')).join('L') + (close ? 'Z' : '');
+  const hair = (d, o = .3, at = {}) => S('path', { d, stroke: `rgba(255,255,255,${o})`, 'stroke-width': .75, ...at });
+  const lum = (d, at = {}) => S('path', { d, stroke: 'url(#gy)', 'stroke-width': 1.1, ...at });
+  const pulse = (d, dur, wait, rest) => S('path', { d, class: 'pulse', pathLength: 100, stroke: '#EAF9FF', 'stroke-width': 1.7, 'stroke-linecap': 'round', style: `--d:${dur}s;--w:${wait}s;--rest:${rest}` });
+  const node = (p, r = 2.6) => S('circle', { cx: p[0], cy: p[1], r, fill: '#EAF9FF' });
+  const quad = (k, r, h = 0) => [P(k, -r, -r, h), P(k, r, -r, h), P(k, r, r, h), P(k, -r, r, h)];
+  function box(k, u, v, s, h, hot) {                               // wireframe block: hidden faces stay hidden
+    const a = P(k, u - s, v + s), b = P(k, u + s, v + s), c = P(k, u + s, v - s), up = p => [p[0], p[1] - h];
+    const top = [up(P(k, u - s, v - s)), up(c), up(b), up(a)];
+    return S('g', { fill: '#07070C', stroke: hot ? 'url(#gy)' : 'rgba(255,255,255,.42)', 'stroke-width': hot ? 1.1 : .75, 'stroke-linejoin': 'round' }, [
+      S('path', { d: D([a, b, up(b), up(a)], 1) }), S('path', { d: D([b, c, up(c), up(b)], 1) }), S('path', { d: D(top, 1), fill: hot ? 'rgba(150,158,255,.28)' : '#07070C' })]);
+  }
+  function smoothPath(pts) {                                       // closed Catmull-Rom through plane points
+    const n = pts.length; let d = `M${pts[0].map(v => v.toFixed(1)).join(' ')}`;
+    for (let i = 0; i < n; i++) { const [a, b, c, e] = [-1, 0, 1, 2].map(o => pts[(i + o + n) % n]); d += 'C' + [b[0] + (c[0] - a[0]) / 6, b[1] + (c[1] - a[1]) / 6, c[0] - (e[0] - b[0]) / 6, c[1] - (e[1] - b[1]) / 6, c[0], c[1]].map(v => v.toFixed(1)).join(' '); }
+    return d;
+  }
+  const grad = (id, at) => S('linearGradient', { id, gradientUnits: 'userSpaceOnUse', ...at }, [['0', '#C1F1FF'], ['.5', '#969EFF'], ['1', '#6A4BFF']].map(([o, c]) => S('stop', { offset: o, 'stop-color': c })));
+  svg.append(S('defs', {}, [grad('gx', { x1: 290, y1: 0, x2: 910, y2: 0 }), grad('gy', { x1: 0, y1: 60, x2: 0, y2: 760 })]));
+
+  function plane(k) {
+    const T = 9, L0 = P(k, -1, 1), F = P(k, 1, 1), R = P(k, 1, -1), dn = p => [p[0], p[1] + T];
+    const g = S('g', { class: 'pl', 'data-k': k }), N = k === 0 ? 16 : 8;
+    g.append(S('path', { d: D([L0, F, R, dn(R), dn(F), dn(L0)], 1), fill: '#050508', class: 'edge', 'stroke-linejoin': 'round' }), S('path', { d: D(quad(k, 1), 1), fill: 'rgba(5,5,8,.84)', class: 'edge', 'stroke-linejoin': 'round' }));
+    let d = ''; for (let i = 1; i < N; i++) { const t = -1 + 2 * i / N; d += D([P(k, t, -1), P(k, t, 1)]) + D([P(k, -1, t), P(k, 1, t)]); }
+    g.append(hair(d, k === 0 ? .13 : .08));
+    return g;
+  }
+  /* 01 data: a dense lattice of records, some already verified */
+  const p0 = plane(0), cells = [];
+  for (let i = 0; i < 16; i++) for (let j = 0; j < 16; j++) { const r = Math.abs(Math.sin(i * 12.9898 + j * 78.233) * 43758.5453) % 1; if (r > .8) cells.push([i, j, 4 + (r - .8) * 130, r > .955]); }
+  cells.sort((a, b) => a[0] + a[1] - b[0] - b[1]).forEach(([i, j, h, hot]) => p0.append(box(0, -1 + (i + .5) / 8, -1 + (j + .5) / 8, .046, h, hot)));
+  /* 02 benchmark: four stepped tiers for the four-layer Rubric, with a measuring scale */
+  const p1 = plane(1); let ticks = '';
+  for (let i = 0; i <= 40; i++) { const t = -.92 + i * .046, w = i % 5 ? .035 : .07; ticks += D([P(1, t, .92), P(1, t, .92 - w)]) + D([P(1, .92, t), P(1, .92 - w, t)]); }
+  p1.append(hair(ticks, .38), hair(D([P(1, -1, 0), P(1, 1, 0)]) + D([P(1, 0, -1), P(1, 0, 1)]), .24, { 'stroke-dasharray': '3 4' }));
+  [.76, .58, .4, .22].forEach((r, i) => { const h = 13 * (i + 1), q = quad(1, r, h), b = quad(1, r, h - 13);
+    p1.append(S('path', { d: D([b[3], b[2], b[1], q[1], q[2], q[3]], 1), fill: '#07070C', stroke: 'rgba(255,255,255,.4)', 'stroke-width': .75 }), hair(D([b[2], q[2]]), .4), S('path', { d: D(q, 1), fill: '#07070C', stroke: i === 3 ? 'url(#gy)' : 'rgba(255,255,255,.5)', 'stroke-width': i === 3 ? 1.2 : .75 }), node(q[1], 1.8), node(q[3], 1.8)); });
+  p1.append(node(P(1, 0, 0, 52), 3.2));
+  /* 03 environment: an agent loops through obstacles; failed attempts branch off and end */
+  const p2 = plane(2);
+  const loopPts = [[-.66, .62], [-.72, -.1], [-.4, -.68], [.16, -.52], [.66, -.7], [.74, -.04], [.4, .3], [.62, .72], [0, .56]].map(p => P(2, ...p)), tour = smoothPath(loopPts);
+  const fails = [[[-.72, -.1], [-.9, -.34]], [[.16, -.52], [.1, -.88]], [[.74, -.04], [.93, .2]], [[0, .56], [-.2, .88]]].map(a => a.map(p => P(2, ...p)));
+  p2.append(lum(tour, { 'stroke-width': 1.4 }), ...fails.map(f => hair(D(f), .55, { 'stroke-dasharray': '3 3' })), ...fails.map(([, [x, y]]) => hair(`M${x - 3.5} ${y - 2.5}l7 5m0 -5l-7 5`, .8)), pulse(tour, 9, 0, 30));
+  [[-.36, -.26, .13, 46], [.3, -.24, .1, 30], [-.24, .22, .1, 26], [.12, .1, .075, 58, 1], [.34, .56, .07, 20]].sort((a, b) => a[0] + a[1] - b[0] - b[1]).forEach(b => p2.append(box(2, ...b)));
+  loopPts.forEach((p, i) => p2.append(node(p, i ? 2 : 3.4)));
+
+  /* splines carry verified data up through each plane */
+  function flow(k, set) {
+    const g = S('g', { class: 'fl', 'data-f': k });
+    set.forEach(([a, b], i) => { const p = P(k, ...a), q = P(k + 1, ...b), m = (p[1] - q[1]) * .52, d = `M${p}C${p[0]} ${p[1] - m} ${q[0]} ${q[1] + m} ${q}`; g.append(lum(d, { 'stroke-opacity': .72 }), pulse(d, 4.6 + i * .5, -i * 1.3, 35 + i * 9), node(p, 2.2)); });
+    return g;
+  }
+  const f0 = flow(0, [[[-.55, .7], [-.5, .5]], [[-.1, .72], [-.2, .3]], [[.42, .42], [0, 0]], [[.72, -.1], [.3, -.2]], [[.7, -.55], [.5, -.5]]]);
+  const f1 = flow(1, [[[-.4, .4, 39], [-.66, .62]], [[0, 0, 52], [.05, .1]], [[.4, -.4, 39], [.66, -.7]]]);
+  const a = P(2, 1, -.35), b = P(0, 1, -.35), back = `M${a}C990 ${a[1] + 14} 990 ${b[1] - 14} ${b[0] + 6} ${b[1]}`;
+  const fb = S('g', { class: 'fl', 'data-f': 2 }, [S('path', { d: back, stroke: 'url(#gy)', 'stroke-width': 1, 'stroke-dasharray': '2 5' }), pulse(back, 7, -2, 45), node(a, 2.4), hair(`M${b[0] + 14} ${b[1] - 6}L${b[0] + 5} ${b[1]}L${b[0] + 14} ${b[1] + 4}`, .9)]);
+  const fbText = S('text', { transform: 'translate(954 484) rotate(90)', 'text-anchor': 'middle' }); fb.append(fbText);
+  onLang.push(() => { fbText.textContent = L(['反馈回流', 'FEEDBACK']); });
+  const leads = Y.map((y, k) => S('path', { class: 'leader', 'data-k': k, d: `M252 ${y}H${CX - HW - 8}` }));
+  const hits = Y.map((_, k) => S('path', { class: 'hit', 'data-k': k, d: D(quad(k, 1), 1) }));
+  svg.append(...leads, p0, f0, p1, f1, p2, fb, ...hits);
+
+  const lays = $$('.lay');
+  function pick(k) {
+    lays.forEach(n => { const on = +n.dataset.layer === k; n.classList.toggle('on', on); $('button', n).setAttribute('aria-expanded', String(on)); });
+    [p0, p1, p2].forEach((g, i) => g.classList.toggle('on', i === k)); leads.forEach((g, i) => g.classList.toggle('on', i === k));
+    f0.classList.toggle('on', k < 2); f1.classList.toggle('on', k > 0); fb.classList.toggle('on', k !== 1); svg.dataset.active = String(k);
+  }
+  const hover = matchMedia('(hover:hover)');
+  hits.forEach((h, k) => { h.addEventListener('click', () => pick(k)); h.addEventListener('pointerenter', () => { if (hover.matches) pick(k); }); });
+  lays.forEach(n => { const k = +n.dataset.layer, bt = $('button', n); bt.addEventListener('click', () => pick(k)); bt.addEventListener('focus', () => { if (bt.matches(':focus-visible')) pick(k); }); bt.addEventListener('pointerenter', () => { if (hover.matches && wide.matches) pick(k); }); });
+  const wide = matchMedia('(min-width:1081px)'), fit = () => svg.setAttribute('viewBox', wide.matches ? '0 0 1200 780' : '276 24 704 716');
+  wide.addEventListener('change', fit); fit(); pick(2);
+  new IntersectionObserver(es => $('#arch').classList.toggle('live', es[es.length - 1].isIntersecting)).observe(svg);
+})();
+
+/* ---------- 03: three environments ---------- */
+(function environments() {
+  const ROWS = [
+    ['Agent', [['大模型与智能体', 'Large models and agents'], ['企业员工与智能体', 'Employees and agents'], ['成员与自己的 AI 工具', 'People and their AI tools']]],
+    ['Environment', [['可运行、可重置的专业环境', 'Runnable, resettable professional environments'], ['真实业务系统与受控试验场', 'Real business systems and controlled test sites'], ['真实经营与项目', 'Real operations and projects']]],
+    ['Task', [['可验证的专业能力任务', 'Verifiable tasks in professional domains'], ['明确的业务目标', 'Clear business goals'], ['工作任务与经营专项', 'Daily work and special missions']]],
+    ['Feedback', [['评分器与专家反馈', 'Graders and expert review'], ['业务数据与客户验收', 'Business data and client acceptance'], ['验收、复盘与同行反馈', 'Acceptance, retrospectives and peers']]],
+    ['Iteration', [['模型训练与策略更新', 'Training and policy updates'], ['工作流与人机分工优化', 'Better workflows and human-AI division of work'], ['能力提升与授权调整', 'Growing ability and adjusted authority']]]
+  ];
+  const ZH = ['参与者', '环境', '任务', '反馈', '迭代'];
+  const INFO = [
+    { t: ['在可重置的专业环境里，训练与验证高阶能力。', 'Train and verify advanced capabilities where they can run, reset and try again.'], p: ['我们把真实的专业工作，变成模型可以反复尝试、结果可以可靠判定的任务环境与评测基准。', 'We turn real professional work into task environments and benchmarks that models can attempt repeatedly and graders can judge reliably.'], l: [['RL 环境与任务定制', 'RL environments and custom tasks'], ['Benchmark 与四层 Rubric', 'Benchmarks and four-layer Rubrics'], ['Verifier 与独立回归验证', 'Verifiers and independent regression tests']] },
+    { t: ['在真实业务系统中，持续改善经营结果。', 'Keep improving business results inside the systems you already run.'], p: ['FDE 团队进入业务一线，与企业员工一起，把目标变成可审计的智能工作流，先在受控试验场验证，再进入运营。', 'Our forward deployed engineers work beside your teams, turning goals into auditable workflows that are proven in a controlled setting before they go live.'], l: [['企业数据智能实施', 'Enterprise data intelligence'], ['FDE 前线协同', 'Forward deployed engineering'], ['关键节点人工审批与回滚', 'Human approval and rollback at key points']] },
+    { t: ['在真实任务中，成长为能解决更复杂问题的人。', 'Grow through real tasks into someone who can solve harder problems.'], p: ['真实的经营与项目，就是我们的 AI Native 成长环境：获得任务，尝试解决，得到反馈，再去承担更大的问题。', 'Live operations and projects are our AI Native growth environment. Take a task, try, get feedback, then take on something bigger.'], l: [['判断者：定义问题与标准', 'Those who judge: define problems and standards'], ['构建者：创造工具与环境', 'Those who build: create tools and environments'], ['经营者：配置资源、承担结果', 'Those who operate: weigh resources, own outcomes']] }
+  ];
+  let sel = 0; const tabs = $$('.env-tab');
+  function render() {
+    markTabs(tabs, sel);
+    $('#envRows').replaceChildren(...ROWS.map(([k, cells], r) => { const tr = el('tr'), th = el('th', '', lang === 'en' ? k : ZH[r]); th.scope = 'row'; tr.append(th, ...cells.map((v, i) => el('td', i === sel ? 'on' : '', L(v)))); return tr; }));
+    const d = INFO[sel]; phrase($('#envTitle'), L(d.t)); $('#envText').textContent = L(d.p); $('#envList').replaceChildren(...d.l.map(v => el('li', '', L(v)))); $('#envPanel').setAttribute('aria-labelledby', 'envT' + sel);
+  }
+  const pick = i => { sel = i; render(); };
+  tabs.forEach((t, i) => t.addEventListener('click', () => pick(i))); tabKeys(tabs, pick); onLang.push(render);
+})();
+
+/* ---------- 03: six-stage loop ---------- */
+(function loop() {
+  const ST = [
+    ['DEFINE', ['问题与目标定义', 'Define the problem'], ['从真实的能力缺口与业务目标出发，明确范围、验收目标与风险约束。', 'Start from a real capability gap or business goal. Agree on scope, acceptance and risk.']],
+    ['BASELINE', ['基线与验收设计', 'Set the baseline'], ['建立失败分类、四层 Rubric 与可量化的停止条件，先知道现在在哪里。', 'Build a failure taxonomy, a four-layer Rubric and measurable stopping rules.']],
+    ['ENGINEER', ['专家与工程方案', 'Build environments'], ['领域专家与工程团队一起，构建可运行的任务环境、规则与工具链。', 'Domain experts and engineers build runnable task environments, rules and tools together.']],
+    ['GOVERN', ['生产与质量治理', 'Produce under governance'], ['在独立隔离空间内分层生产，全程版本溯源，并由多层人工门控把关。', 'Produce in isolated spaces with version lineage and layered human gates.']],
+    ['VERIFY', ['独立效果验证', 'Verify the gains'], ['用独立保留集、双人复核与自动 Verifier，检验能力提升与回归风险。', 'Test gains and regressions with holdout sets, dual review and automated Verifiers.']],
+    ['OPERATE', ['反馈与持续运营', 'Operate and learn'], ['让真实失败信号回流到起点，定义下一轮更难、更好的任务。', 'Send real failures back to the start, where they define the next, harder task.']]
+  ];
+  const SHORT = [['定义', 'Define'], ['基线', 'Baseline'], ['工程', 'Engineer'], ['治理', 'Govern'], ['验证', 'Verify'], ['运营', 'Operate']];
+  let sel = 0;
+  const tabs = SHORT.map((_, i) => { const b = el('button', 'stage'); b.type = 'button'; b.id = 'stage' + i; b.setAttribute('role', 'tab'); b.setAttribute('aria-controls', 'stagePanel'); b.append(el('span', 'mono', '0' + (i + 1)), el('b')); b.addEventListener('click', () => pick(i)); return b; });
+  $('#stages').append(...tabs.map(b => { const li = el('li'); li.setAttribute('role', 'presentation'); li.append(b); return li; }));
+  function render() {
+    markTabs(tabs, sel); tabs.forEach((b, i) => { b.lastChild.textContent = L(SHORT[i]); b.classList.toggle('done', i < sel); });
+    $('#stages').style.setProperty('--p', sel); $('#stagePanel').setAttribute('aria-labelledby', 'stage' + sel);
+    $('#stageTitle').textContent = L(ST[sel][1]); $('#stageText').textContent = L(ST[sel][2]);
+  }
+  function pick(i) { sel = i; render(); }
+  tabKeys(tabs, pick); $('#stageNext').addEventListener('click', () => pick((sel + 1) % 6)); onLang.push(render);
+})();
+
+/* ---------- 04: catalog and scope ---------- */
+const TRACKS = {
+  rl: {
+    zh:'让 Agent 在可运行环境中完成真实任务', en:'Executable environments where Agents solve real-world tasks',
+    items:[
+      ['Terminal Bench Science','Terminal Bench Science','终端科学计算与命令行任务环境','Terminal science & CLI task environments','CODE / TABLE'],
+      ['JobBench','JobBench','长程工作任务环境与多步轨迹验证数据','Long-horizon job workflows & trajectory verification','AGENT / TEXT'],
+      ['ALE Computer Use Agent','ALE Computer Use Agent','电脑操作与跨应用工作流环境','Desktop GUI & cross-application workflow environments','GUI / WORKFLOW'],
+      ['Coding Agent 全栈数据','Full-Stack Coding Agent Suite','仓库级代码修复、多文件上下文与测试验证','Repo-level repair, multi-file context & unit verification','CODE / TEST'],
+      ['SciCode 科学计算代码数据','SciCode Scientific Computing','复杂科学推理与专家裁决多步代码数据','Multi-step scientific computing & expert adjudication','SCIENCE / CODE'],
+      ['定制任务环境','Custom Task Environments','信息学竞赛、办公与三维设计任务环境定制','Custom Olympiad, office & 3D design task environments','RL / CUSTOM']
+    ]
+  },
+  voice: {
+    zh:'面向实时交互的语音识别、对话与合成数据', en:'Real-time speech recognition, conversational & synthesis data',
+    items:[
+      ['双工全双工语音对话','Full-Duplex Voice Dialogue','自然打断、插话与低延迟实时多轮对话语料','Full-duplex turn-taking, barge-in & low-latency dialogue','AUDIO / DUPLEX'],
+      ['多语种与方言识别语料','Multilingual & Dialect ASR','覆盖重点语种与真实声学场景的高保真语音库','Multilingual & dialect ASR across real acoustic scenes','AUDIO / ASR'],
+      ['高表现力情感合成数据','Expressive Emotional TTS','多音色、韵律、语气与角色演绎 TTS 数据','Expressive prosody, emotion & character TTS datasets','AUDIO / TTS'],
+      ['声学复杂噪声与远场数据','Far-Field & Noisy Acoustics','车载、会议室与开放环境的抗噪语音评测集','Far-field, in-cabin & noisy meeting acoustic evals','AUDIO / EVAL'],
+      ['跨语种影视配音对齐','Cross-Lingual Dubbing Sync','口型时序、情感节奏与多语种翻配平行数据','Lip-sync timing & cross-lingual dubbing alignment','AUDIO / VIDEO'],
+      ['语音 Agent 评测基准','Voice Agent Benchmarks','端到端意图理解、工具调用与响应时延基准','End-to-end voice tool-use & latency benchmarks','VOICE / BENCH']
+    ]
+  },
+  world: {
+    zh:'交互预测、空间理解与操作学习', en:'Interactive prediction, spatial reasoning & manipulation',
+    items:[
+      ['多视角具身操作轨迹','Multi-View Manipulation Trajectories','真机与仿真混合的机械臂抓取、灵巧手与关节状态数据','Real + sim manipulation trajectories, IMU & joint states','ROBOTICS / 3D'],
+      ['物理合理性校验集','Physical Plausibility Verification','重力、碰撞、材质与因果一致性物理评测数据','Gravity, contact, material & causal physics verification','PHYSICS / EVAL'],
+      ['第一视角与多目空间理解','Egocentric & Spatial Memory','Egocentric 视频深度、位姿与长时序空间记忆','Egocentric depth, pose & long-horizon spatial memory','SPATIAL / VIDEO'],
+      ['自动驾驶长尾场景库','Autonomous Driving Corner Cases','复杂交通博弈、极端天气与 Corner Case 标注','Complex traffic interaction & corner-case driving scenes','AD / LIDAR'],
+      ['3D 场景重建与资产标注','3D Scene & Interactable Assets','室内外三维网格、语义分割与可交互物体资产','3D indoor/outdoor meshes & interactable object assets','3D / MESH'],
+      ['世界模型预测评测套件','World Model Rollout Benchmarks','长时序视频生成一致性与动作条件预测基准','Action-conditioned rollout consistency benchmarks','WORLD / BENCH']
+    ]
+  },
+  mmgen: {
+    zh:'高审美、强可控与物理一致的文图/视频生成数据', en:'High-aesthetic, controllable & physically coherent generation data',
+    items:[
+      ['影视级高阶视频描述','Cinematic Video Captions','覆盖镜头语言、光影构图、动作时序与美学维度','Cinematography, lighting, motion & aesthetic video captions','VIDEO / CAPTION'],
+      ['精准可控编辑指令集','Controllable Multi-Turn Editing','多轮图像与视频局部编辑、主体一致性保持数据','Multi-turn local editing & subject-consistency datasets','IMAGE / EDIT'],
+      ['生成质量主观 Rubric 数据','Aesthetic Preference Rubrics','面向美学、流畅度、畸变与指令遵循的专家偏好排序','Expert preference rankings on aesthetics & prompt fidelity','RLHF / RUBRIC'],
+      ['高分辨率排版与文字渲染','High-Res Typography & Rendering','中英文复杂海报、UI 与多字体准确渲染训练数据','Bilingual typography, layout & dense text rendering data','TEXT / DESIGN'],
+      ['音视频同步生成语料','Audio-Video Sync Corpus','环境音效、人声与画面动作毫秒级对齐数据','Millisecond-aligned foley, speech & visual motion pairs','AV / SYNC'],
+      ['生成模型评测基准','Generative Evaluation Suites','覆盖指令跟随、物理一致性与美学维度的综合评测','Composite prompt-following & visual quality benchmarks','GEN / BENCH']
+    ]
+  },
+  mmund: {
+    zh:'复杂文档、长视频与跨模态深度推理数据', en:'Complex documents, long-video & deep cross-modal reasoning',
+    items:[
+      ['超长视频时序理解','Long-Horizon Video Understanding','小时级视频事件定位、因果问答与细粒度检索','Hour-scale event localization & causal video QA','VIDEO / LONG'],
+      ['复杂图表与科学文献解析','Scientific Plots & Documents','论文公式、跨页表格、工程图纸与多图联合推理','Scientific plots, equations, CAD & multi-page tables','DOC / SCIENCE'],
+      ['GUI 视觉定位与屏幕理解','GUI Grounding & Screen Parsing','桌面、Web 与移动端细粒度控件定位与状态判断','Fine-grained desktop, web & mobile UI grounding','GUI / VISION'],
+      ['多图对比与空间推理','Multi-Image Spatial Reasoning','多视角关联、差异检测与几何空间逻辑问答','Multi-image comparison & geometric spatial reasoning','VISION / LOGIC'],
+      ['高难 OCR 与多语种文档','Hard-Case & Multilingual OCR','手写体、印章遮挡、古籍与小语种版面结构解析','Handwriting, degraded scans & multilingual layout OCR','OCR / MULTI'],
+      ['多模态深度评测集','Multimodal Hallucination Evals','防污染独立保留集与跨模态幻觉诊断基准','Contamination-controlled hallucination & reasoning evals','MM / BENCH']
+    ]
+  }
+};
+const TRACK_NAME = { rl: ['强化学习环境', 'RL Environments'], voice: ['语音智能体', 'Voice Agents'], world: ['世界模型与具身智能', 'World Models & Embodied AI'], mmgen: ['多模态生成', 'Multimodal Generation'], mmund: ['多模态理解', 'Multimodal Understanding'] };
+let track = 'rl'; const keys = Object.keys(TRACKS);
+const catTabs = keys.map(k => { const b = el('button', 'cat-tab'); b.type = 'button'; b.id = 'cat-' + k; b.setAttribute('role', 'tab'); b.setAttribute('aria-controls', 'catPanel'); b.addEventListener('click', () => setTrack(k)); return b; });
+$('#catTabs').append(...catTabs); tabKeys(catTabs, i => setTrack(keys[i]));
+function setTrack(k) {
+  track = k; const d = TRACKS[k], e = lang === 'en' ? 1 : 0; markTabs(catTabs, keys.indexOf(k)); catTabs.forEach((b, i) => { b.textContent = L(TRACK_NAME[keys[i]]); });
+  $('#catPanel').setAttribute('aria-labelledby', 'cat-' + k); $('#catLead').textContent = e ? d.en : d.zh;
+  $('#catList').replaceChildren(...d.items.map(v => { const n = el('div', 'cat-item'); n.append(el('h4', '', v[e]), el('p', '', v[2 + e]), el('span', 'mono', v[4])); return n; }));
+}
+onLang.push(() => setTrack(track));
+
+const rng = ['rDomains', 'rCycles', 'rGate'].map(i => $('#' + i)); let locked = null;
+const GATES = [['L1 标准授权', 'L1 Standard'], ['L2 最小权限', 'L2 Least privilege'], ['L3 独立空间', 'L3 Isolated space'], ['L4 全程人工门控', 'L4 Full human gates']];
+const pl = (n, w) => `${n} ${w}${n > 1 ? 's' : ''}`;
+const scopeText = ([d, c, g]) => L([`${c >= 3 ? '长期运营' : '试点验证'}，${d} 个能力域，${c} 轮迭代，${GATES[g - 1][0]}`, `${c >= 3 ? 'Long-term operation' : 'Pilot and verify'}, ${pl(d, 'domain')}, ${pl(c, 'cycle')}, ${GATES[g - 1][1]}`]);
+function scope() {
+  const v = rng.map(r => +r.value); rng.forEach(r => r.style.setProperty('--p', (r.value - r.min) / (r.max - r.min) * 100 + '%'));
+  const val = [L([v[0] + ' 个', pl(v[0], 'domain')]), L([v[1] + ' 轮', pl(v[1], 'cycle')]), L(GATES[v[2] - 1])];
+  ['vDomains', 'vCycles', 'vGate'].forEach((i, k) => { $('#' + i).textContent = val[k]; rng[k].setAttribute('aria-valuetext', val[k]); });
+  $('#scopeSum').textContent = scopeText(v);
+  $('#lockedNote').hidden = !locked; if (locked) $('#lockedText').textContent = L(['已带入方案：', 'Attached scope: ']) + scopeText(locked);
+}
+rng.forEach(r => r.addEventListener('input', scope)); onLang.push(scope);
+$('#lockBrief').addEventListener('click', () => { locked = rng.map(r => +r.value); scope(); setTab('biz'); $('#join').scrollIntoView(); $('#bizForm').elements.company.focus({ preventScroll: true }); });
+
+/* ---------- 05: gates and FAQ ---------- */
+const CHECKS = [
+  [['目标与范围', 'Goal and scope'], '2111'], [['风险约束', 'Risk limits'], '1111'], [['数据授权', 'Data authorization'], '2111'], [['最小权限', 'Least privilege'], '1111'],
+  [['Rubric 与判据', 'Rubric and criteria'], '1211'], [['停止条件', 'Stopping rules'], '1111'], [['独立隔离空间', 'Isolated space'], '0111'], [['版本溯源', 'Version lineage'], '0111'],
+  [['双人复核', 'Dual review'], '0120'], [['独立保留集', 'Holdout set'], '0011'], [['回滚路径', 'Rollback path'], '0112'], [['成果复用与公开', 'Reuse and publication'], '0022']];
+const GSTATE = [['g n', ['不涉及', 'Not at this gate']], ['g', ['必检', 'Required']], ['g h', ['人工签核', 'Human sign-off']]];
+onLang.push(() => $('#gateRows').replaceChildren(...CHECKS.map(([n, s]) => { const tr = el('tr'), th = el('th', '', L(n)); th.scope = 'row'; tr.append(th, ...[...s].map(k => { const td = el('td'), i = el('i', GSTATE[k][0]); i.setAttribute('aria-hidden', 'true'); td.append(i, el('span', 'vh', L(GSTATE[k][1]))); return td; })); return tr; })));
+const FAQ = [
+  [['为什么说沐晨构建的是「持续学习环境」？', 'What do you mean by “continuous learning environments”?'], ['因为数据、评测与环境解决的是同一件事：让智能在真实问题中不断进步。数据记录过去，评测判断当下，环境让能力通过实践与反馈继续提升。模型、企业与人，都需要这样的环境。', 'Data, evaluation and environments serve one purpose: helping intelligence improve on real problems. Data records the past, evaluation judges the present, and environments let ability keep growing through practice and feedback. Models, enterprises and people all need them.']],
+  [['沐晨如何理解 AI Native 人才？', 'What does AI Native talent mean at Muchen?'], ['我们看重三类贡献：判断、构建与经营，同一个人可以在不同任务里承担不同角色。岗位是起点，真实任务中的表现是证据。我们也期待成员质疑任务、改进标准，参与改造自己所在的环境。', 'We value three kinds of contribution: judging, building and operating. One person can play different roles in different tasks. A job title is a starting point; work on real tasks is the evidence. We also want people to question tasks, improve standards and reshape the environment they work in.']],
+  [['三种环境用的是同一套强化学习吗？', 'Is it all reinforcement learning?'], ['不是。面向模型的 RL 环境是严格意义上的强化学习。企业与人才环境借鉴的是任务、反馈与迭代的设计方法，目标和评价方式各自独立。', 'No. RL environments for models are reinforcement learning in the strict sense. Enterprise and people environments borrow the design of tasks, feedback and iteration, with their own goals and their own ways of judging success.']],
+  [['四层 Rubric 和普通评分表有什么不同？', 'How is a four-layer Rubric different from a scorecard?'], ['它把复杂能力拆解为能力、任务、判据与运营四层，并与自动 Verifier、失败分类和停止条件绑定。评测结果因此可以直接指导下一轮训练与回归验收。', 'It breaks a complex capability into capability, task, criterion and operations, then ties them to automated Verifiers, failure types and stopping rules. Results can directly guide the next round of training and regression tests.']],
+  [['客户数据与知识产权如何保护？', 'How are client data and IP protected?'], ['按客户与项目建立独立数据空间，执行最小权限访问与全程版本溯源。数据和成果能否复用，完全以合同约定与实际授权为准。', 'Each client and project has a separate data space, least-privilege access and full version lineage. Whether data or results can be reused depends entirely on the contract and actual authorization.']],
+  [['FDE 如何进入企业现有的业务系统？', 'How does FDE fit into our existing systems?'], ['FDE（Forward Deployed Engineering）团队直接在业务一线工作，沿用既有权限体系构建可审计的智能工作流，并在关键节点保留人工审批与回滚路径。', 'Forward Deployed Engineering teams work on site with your business. They build auditable workflows within your existing permissions, and keep human approval and rollback at key points.']]
+];
+const faqItems = FAQ.map((_, i) => { const d = el('div', 'faq-i'), b = el('button'), p = el('p'); b.type = 'button'; p.id = 'faq' + i; b.setAttribute('aria-controls', p.id); b.setAttribute('aria-expanded', String(i === 0)); p.hidden = i > 0; b.addEventListener('click', () => { p.hidden = !p.hidden; b.setAttribute('aria-expanded', String(!p.hidden)); }); d.append(b, p); return d; });
+$('#faq').append(...faqItems); onLang.push(() => faqItems.forEach((d, i) => { d.firstChild.textContent = L(FAQ[i][0]); d.lastChild.textContent = L(FAQ[i][1]); }));
+
+/* ---------- 06: business and careers ---------- */
+const cTabs = $$('.c-tab');
+function setTab(k) { markTabs(cTabs, k === 'biz' ? 0 : 1); $('#panelBiz').hidden = k !== 'biz'; $('#panelCareers').hidden = k === 'biz'; }
+cTabs.forEach(t => t.addEventListener('click', () => setTab(t.dataset.ctab))); tabKeys(cTabs, i => setTab(cTabs[i].dataset.ctab));
+$$('[data-open]').forEach(a => a.addEventListener('click', () => setTab(a.dataset.open)));
+
+const JOBS = {
+  social: [
+    { id:'ai4sci-arch', ch:'social', t:'AI4Sci 数据架构师', et:'AI4Sci Data Architect', m:'社招 · 博士', em:'Experienced · PhD', d:'将科学问题转化为可计算、可生产、可评测、可持续迭代的数据系统。', ed:'Translate scientific problems into computable, verifiable, continuously iterable data systems.' },
+    { id:'ai4sci-bio', ch:'social', t:'AI4Sci 科学数据研究员（生命科学方向）', et:'AI4Sci Research Scientist (Life Sciences)', m:'社招 · 生命科学', em:'Experienced · Life Sciences', d:'建立可信、可追溯、可复现的科学数据结构与任务定义，支撑模型评测。', ed:'Design traceable, reproducible scientific data structures powering frontier model evaluation.' },
+    { id:'eval-sci', ch:'social', t:'评测科学与测量方法研究员', et:'Evaluation Science Researcher', m:'社招 · 评测体系', em:'Experienced · Evaluation', d:'设计模型能力基准、四层 Rubric 判定系统、偏差测量与回归验证方法。', ed:'Architect model benchmarks, 4-layer Rubric systems, and regression verification.' },
+    { id:'eval-eng', ch:'social', t:'通用模型评测工程师', et:'General Model Evaluation Engineer', m:'社招 · 评测工程', em:'Experienced · Eval Eng', d:'构建通用与垂直模型评测任务环境、难例样本集、自动 Verifier 与独立评价闭环。', ed:'Build evaluation sandboxes, hard-case suites, automated Verifiers, and independent eval loops.' },
+    { id:'code-train', ch:'social', t:'代码推理训练工程师', et:'Code Reasoning Training Engineer', m:'社招 · 代码/推理', em:'Experienced · Code / RL', d:'构建函数级、仓库级多文件上下文、测试用例与调试轨迹等代码训练与评测数据。', ed:'Construct repo-level multi-file tasks, unit test suites, and debugging trajectories.' },
+    { id:'multi-lang', ch:'social', t:'小语种 AI 训练工程师', et:'Multilingual AI Training Engineer', m:'社招 · 多语种', em:'Experienced · Multilingual', d:'建设多语种 Caption、平行语料、Pretrain 语料、翻配与多语种评测基准。', ed:'Develop multilingual captions, parallel corpora, dubbing alignment, and cross-lingual evals.' },
+    { id:'video-train', ch:'social', t:'影视数据训练工程师', et:'Film & Video Data Training Engineer', m:'社招 · 多模态视频', em:'Experienced · Video / MM', d:'构建高阶影视与视频主观质量数据（美学、连贯性、动作自然度与镜头语言）。', ed:'Curate high-bar film and video datasets covering cinematography and temporal continuity.' },
+    { id:'embodied-eng', ch:'social', t:'物理智能数据构建工程师（具身/智驾）', et:'Physical AI Data Engineer (Embodied / AD)', m:'社招 · 具身/智驾', em:'Experienced · Embodied / AD', d:'建设多视角视频、IMU、关节状态与动作轨迹数据，开展真机+仿真混合校验。', ed:'Build multi-view video, IMU, joint-state, and trajectory datasets across real + sim pipelines.' },
+    { id:'pmo-lead', ch:'social', t:'PMO 负责人', et:'Head of PMO', m:'社招 · 项目治理', em:'Experienced · Delivery Ops', d:'统筹大型 AI 数据与评测项目管理流程，建立 PMO 体系与交付复盘机制。', ed:'Lead program governance for large-scale AI data and evaluation operations.' }
+  ],
+  campus: [
+    { id:'mt-star', ch:'campus', t:'管培生 · 晨星计划', et:'Management Trainee · Morning Star', m:'2027 校招 · 硕士 · 重庆/成都', em:'2027 Campus · Master\'s · CQ/CD', d:'面向 2027 届硕士应届生（专业不限），6–12 个月培养期，走进真实大模型项目成长为负责人。', ed:'For Class of 2027 Master\'s graduates (all majors). 6–12 month ramp on live frontier AI programs.' },
+    { id:'ai-trainer', ch:'campus', t:'AI 训练与评测师', et:'AI Training & Evaluation Specialist', m:'2027 校招 · 本科+ · 重庆/成都', em:'2027 Campus · Bachelor\'s+ · CQ/CD', d:'面向 2027 届本科及以上应届生（专业不限），参与大模型训练数据与评测体系建设。', ed:'For Class of 2027 Bachelor\'s+ graduates applying domain judgment to training data & eval.' },
+    { id:'intern-5', ch:'intern', t:'实习生（可转全职 · 5 大技术方向）', et:'Technical Intern (Return Offer · 5 Tracks)', m:'实习 · 重庆/成都 · 本科+在读', em:'Intern · CQ/CD · Undergrad+', d:'含通用模型评测 / 代码推理训练 / 小语种 AI 训练 / 影视数据训练 / 物理智能数据构建 5 个专岗；每周至少出勤 3 天、连续实习 2 个月。', ed:'5 tracks: General Eval, Code Reasoning, Multilingual AI, Film/Video, Physical AI. Min 3 days/wk, 2+ mos.' }
+  ]
+};
+let jg = 'social', job = null; const role = $('#jobRole'), chan = $('#jobChannel');
+function renderJobs(focus) {
+  $$('[data-jg]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.jg === jg)));
+  $('#jobs').replaceChildren(...JOBS[jg].map(j => {
+    const on = job === j, d = el('div', 'job' + (on ? ' on' : '')), b = el('button'); b.type = 'button'; b.setAttribute('aria-pressed', String(on));
+    b.append(el('span', '', L([j.t, j.et])), el('small', '', L([j.m, j.em])));
+    b.addEventListener('click', () => { job = j; role.value = L([j.t, j.et]); chan.value = j.ch; renderJobs(true); });
+    d.append(b); if (on) d.append(el('p', '', L([j.d, j.ed]))); if (on && focus) requestAnimationFrame(() => b.focus({ preventScroll: true })); return d;
+  }));
+}
+$$('[data-jg]').forEach(b => b.addEventListener('click', () => { jg = b.dataset.jg; renderJobs(); }));
+onLang.push(() => { if (job && (role.value === job.t || role.value === job.et)) role.value = L([job.t, job.et]); renderJobs(); });
+
+async function copy(text) {
+  try { await navigator.clipboard.writeText(text); return true; } catch (e) { /* fall through to the selection method */ }
+  const ta = el('textarea'); ta.value = text; ta.style.cssText = 'position:fixed;left:-9999px'; document.body.append(ta); ta.select(); let ok = false; try { ok = document.execCommand('copy'); } catch (e) { ok = false; } ta.remove(); return ok;
+}
+function wire(form, fields, build) {
+  const st = $('.status', form), say = (m, err) => { st.className = 'status' + (err ? ' err' : ''); st.textContent = m; };
+  function check() {
+    fields.forEach(f => form.elements[f].removeAttribute('aria-invalid'));
+    const miss = fields.find(f => !form.elements[f].value.trim()), mail = form.elements.email;
+    const bad = miss ? form.elements[miss] : (!mail.checkValidity() || !/^\S+@\S+\.\S{2,}$/.test(mail.value.trim())) ? mail : null;
+    if (!bad) return build(f => form.elements[f].value.trim(), f => form.elements[f].selectedOptions[0].textContent);
+    bad.setAttribute('aria-invalid', 'true'); bad.focus();
+    say(miss ? L(['还差一项：', 'One more thing: ']) + bad.closest('label').firstElementChild.textContent : L(['邮箱格式不正确，请检查后再试，例如 name@company.com', 'That email address doesn’t look right. Try the format name@company.com']), true); return null;
+  }
+  form.addEventListener('input', e => { if (e.target.hasAttribute('aria-invalid')) { e.target.removeAttribute('aria-invalid'); say(''); } });
+  form.addEventListener('submit', e => {
+    e.preventDefault(); const d = check(); if (!d) return;
+    const a = el('a', '', d.to); a.href = `mailto:${d.to}?subject=${encodeURIComponent(d.subject)}&body=${encodeURIComponent(d.body)}`;
+    st.className = 'status'; st.replaceChildren(L(['草稿已生成，正在打开你的邮件客户端。没有反应？点击 ', 'Draft ready. Opening your mail app. Nothing happened? Use ']), a, L(['，或直接复制内容。填写的信息会保留。', ' or copy the brief. Your entries are kept.'])); a.click();
+  });
+  $('.copy', form).addEventListener('click', async () => {
+    const d = check(); if (!d) return;
+    const ok = await copy(`To: ${d.to}\nSubject: ${d.subject}\n\n${d.body}`);
+    say(ok ? L([`已复制全部内容，请直接粘贴到邮件发送至 ${d.to}（填写内容已保留）。`, `Copied! Paste directly into an email to ${d.to} (your entries are kept).`]) : L([`浏览器阻止了复制，请点右侧「或打开邮件客户端」或手动发送至 ${d.to}。`, `Your browser blocked copying. Click "Or open mail app" or email ${d.to} directly.`]), !ok);
+  });
+  onLang.push(() => { fields.forEach(f => form.elements[f].removeAttribute('aria-invalid')); say(''); });
+}
+wire($('#bizForm'), ['company', 'email', 'brief'], (v, o) => ({ to: 'snowman@muchenai.cn', subject: L([`项目合作：${o('topic')}，${v('company')}`, `Project inquiry: ${o('topic')}, ${v('company')}`]),
+  body: L([`公司或团队：${v('company')}\n工作邮箱：${v('email')}\n合作方向：${o('topic')}\n方案规划：${locked ? scopeText(locked) : '未锁定'}\n\n${v('brief')}`, `Company: ${v('company')}\nEmail: ${v('email')}\nTopic: ${o('topic')}\nScope: ${locked ? scopeText(locked) : 'Not locked'}\n\n${v('brief')}`]) }));
+wire($('#jobForm'), ['name', 'email', 'role', 'profile'], (v, o) => ({ to: 'peter@muchenai.cn', subject: `${v('role')}+${v('name')}`,
+  body: L([`应聘岗位：${v('role')}\n投递通道：${o('channel')}\n姓名：${v('name')}\n联系邮箱：${v('email')}\n\n${v('profile')}\n\n（请附上简历 PDF）`, `Role: ${v('role')}\nChannel: ${o('channel')}\nName: ${v('name')}\nEmail: ${v('email')}\n\n${v('profile')}\n\n(Please attach your resume as a PDF.)`]) }));
+
+setLang(firstLang()); setTab('biz'); onScroll();
+if (location.hash === '#careers') { setTab('careers'); $('#join').scrollIntoView(); }
+})();
+</script>
+</body>
+</html>
